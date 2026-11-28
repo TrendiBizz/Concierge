@@ -112,3 +112,46 @@ def test_second_run_on_the_same_day_does_not_overwrite_the_first_report(tmp_path
     second.write_text("# GEO daily check — 2026-11-24\n\n- changed since last run: 0\n")
     assert geo.report_path("2026-11-24") == tmp_path / "2026-11-24-3.md"
     assert "44" in first.read_text(), "the first run's report is the day's evidence and must survive"
+
+
+def test_network_failure_writes_a_failed_report_instead_of_dying_silently(tmp_path, monkeypatch, capsys):
+    """2026-11-25 → 2026-11-27: DNS was down, `main()` died on the first fetch and wrote nothing.
+
+    No report, no state change, no trace: a broken day was indistinguishable from a day the
+    check never ran. The run must now leave a FAILED record and exit non-zero.
+    """
+    import urllib.error
+
+    monkeypatch.setattr(geo, "OUT", tmp_path)
+    monkeypatch.setattr(geo, "STATE", tmp_path / ".geo-state.json")
+
+    def dead_network(*args, **kwargs):
+        raise urllib.error.URLError(OSError(8, "nodename nor servname provided, or not known"))
+
+    monkeypatch.setattr(geo, "get", dead_network)
+
+    assert geo.main() == 1, "a run that measured nothing must not report success"
+
+    reports = sorted(tmp_path.glob("*.md"))
+    assert len(reports) == 1, "the failed run must still write exactly one record"
+    text = reports[0].read_text()
+    assert "FAILED" in text
+    assert "nodename nor servname provided" in text, "the cause must be in the record"
+    assert "not evidence that the site is healthy" in text
+    assert "script exit code: 1" in text
+    assert not (tmp_path / ".geo-state.json").exists(), "a failed run must not save page state"
+
+
+def test_a_successful_run_exits_zero_and_writes_no_failed_report(tmp_path, monkeypatch):
+    """The failure path must not hijack the normal one."""
+    monkeypatch.setattr(geo, "OUT", tmp_path)
+    monkeypatch.setattr(geo, "STATE", tmp_path / ".geo-state.json")
+    monkeypatch.setattr(geo, "get", lambda *a, **k: (404, b""))
+    monkeypatch.setattr(geo, "bing_visibility", lambda *a, **k: (False, None))
+
+    assert geo.main() == 0
+    reports = sorted(tmp_path.glob("*.md"))
+    assert len(reports) == 1
+    text = reports[0].read_text()
+    assert "FAILED" not in text
+    assert "sitemap: HTTP 404" in text

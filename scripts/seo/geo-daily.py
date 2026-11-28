@@ -13,6 +13,8 @@ import datetime as dt
 import hashlib
 import json
 import re
+import sys
+import traceback
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -103,9 +105,52 @@ def report_path(today: str) -> Path:
     return candidate
 
 
-def main() -> None:
+def write_failure_report(today: str, error: BaseException) -> Path:
+    """A failed run is a measured outcome and must leave a record.
+
+    Before 2026-11-29 `main()` crashed straight out on the first network error: no report, no
+    exit summary, nothing. The DNS outage of 2026-11-25 to 2026-11-27 therefore looked exactly
+    like "the check never ran" — three silent days, discovered only by hand. A FAILED report
+    says plainly that no measurement was taken, which is not the same as "the site is healthy".
+    """
+    target = report_path(today)
+    target.write_text("\n".join([
+        f"# GEO daily check — {today} — FAILED",
+        "",
+        f"- error: {type(error).__name__}: {error}",
+        "- sitemap: not fetched (run aborted before any measurement)",
+        "- pages checked: 0",
+        "- IndexNow: not pinged",
+        "- Bing prompts: not checked",
+        "- script exit code: 1",
+        "",
+        "## What this means",
+        "No measurement was taken. This is not evidence that the site is healthy, and it is",
+        "not a content or ranking signal.",
+        "",
+        "## Next step",
+        "Fix the cause, then re-run `python3 scripts/seo/geo-daily.py`. A failed run does not",
+        "consume a report number beyond its own file, so the next good run still records a delta.",
+        "",
+    ]))
+    print(f"FAILED: {type(error).__name__}: {error}")
+    print(f"report: {target}")
+    return target
+
+
+def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     today = dt.date.today().isoformat()
+    try:
+        run(today)
+    except Exception as error:  # noqa: BLE001 — a silent crash is the defect being fixed
+        traceback.print_exc()
+        write_failure_report(today, error)
+        return 1
+    return 0
+
+
+def run(today: str) -> None:
     report = [f"# GEO daily check — {today}", ""]
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
 
@@ -169,4 +214,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
