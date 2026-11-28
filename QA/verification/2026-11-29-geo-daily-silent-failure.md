@@ -9,6 +9,9 @@ Nothing was measured today: sitemap not fetched, 0 pages checked, IndexNow not p
 prompts not checked. Last complete measurement remains 2026-11-24 (44 URLs, 0 failing,
 `site:` present at position 10, none of the five prompts present).
 
+Commit: `5ab6aa8`. Note `QA/verification/geo-daily/` is gitignored, so the daily reports are
+machine-local evidence; this record is the committed account of them.
+
 ## Blocker (unchanged since 2026-11-27, not ours to fix from agent sessions)
 
 System DNS resolution is unavailable on this Mac. Verified now, not assumed:
