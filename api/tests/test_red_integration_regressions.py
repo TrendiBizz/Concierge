@@ -67,4 +67,4 @@ def test_sweep_unanswered_honours_tenant_min_score_and_marks_sla_alerted_at(monk
     assert by_id["t-default"]["sla_minutes"] == config.get_settings().owner_issue_unanswered_minutes
     assert by_id["t-default"]["sla_min_score"] == 0
 
-    assert any("UPDATE leads SET sla_alerted_at = now()" in sql and args == ("lead-hot",) for sql, args in executed_sql)
+    assert any("UPDATE leads SET sla_alerted_at = now()" in sql and args == (["lead-hot"],) for sql, args in executed_sql)

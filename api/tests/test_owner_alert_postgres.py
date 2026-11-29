@@ -307,7 +307,13 @@ def test_unanswered_enquiry_makes_one_notice_only_for_genuine_enquiries(dbname, 
         assert await owner_issues.sweep_unanswered() == 1
         assert await owner_issues.sweep_unanswered() == 0                 # deduped per enquiry + issue type
         issues = await _rows(conn, "owner_issue")
-        assert len(issues) == 1 and "Sam" in issues[0]["subject"] and "Quote please" not in issues[0]["body"]
+        assert len(issues) == 1 and "Sam" in issues[0]["body"] and "Quote please" not in issues[0]["body"]
+        # a second enquiry going overdue the same day must NOT send another reminder (one a day per tenant)
+        second = await _lead(conn, t, "Another", "email", email="kim@gmail.com", name="Kim")
+        await ea.notify(t, "email", "Another", lead_id=second, contact={"email": "kim@gmail.com"}, connection=conn)
+        await conn.execute("UPDATE leads SET created_at = now() - interval '3 hours' WHERE id=$1", second)
+        assert await owner_issues.sweep_unanswered() == 0
+        assert len(await _rows(conn, "owner_issue")) == 1
         await conn.execute("UPDATE leads SET status='contacted'")
         await conn.execute("DELETE FROM outbox WHERE kind='owner_issue'")
         assert await owner_issues.sweep_unanswered() == 0                 # replied to: nothing to chase
@@ -396,8 +402,3 @@ def test_owner_thread_needs_evidence(dbname, monkeypatch):
                                             {"in_reply_to": "<x@trendi>"})                        # may be our ack
         assert await conn.fetchval("SELECT owner_thread FROM leads WHERE id=$1", lead) is False
     run(dbname, monkeypatch, scenario)
-
-
-def test_unanswered_notice_uses_an_before_email():
-    import inspect
-    assert '"An" if kind[:1] in "aeiou"' in inspect.getsource(owner_issues.sweep_unanswered)

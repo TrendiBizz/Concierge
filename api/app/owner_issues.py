@@ -91,25 +91,35 @@ async def sweep_unanswered() -> int:
             int(tenant["sla_min_score"]) if tenant.get("sla_min_score") is not None else 70
         ) if tenant_sla > 0 else 0
         probe = {**tenant, "sla_minutes": minutes, "sla_min_score": min_score}
+        waiting = []
         for lead in await sla.overdue(probe, max_age_days=2):
             # Only enquiries the owner was actually alerted about are "genuine"; vendor mail never was.
             alerted = await db.pool().fetchval(
                 "SELECT 1 FROM outbox WHERE tenant_id=$1 AND kind='owner_alert' AND lead_id=$2 AND dedupe_key LIKE 'enq:%'",
                 tenant["id"], lead["id"])
-            if not alerted:
-                continue
+            if alerted and not lead.get("sla_alerted_at"):
+                waiting.append(lead)
+        if not waiting:
+            continue
+        # One reminder per tenant per day, however many enquiries are waiting (Jo, 2026-11-30).
+        day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        lines = []
+        for lead in waiting[:10]:
             who = lead["name"] or lead["phone"] or lead["email"] or "a customer"
-            kind = enquiry_alerts.label(lead['channel']).lower()
-            article = "An" if kind[:1] in "aeiou" else "A"
-            body = (f"{article} {kind} from {who} has had no reply "
-                    f"for {lead['minutes_waiting']} minutes (target {minutes}).\n"
-                    f"Phone: {lead['phone'] or '-'}  Email: {lead['email'] or '-'}\n\n"
-                    f"Reply to them, then mark the enquiry contacted in {_portal()} and this stops.")
-            send_at = outbox.next_allowed_send(ZoneInfo(tenant["timezone"] or "UTC"), datetime.now(timezone.utc))
-            if await raise_issue(tenant, "unanswered", lead["id"], f"no reply yet to {who}", body,
-                                 lead_id=lead["id"], send_at=send_at):
-                await db.pool().execute("UPDATE leads SET sla_alerted_at = now() WHERE id = $1", lead["id"])
-                raised += 1
+            kind = enquiry_alerts.label(lead["channel"]).lower()
+            lines.append(f"- {kind} from {who}, waiting {lead['minutes_waiting']} min "
+                         f"(phone {lead['phone'] or '-'}, email {lead['email'] or '-'})")
+        more = f"\n(+{len(waiting) - 10} more)" if len(waiting) > 10 else ""
+        body = (f"{len(waiting)} enquiry(ies) have had no reply past your {minutes}-minute target:\n"
+                + "\n".join(lines) + more +
+                f"\n\nReply to them, then mark each enquiry contacted in {_portal()}. "
+                f"This reminder is sent at most once a day.")
+        send_at = outbox.next_allowed_send(ZoneInfo(tenant["timezone"] or "UTC"), datetime.now(timezone.utc))
+        if await raise_issue(tenant, "unanswered", f"{tenant['id']}:{day}",
+                             f"{len(waiting)} enquiry(ies) with no reply yet", body, send_at=send_at):
+            await db.pool().execute("UPDATE leads SET sla_alerted_at = now() WHERE id = ANY($1::uuid[])",
+                                    [l["id"] for l in waiting])
+            raised += 1
     return raised
 
 
