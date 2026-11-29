@@ -79,7 +79,10 @@ menu. Mutation check: deleting the Caido row produces
 `FAIL ... does not mention: Caido`; restoring it passes.
 
 Committed in the nested repo as `d8b5247a` (docs + drift check) and `e7f719b9` (test
-menu + menu-coverage check) on `bughunter-integration`; not pushed.
+menu + menu-coverage check) on `bughunter-integration`, and pushed to
+`origin/bughunter-integration` (`c258d9dd` at the tip). `cargo test --workspace` is green
+(27 + suite passes) and the parent `verify-deploy.sh` reports `OK: repo and box agree`
+against `main @ 7596ca8`.
 
 ## Defect 5 — a handoff pointed at a path that did not exist
 
