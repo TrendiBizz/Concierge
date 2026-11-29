@@ -6,7 +6,15 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 27 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>1Password Breach: What Happened and What to Do This Week</title>
+      <link>https://trendibizz.com/news/1password-breach-what-to-do</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/1password-breach-what-to-do</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>What happened in the November 2026 1Password breach, what data was taken, why your Secret Key matters, five steps for users, and lessons for dev teams.</description>
+    </item>
     <item>
       <title>What Actually Stops ARTEX: Code Review and Nine Incidents</title>
       <link>https://trendibizz.com/news/what-stops-artex</link>
