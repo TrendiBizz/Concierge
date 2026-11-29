@@ -1,0 +1,78 @@
+# HANDOFF — Trendi Concierge
+
+Canonical, rolling handoff every session reads after `docs/AGENT_WORKING_ORDER.md`.
+Keep this file small (budget: 8000 bytes). Per-session detail lives in
+`outputs/SESSION_HANDOFF_*.md`; the auto-written git state is
+`outputs/SESSION_HANDOFF_LATEST.md`; history goes to `docs/archive/`.
+
+## 1. Project and repo
+
+- **Repo:** `/Users/jo/work-staging/concierge-integration`, branch `main` (deployed branch).
+- **Deploy clone:** `~/trendi-site`. Deploy only via `scripts/vps/*.sh`; verify with
+  `KEY=./Concierge ./scripts/vps/verify-deploy.sh` (exit 0 = repo and box agree).
+- **Box:** `152.42.239.240`, release `20261108-vps`.
+- **Pentest engine (nested repo, untracked here):**
+  `outputs/pentest-research-engine` — its own handoff is the authoritative list for that
+  project: `outputs/pentest-research-engine/HANDOFF.md`.
+- **Model policy:** all pentest work runs on DeepSeek.
+
+## 2. Outstanding
+
+### Blocked / needs Jo
+
+1. **DNS is unavailable on this Mac**, which blocks every GEO measurement.
+   `scutil --dns` reports no configuration; `networksetup` needs admin. Fix at the
+   keyboard: `networksetup -setdnsservers Wi-Fi 1.1.1.1 8.8.8.8`, then
+   `python3 scripts/seo/geo-daily.py`. Until then every run writes only a FAILED report.
+2. **Prompts not visible in Bing** (last good run 2026-11-24): all five target prompts
+   absent, `site:trendibizz.com` at position 10. Root cause is naming ("AI office" vs
+   "AI receptionist"), not crawling. Re-measure once DNS is back; compare Bing Webmaster
+   indexed count with the 56 sitemap URLs.
+3. **Weakest prompt: "AI receptionist for small business".** No page or title targets
+   small business. Recommendation only, nothing written: one page at
+   `/ai-receptionist-small-business` linked from `/ai-office`, `/pricing`,
+   `/virtual-receptionist`. Needs approval before build.
+
+### Open work in this repo
+
+4. **Browser voice parity (OpenAI).** `api/app/voice.py` mints Gemini ephemeral tokens
+   and the browser connects direct to Gemini. Add the OpenAI path: server mints an
+   ephemeral client secret (`POST /v1/realtime/client_secrets`), browser uses WebRTC or
+   WS, provider switch `WEB_VOICE_PROVIDER` (default `gemini`), identical tool set and
+   tenant locking (`voice.build_session`, `tools.voice_tools`, flat tools →
+   OpenAI function tools in `voice_openai.py`). Keep the flood limits.
+5. **Text chat + email parity.** Both go through `api/app/llm.py` (OpenAI-compatible,
+   default `gemini-3.8-flash`, `LLM_FALLBACK_*`). Parity means same prompts, tools, RAG
+   and CRM capture per provider; `LLM_BASE_URL`/`LLM_API_KEY` must be able to point at
+   OpenAI for testing. Add tests proving identical tool/prompt behaviour per provider.
+6. **Parity proof run.** Run the existing suites plus the new tests, then the harness
+   `--live` once Jo supplies the key and approves the spend. Update the QA record. Keep
+   Gemini fully working; the Rust shell stays Gemini-only. Browser/voice needs a real
+   microphone test by Jo.
+7. **Hero "no extension" fix** and the Mobile Studio layout recheck, first-run tour
+   `localStorage`, and real iPhone screenshots (from 2026-11-28b session).
+8. **Stale docs/code:** `QA/verification/WORKFLOW_STATUS_2026-11-10.md` still says Grok is
+   live; the old Grok demo in `concierge-stack/agent` is still present (Jo has not asked
+   for deletion).
+9. **Untracked session handoffs.** 15 `SESSION_HANDOFF_*.md` files sit untracked at the
+   repo root. Agree a home (`docs/archive/`) before committing or deleting them. Nobody
+   has claimed them.
+
+### Pentest engine (summary — full list in its own handoff)
+
+10. Copy `outputs/bughunter-integration-report.md` to
+    `~/Reports/bughunter-integration/report.md` when outside the sandbox.
+11. Decide the upstream hunt LLM provider; `engine/agent.py` (`claude -p`) is deliberately
+    unwired. Add a local provider deliberately, never Anthropic as a side effect.
+12. Push/PR `bughunter-integration` (`1a9b2acd`); review `artex-integration`; open the
+    BugHunter and ARTEX tabs once in a browser. `trendi-self` authorization expired
+    **2026-11-24**.
+13. GhostStrats catalogue entry is local-only: test only on a dedicated Windows 10/11 box
+    inside a signed engagement, after reviewing the unsigned binary.
+
+## 3. Next action
+
+Fix the DNS blocker (item 1) at the keyboard, then re-run
+`python3 scripts/seo/geo-daily.py` and diff against the 2026-11-24 baseline. If Jo
+cannot reach a keyboard, instead pick up item 4 (OpenAI browser-voice path) — it needs
+no network admin — and keep item 1 at the top of this list.
