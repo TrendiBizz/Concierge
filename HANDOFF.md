@@ -64,9 +64,16 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     `~/Reports/bughunter-integration/report.md` when outside the sandbox.
 11. Decide the upstream hunt LLM provider; `engine/agent.py` (`claude -p`) is deliberately
     unwired. Add a local provider deliberately, never Anthropic as a side effect.
-12. Push/PR `bughunter-integration` (`1a9b2acd`); review `artex-integration`; open the
+12. Push/PR `bughunter-integration` (now `0b260cef`); review `artex-integration`; open the
     BugHunter and ARTEX tabs once in a browser. `trendi-self` authorization expired
     **2026-11-24**.
+13. **Done 2026-11-30:** supervision is enforced, not documented — GhostStrats launch is
+    gated and audited, every catalogue entry carries a supervision mode and the server
+    refuses to start without one, ARTEX control is `pause` only, and all 19 automated
+    tools are installed and unblocked. Proof:
+    `outputs/pentest-research-engine/docs/verification/2026-11-30-supervision.md`.
+    Remaining there: 17 manual tools not installed (optional), Hydra blocked by the old
+    shim, GhostStrats Windows release still Windows-box-only.
 13. GhostStrats catalogue entry is local-only: test only on a dedicated Windows 10/11 box
     inside a signed engagement, after reviewing the unsigned binary.
 
