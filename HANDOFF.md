@@ -64,7 +64,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     `~/Reports/bughunter-integration/report.md` when outside the sandbox.
 11. Decide the upstream hunt LLM provider; `engine/agent.py` (`claude -p`) is deliberately
     unwired. Add a local provider deliberately, never Anthropic as a side effect.
-12. Push/PR `bughunter-integration` (now `8bc814ae`); review `artex-integration`; open the
+12. Push/PR `bughunter-integration` (now `c340ab5c`); review `artex-integration`; open the
     BugHunter and ARTEX tabs once in a browser. `trendi-self` authorization expired
     **2026-11-24**.
 13. **Done 2026-11-30:** one umbrella, six collections, no tiers — `GET /api/umbrella`
@@ -80,7 +80,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     All 19 automated tools are installed and unblocked; 5 of the 8 OSINT entries are
     installed user-owned, and `POST /api/osint/plan` returns a command for any subject with
     an advisory `in_scope` flag. The Tools tab reads the same catalogue (51 tools, 43
-    ready, 50 of 51) instead of a second inventory. Burp and Caido are gone (mitmproxy
+    ready, 51 of 51) instead of a second inventory. Burp and Caido are gone (mitmproxy
     replaces them), BloodHound.py and instaloader replace their uninstallable
     counterparts, and everything except Metasploit is installed user-owned. Proof:
     `outputs/pentest-research-engine/docs/verification/2026-11-30-collections.md`.
