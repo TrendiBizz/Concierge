@@ -64,7 +64,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     `~/Reports/bughunter-integration/report.md` when outside the sandbox.
 11. Decide the upstream hunt LLM provider; `engine/agent.py` (`claude -p`) is deliberately
     unwired. Add a local provider deliberately, never Anthropic as a side effect.
-12. Push/PR `bughunter-integration` (now `554b9aae`); review `artex-integration`; open the
+12. Push/PR `bughunter-integration` (now `931af8e9`); review `artex-integration`; open the
     BugHunter and ARTEX tabs once in a browser. `trendi-self` authorization expired
     **2026-11-24**.
 13. **Done 2026-11-30:** one umbrella, six collections, no tiers — `GET /api/umbrella`
