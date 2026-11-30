@@ -64,7 +64,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     `~/Reports/bughunter-integration/report.md` when outside the sandbox.
 11. Decide the upstream hunt LLM provider; `engine/agent.py` (`claude -p`) is deliberately
     unwired. Add a local provider deliberately, never Anthropic as a side effect.
-12. Push/PR `bughunter-integration` (now `124f0606`); review `artex-integration`; open the
+12. Push/PR `bughunter-integration` (now `554b9aae`); review `artex-integration`; open the
     BugHunter and ARTEX tabs once in a browser. `trendi-self` authorization expired
     **2026-11-24**.
 13. **Done 2026-11-30:** one umbrella resource with three regimes — `GET /api/umbrella`
@@ -75,7 +75,8 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     refuses to start without one, ARTEX control is `pause` only, and all 19 automated
     tools are installed and unblocked. Eight OSINT tools (GHunt, Shodan, asnmap,
     Osintgram, GitDorker, CrossLinked, pryingdeep, socialscan) are catalogue entries in
-    the defensive regime; 5 are installed user-owned. Proof:
+    the defensive regime, and `POST /api/osint/plan` returns a command for any subject with
+    an advisory `in_scope` flag — it never blocks a lookup. 5 are installed user-owned. Proof:
     `outputs/pentest-research-engine/docs/verification/2026-11-30-supervision.md` and
     `.../2026-11-30-regimes.md`.
     Remaining there: 17 manual tools not installed (optional), Hydra blocked by the old
