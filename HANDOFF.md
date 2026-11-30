@@ -74,6 +74,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     engagement; the only precondition is the "I am using an offensive tool" acknowledgement
     per run. Supervision is reported, not enforced as a tier: GhostStrats launch needs the
     same box, every entry carries a supervision mode, and ARTEX control is `pause` only.
+    Engagement date windows no longer expire — `window` is reported (current /
+    not_started / ended) and never enforced, so `trendi-self` (ended 2026-11-24) runs
+    again; the document hash, actions, scope and canary still verify.
     All 19 automated tools are installed and unblocked; 5 of the 8 OSINT entries are
     installed user-owned, and `POST /api/osint/plan` returns a command for any subject with
     an advisory `in_scope` flag. Proof:
