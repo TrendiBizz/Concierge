@@ -79,8 +79,10 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
     again; the document hash, actions, scope and canary still verify.
     All 19 automated tools are installed and unblocked; 5 of the 8 OSINT entries are
     installed user-owned, and `POST /api/osint/plan` returns a command for any subject with
-    an advisory `in_scope` flag. The Tools tab now reads the same 52-tool catalogue
-    (31 ready, 6 environment rows) instead of a second inventory. Proof:
+    an advisory `in_scope` flag. The Tools tab reads the same catalogue (51 tools, 43
+    ready) instead of a second inventory. Burp and Caido are gone: mitmproxy replaces
+    them, and trivy/grype/osv-scanner/jadx/apktool/radare2/amass/kiterunner/NetExec/
+    GitDorker/semgrep were installed user-owned. Proof:
     `outputs/pentest-research-engine/docs/verification/2026-11-30-collections.md`.
     Remaining there: 20 manual tools not installed (optional), Hydra blocked by the old
     shim, GhostStrats Windows release still Windows-box-only.
