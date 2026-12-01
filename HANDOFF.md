@@ -31,13 +31,15 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 2. **Weakest prompt: "AI receptionist for small business".** No page or title targets small
    business. Recommendation only: one page at `/ai-receptionist-small-business` linked from
    `/ai-office`, `/pricing`, `/virtual-receptionist`. Needs approval before build.
-3. **Connect the LinkedIn company page (new, 2026-12-02).** Page `147051434` exists; the
-   `linkedin_organization` OAuth app is configured but **no account is connected**. Hermes could
-   not update the page: its browser check returned `login:false`, and the consent URL it generated
-   expired. Jo must sign into LinkedIn, open `https://concierge.trendibizz.com/studio/` → "Social
-   accounts and drafts" → "Connect LinkedIn company Pages". Then publish the pending Bordeaux
-   draft at `~/jo-jobs/trendi-blog/drafts/2026-12-01-chu-bordeaux-linkedin.md`. Details:
-   `docs/SOCIAL_LINKEDIN.md`; evidence `QA/verification/2026-12-02-linkedin-company-page.md`.
+3. **LinkedIn company page + merge (needs Jo).** Page `147051434` exists but **no org account is
+   connected**; connect it in Studio → "Social accounts and drafts" → "Connect LinkedIn company
+   Pages". Jo also asked to merge `trendi-nz` (`146891966`, name **Trendi**, 9 followers) into
+   `147051434` through LinkedIn Support. Blocked on a signed-in LinkedIn session: the shared
+   browser hits the authwall and Hermes got `login:false`. Before submitting: confirm Super Admin
+   on both pages, make the page names match (old page is **Trendi**; `147051434` may be
+   **TrendiBizz**), and copy anything on `trendi-nz` that must survive — the merge deletes posts,
+   media and analytics. Exact ticket text: `docs/SOCIAL_LINKEDIN.md`. Then publish the pending
+   Bordeaux draft at `~/jo-jobs/trendi-blog/drafts/2026-12-01-chu-bordeaux-linkedin.md`.
 4. **Move personal Trendi posts to the page.** LinkedIn has no API to change a post's author.
    "Move" = repost as the page + optionally delete the personal original; reactions/comments do
    not transfer. The pipeline published no LinkedIn posts, and the personal token has only

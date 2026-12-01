@@ -57,3 +57,49 @@ transfer.
 - `api/app/social/publishers.py` — `_publish_linkedin` for both `linkedin` and `linkedin_organization`
 - `api/app/routers/social.py` — start/finish routes and `/owner/social/accounts`
 - `api/static/owner.html` — the Studio connect button
+
+## Merging `trendi-nz` into `147051434` (requested 2026-12-02)
+
+Goal: keep page `147051434`; retire `https://www.linkedin.com/company/trendi-nz/`
+(organisation id `146891966`, name **Trendi**, 9 followers).
+
+LinkedIn only performs page merges through Support. Preflight — all must be true before submitting:
+
+1. Signed in as `jo-v-6a293653`.
+2. **Super Admin on both pages**: each page → Settings → Manage admins; the name shows the
+   Super Admin label.
+3. Both are Company Pages for the same organisation, and the page being merged has at least one
+   member.
+4. **The names on both pages match.** The old page is **Trendi**. If `147051434` is named
+   **TrendiBizz**, rename it (or the old page) so both read the same before submitting, or Support
+   may reject the request as not a duplicate.
+5. The retained page is published (name, logo, about) and not a Showcase/University page.
+6. Any post, video, document, analytics export or app integration on `trendi-nz` that must survive
+   is copied to `147051434` first. **The merge deletes it permanently**; followers are duplicated,
+   content is not.
+
+Open `https://www.linkedin.com/help/linkedin/ask` while signed in, choose **Company Pages**, and
+send:
+
+> Subject: Merge duplicate Trendi company pages — retain 147051434
+>
+> I am a Super Administrator of both pages and request a permanent merge.
+>
+> **Retain (primary):** `<exact name on 147051434>` —
+> https://www.linkedin.com/company/147051434/
+>
+> **Merge and retire (secondary):** Trendi —
+> https://www.linkedin.com/company/trendi-nz/
+>
+> Reason: brand consolidation. These are duplicate/regional pages for the same company
+> (Trendi / TrendiBizz).
+>
+> I confirm I am a Super Admin on both pages and I understand the merge is irreversible. Posts,
+> media, analytics and app integrations on `trendi-nz` will be deleted and will not transfer.
+> Please duplicate the followers to `147051434` and retire `trendi-nz`.
+
+Keep the LinkedIn confirmation email and case number. After the merge:
+
+- Update the Experience entry on `jo-v-6a293653` to the retained page.
+- Post a short note asking members to update their profile Experience entry.
+- Verify `147051434` is live and `trendi-nz` no longer resolves.
