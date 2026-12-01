@@ -125,3 +125,6 @@ body.page-index h2{font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.04;max-width
    and text links get a 24px hit area. Inline padding adds no line height, so layout does not move. */
 .cta-band a:not(.btn),.rollout .pricing.featured a:not(.btn),.walkthrough-launch a:not(.btn){color:var(--band-ink)}
 p a:not(.btn),li a:not(.btn),figcaption a,a[href^="mailto:"],.related a,.reading-rail a,.refresh-text-link{padding-block:4px}
+
+/* tap targets >=44px on phones (2026-12-02) */
+@media(max-width:719px){footer.site a,a[href^="mailto:"],.refresh-text-link,.crumbs a,.breadcrumb a{display:inline-block;min-height:44px;padding-block:12px;box-sizing:border-box}}
