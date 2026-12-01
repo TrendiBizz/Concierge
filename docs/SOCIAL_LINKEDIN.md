@@ -136,3 +136,24 @@ normal queue, and the existing scheduler publishes them.
 The script refuses to run until a `linkedin_organization` account for
 `urn:li:organization:147051434` exists. That is the same one-time Studio connection described
 above. Do not run the merge before these drafts exist or the source posts are otherwise saved.
+
+## Status 2026-12-02: posts moved, Page merge in support chat
+
+The ten posts from `trendi-nz` are now published on **Trendi Limited** (`147051434`), exact-match
+verified against the public page. New URLs and proof:
+`QA/verification/2026-12-02-trendi-nz-posts-moved.md`; source and new links in
+`marketing/linkedin/trendi-nz-posts.json`.
+
+Merge request: both pages are confirmed (Jo is Super Admin on **Trendi Limited** `147051434` and
+**Trendi** `146891966`, 10 followers). A live **Company Page** support chat is handling it; the
+case number is pending. The names differ (`Trendi` vs `Trendi Limited`), which LinkedIn's published
+criteria say must match; the request states that both are TRENDI LIMITED (NZ company 9161240) and
+the difference is only the legal suffix.
+
+**Correct support route:** open either Page's admin → **Chat with support** (the
+`premiumCompanyPagesChat` widget), describe the Company Page merge, and choose **Yes, chat with an
+expert**. That chat can connect to the Pages team.
+
+**Do not use** `https://www.linkedin.com/help/linkedin/ask/mda`: it is the **member account** merge
+form (profile URL, email, connections), not a Company Page merge. The general Help Assistant
+suggests it, but it is the wrong route.

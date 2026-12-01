@@ -31,23 +31,23 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 2. **Weakest prompt: "AI receptionist for small business".** No page or title targets small
    business. Recommendation only: one page at `/ai-receptionist-small-business` linked from
    `/ai-office`, `/pricing`, `/virtual-receptionist`. Needs approval before build.
-3. **LinkedIn company page + merge (needs Jo).** Page `147051434` exists but **no org account is
-   connected**; connect it in Studio → "Social accounts and drafts" → "Connect LinkedIn company
-   Pages". Jo also asked to merge `trendi-nz` (`146891966`, name **Trendi**, 9 followers) into
-   `147051434` through LinkedIn Support. Blocked on a signed-in LinkedIn session: the shared
-   browser hits the authwall and Hermes got `login:false`. Before submitting: confirm Super Admin
-   on both pages, make the page names match (old page is **Trendi**; `147051434` may be
-   **TrendiBizz**), and copy anything on `trendi-nz` that must survive — the merge deletes posts,
-   media and analytics. Exact ticket text: `docs/SOCIAL_LINKEDIN.md`. The 10 `trendi-nz` posts are
-   captured in `marketing/linkedin/trendi-nz-posts.json`; `scripts/social/repost-linkedin-posts.py`
-   copies them to 147051434 (dry-run default, `--schedule --yes` to queue). Run it before the
-   merge completes. Then publish the pending Bordeaux draft at
+3. **LinkedIn: merge `trendi-nz` into Trendi Limited (in progress).** Both pages confirmed:
+   `147051434` = **Trendi Limited** (Jo is Super Admin) and `146891966` = **Trendi** (10
+   followers, Jo is Super Admin). The 10 `trendi-nz` posts are already re-published on the
+   retained page and exact-match verified
+   (`QA/verification/2026-12-02-trendi-nz-posts-moved.md`). A live **Company Page** support chat
+   is open with Preetham Kumar S; he has the retain/retire org IDs and is processing the merge.
+   Case number pending. The names differ (`Trendi` vs `Trendi Limited`); the request explains both
+   are TRENDI LIMITED (NZ company 9161240). **Do not use `/help/linkedin/ask/mda`** — it is the
+   member-account merge form. The org account is still not connected in Studio; connect it for API
+   publishing, then publish the Bordeaux draft at
    `~/jo-jobs/trendi-blog/drafts/2026-12-01-chu-bordeaux-linkedin.md`.
-4. **Move personal Trendi posts to the page.** LinkedIn has no API to change a post's author.
-   "Move" = repost as the page + optionally delete the personal original; reactions/comments do
-   not transfer. The pipeline published no LinkedIn posts, and the personal token has only
-   `openid profile` (no `w_member_social`, no `r_member_social`). Jo must supply the post URLs (or
-   sign the browser in) and say whether the originals should be deleted.
+4. **Move personal Trendi posts to the page.** LinkedIn has no API to change a post's author;
+   "move" = repost as the page + optionally delete the original (reactions/comments do not
+   transfer). The pipeline published no LinkedIn posts, and the personal token has only
+   `openid profile` (no `w_member_social`/`r_member_social`). Jo must supply the post URLs (or
+   sign the browser in) and say whether the originals should be deleted. The 10 `trendi-nz` page
+   posts are done.
 5. **Voice live proof.** Both protocols now pass a live handshake (OpenAI client secret +
    `session.created`/`session.updated`; Gemini auth token + `setupComplete`). Still needed: a real
    browser microphone conversation by Jo, and `api/tests/voice_ab_harness.py --live` once Jo
@@ -80,6 +80,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 3. Done 2026-12-02
 
+- **Ten `trendi-nz` posts moved to Trendi Limited.** Re-published through the Page composer; all
+  ten source texts exact-match verified on the public page, no duplicates, no media. Proof:
+  `QA/verification/2026-12-02-trendi-nz-posts-moved.md`.
 - **DNS/GEO blocker cleared.** DNS resolves again (Tailscale resolver up); `geo-daily.py`
   succeeded: 57 URLs at run time (58 after the news article), 0 failing, IndexNow 200, Bing
   `site:` at position 10, five prompts absent. The 2026-11-25…12-01 runs were FAILED.

@@ -6,7 +6,9 @@
     "published_at": "2026-11-29T09:25:10.356Z",
     "likes": 0,
     "text": "1Password’s November 2026 breach started with a single compromised employee GitHub account. From there, an attacker copied private source code, reached the build and deployment system, and pushed malicious code into back-end services that downloaded account records for a subset of users.\n\nBased on reporting as of 27 November 2026, including Jerry Bell’s Daily Defect Brief, vault contents and keys were not reported as accessed—and 1Password’s device-generated Secret Key still sits between stolen password-verification data and offline guessing. Even so, leaked names, email addresses, sign-in timestamps, and emailed link tokens make convincing phishing the immediate risk right now, and several open questions remain until the root-cause report arrives.\n\nWe wrote a plain-English breakdown covering what was taken, why “never” and “no evidence” are different claims, five practical steps for 1Password users this week, and two release-pipeline checks for teams shipping software: separation of duties and build integrity.\n\nRead the full breakdown: https://lnkd.in/epNpezuB\n\n#CyberSecurity #1Password #AppSec #SoftwareSecurity",
-    "text_sha256": "6fa5c3ebdd5ec0cd"
+    "text_sha256": "6fa5c3ebdd5ec0cd",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_the-1password-breach-what-happened-whether-activity-7533632831084859393-4crq",
+    "new_published_at": "2026-12-01T20:47:15.059Z"
   },
   {
     "activity_urn": "urn:li:activity:7532179763264724992",
@@ -15,7 +17,9 @@
     "published_at": "2026-11-27T20:33:16.693Z",
     "likes": 1,
     "text": "Most AI security failures don't happen inside the model—they happen in the connectors, permissions, and network boundaries wrapped around it.\n\nIf you're deploying MCP servers or AI agents in production, here are the four non-negotiables from our latest breakdown:\n\n1. Treat connectors like a supply chain. Never pass a client token straight through to a downstream API. Validate at the boundary and mint a separately scoped credential. Pin your tool versions (descriptions are a direct prompt-injection vector) and inventory everything—including the local connectors developers installed with their own credentials.\n\n2. Enforce default-deny egress. Nearly every exfiltration path ends with an outbound request. Keep your agent runtime and inference in one perimeter, allow-list only what’s required (model provider, vector store, internal APIs), and block the rest. Clever prompting cannot argue with a network policy. (Bonus tip: watch for tunnels like redirects, webhooks, and image-fetching endpoints on approved services.)\n\n3. Stack the four rings of defense. Don't rely on model judgment for security. Combine dedicated workload identities (Model Access), query-time tenant filtering (Data Access), read/draft-only permissions with real human approval before sending (Agent Access), and private endpoints (Network Access).\n\n4. Manage the access lifecycle. Eliminate the four classic AI failure patterns:\n\n• Shared service accounts → Delegated identity & least privilege\n• Index-time permissions → Query-time live entitlements\n• Tool sprawl → Per-task allow lists & pruning\n• Standing \"Always Allow\" approvals → Approve on impact\n\nIn your next design review, ask: What model can it call? What records can it pull? What actions can it take? Where can the data go? If any answer is \"everything,\" your boundary is too broad.\n\nRead the full guide here: https://lnkd.in/ewRrfHsp\n\n#AISecurity #AppSec #MCP #CyberSecurity #InfoSec #AIAgents",
-    "text_sha256": "06070b3a369d7613"
+    "text_sha256": "06070b3a369d7613",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_aisecurity-appsec-mcp-activity-7533632946826678273-x0Kx",
+    "new_published_at": "2026-12-01T20:47:42.654Z"
   },
   {
     "activity_urn": "urn:li:activity:7532008626035646464",
@@ -24,7 +28,9 @@
     "published_at": "2026-11-27T09:13:14.399Z",
     "likes": 0,
     "text": "Whatever stops ARTEX in your organisation won't be ARTEX.\n\nA security team analysed the ARTEX system and its source code, and checked it against nine public incident write-ups. This is the result:\n\n• Approvals are switched off for every agent, and the rule blocking data leaving a target ships switched off.\n• Scope limits are never checked against the commands agents actually run.\n• Across nine incidents, ARTEX enters via old credentials and forgotten systems rather than new exploits, moving in minutes: Bitrise saw stolen cloud-key use 10.5 minutes after sign-in, and Microsoft saw five minutes from GitHub to Azure Key Vault.\n• Check Point puts criminal campaigns at about $150 to $1,500 each.\n\nCheck your logs today: search web and API logs for user agents containing 'pentest', 'authorized' or 'norma', and verify anyone booked that test. A mid-November release sends ordinary browser user agents, so pair this with out-of-network credential alerts.\n\nWhat to tell your board: The tool is cheap, fast and noisy, and it gets in through old credentials and forgotten systems rather than anything exotic. Changes are underway to replace long-lived keys, closing old accounts and exposed consoles, and watching for keys used in the wrong place.\n\n#CyberSecurity #CloudSecurity #InfoSec",
-    "text_sha256": "d066be85c7974c4f"
+    "text_sha256": "d066be85c7974c4f",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_cybersecurity-cloudsecurity-infosec-activity-7533633022231744512-VBRk",
+    "new_published_at": "2026-12-01T20:48:00.632Z"
   },
   {
     "activity_urn": "urn:li:activity:7529454343750733825",
@@ -33,7 +39,9 @@
     "published_at": "2026-11-20T08:03:26.046Z",
     "likes": 1,
     "text": "Your customers need answers. Your business needs you.\n\nThat's the idea behind Concierge, the assistant we set up for small businesses at Trendi.\n\nWhat it does today:\n• Answers customer questions on your website chat, from your own pages\n• Captures each enquiry and its next step in a built-in CRM\n• Offers appointment times and keeps booking details together\n• Tells you what came in, by email or text, whichever you prefer\n\nIt's set up around your business: your own contact details, your own email, and your own CRM if you already have one. We test each channel before we switch it on. Phone and SMS go live after provider setup and testing.\n\nWhat we don't do: promise leads or sales. Concierge helps make sure enquiries don't get missed. Turning them into customers is still your call.\n\nPricing is simple: USD $250 a month with a 3-month minimum, then month to month.\n\nYou may also notice a new look. Our page now has a fresh purple arrow mark.\n\nSee how Concierge works: https://lnkd.in/dfC9rYBE",
-    "text_sha256": "bfe0b8612e7360eb"
+    "text_sha256": "bfe0b8612e7360eb",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_your-customers-need-answers-your-business-activity-7533633126862880768-9Fxp",
+    "new_published_at": "2026-12-01T20:48:25.578Z"
   },
   {
     "activity_urn": "urn:li:activity:7528708643018690560",
@@ -42,7 +50,9 @@
     "published_at": "2026-11-18T06:40:17.137Z",
     "likes": 0,
     "text": "Most small businesses don’t lose enquiries because nobody cares.\nThey lose them because the enquiry arrived at 7:12pm on a Friday and nobody saw it until Monday.\nThat gap is what we built Concierge for.\nConcierge is an AI office assistant for small businesses, built in New Zealand for businesses worldwide. It answers enquiries on the channels you already use, captures the details in a CRM, books appointments, and keeps the next step visible.\nWhat it handles:\n• Website chat that answers from your own pages\n• Phone calls, with your business number\n• Email enquiries\n• SMS conversations\n• Appointment booking, confirmations and reminders\n• Follow-up tasks and lead stages\n• A built-in CRM for calls, emails, texts and chat\n• Lead priority: hot, warm or cold using rules you set\n• Calendar feed for your appointments\n• A weekly summary of leads, bookings, outcomes and overdue tasks\n• Team access for owners, editors and viewers\n• Social post preparation and approval\nHow it works:\n1. You send us your website.\n2. We load your pages and FAQs into its knowledge, then test the questions your customers actually ask.\n3. One line of code adds the chat window to your site.\n4. Every conversation becomes an enquiry in your CRM, with the next step attached.\nIt is built around your business, not ours:\n– It uses your phone number, email and text details, so customers deal with you.\n– It answers from your pages. If the answer isn’t there, it says so and offers to take details instead of guessing.\n– You choose how you are told: email, text or a phone call\n– Email replies and social posts can require your approval before they go out, you choose.\n– If you already use a CRM or email system, we agree and test the connection before activation.\nWho it suits: trades and builders, clinics, real estate, professional services, and any small team where the same person is answering the phone, the inbox and the website chat.\nWhat it is not:\nIt is not a promise of leads or sales. It answers and records what people ask. What they decide is up to them. Phone and SMS are enabled after provider setup and testing; email is live.\nIf you want to see what Concierge would say about your business, send us your website. We will show you a short, real example — not a generic demo.\nMore detail, including the limits and the exact setup: https://lnkd.in/dfC9rYBE",
-    "text_sha256": "c9671580ad754cb4"
+    "text_sha256": "c9671580ad754cb4",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_concierge-ai-receptionist-and-ai-office-activity-7533633184089980928-T0Qf",
+    "new_published_at": "2026-12-01T20:48:39.222Z"
   },
   {
     "activity_urn": "urn:li:activity:7528705188015169536",
@@ -51,7 +61,9 @@
     "published_at": "2026-11-18T06:26:33.399Z",
     "likes": 0,
     "text": "Can AI search tools read your website?\nBefore ChatGPT, Perplexity or Google can talk about your business, their crawlers have to be allowed in. One line in robots.txt can quietly block them, often left there by an old plugin or a past redesign.\nA quick check takes a minute:\nOpen yoursite.com/robots.txt\nLook for \"Disallow: /\" under Googlebot, Bingbot, OAI-SearchBot, PerplexityBot or Claude-SearchBot\nDecide on training bots (like GPTBot) as a separate choice. Blocking them doesn't have to block search.\nOur robots checker does this for you: enter your domain or paste the file, and it shows which search and AI bots look allowed.\nWhat it won't do: promise a ranking or a mention. Open robots only keeps the first door open. We think of it in three steps: Indexed, then Found, then Mentioned. A mention is also not the same as a link, so we track them separately.\nCheck your site here: https://lnkd.in/eQNyKE2S\n#AISearch #SEO #Robotstxt",
-    "text_sha256": "917f0b5991cb6405"
+    "text_sha256": "917f0b5991cb6405",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_aisearch-seo-robotstxt-activity-7533633229468405760-02s0",
+    "new_published_at": "2026-12-01T20:48:50.040Z"
   },
   {
     "activity_urn": "urn:li:activity:7528550708749451264",
@@ -60,7 +72,9 @@
     "published_at": "2026-11-17T20:12:42.673Z",
     "likes": 0,
     "text": "Most small businesses don’t lose enquiries because nobody cares.\n\nThey lose them because the enquiry arrived at 7:12pm on a Friday and nobody saw it until Monday.\n\nConcierge is an AI receptionist and office assistant for small businesses. It answers website chat, phone, email and SMS, captures the details in a CRM, books appointments and keeps the next step visible.\n\nBuilt in New Zealand for businesses worldwide. USD $250/month with a 3-month minimum, or USD $2,700/year.\n\nSwipe for what it handles, how it answers, and what it does with the lead.\n\nSend me your website and I’ll show you what it would say about your business.\n\n#AI #SmallBusiness #CustomerService #NZBusiness #Concierge",
-    "text_sha256": "751bbcae9c3d2f3a"
+    "text_sha256": "751bbcae9c3d2f3a",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_ai-smallbusiness-customerservice-activity-7533633277249654785-CzWz",
+    "new_published_at": "2026-12-01T20:49:01.433Z"
   },
   {
     "activity_urn": "urn:li:activity:7527531941617909761",
@@ -69,7 +83,9 @@
     "published_at": "2026-11-15T00:44:29.661Z",
     "likes": 0,
     "text": "Four website checks from the last fortnight.\n\n1. WordPress: CVE-2026-119977 lets an unauthenticated attacker run code on the server during a core upgrade. It affects 4.7 through 7.1.3 and was added to the US known-exploited list on 3 Nov. Update to 7.1.4 or your branch's patched release.\n\n2. SSH: OpenSSH 10.6p2 (5 Nov) fixes a password-login bypass on some Linux systems built without PAM. It was added to the same list on 9 Nov. If you can't patch yet, turn off password logins.\n\n3. Old runtimes: in New Zealand, a tech users group found its own site on unsupported PHP 7.4. It took backups, then moved to PHP 8.2. Brochure sites need updates too.\n\n4. AI answers start with indexing. Google says that to be a supporting link in AI Overviews or AI Mode, a page must be indexed and snippet-eligible. Its 11 Nov post warns that blanket bot blocking on a CDN or firewall can lock out its crawler, and pages drop out of Search.\n\nIf you don't know what your site runs, that is your first finding.\n\nWe report mentions and links separately, and we promise neither.",
-    "text_sha256": "aeefd5145dfc33d6"
+    "text_sha256": "aeefd5145dfc33d6",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_four-website-checks-from-the-last-fortnight-activity-7533633326277066753-Mpmt",
+    "new_published_at": "2026-12-01T20:49:13.122Z"
   },
   {
     "activity_urn": "urn:li:activity:7522399691628548096",
@@ -78,7 +94,9 @@
     "published_at": "2026-10-31T20:50:45.911Z",
     "likes": 0,
     "text": "Three things from the last fortnight worth five minutes of any business owner's time:\n\n1. Google plans to support one shared robots.txt signal for opting out of AI training across participating AI providers, targeting 2027. Opting out of training is a separate decision from being found in Search, so check your robots.txt says what you actually mean.\n\n2. Bing Webmaster Tools now groups the AI-answer citations your site earns by topic and shows queries where other sites are cited and you aren't. It's in beta and the numbers are directional, but it's a real signal, straight from the source.\n\n3. CISA flagged actively exploited flaws in PHP and in a major online-store platform. If your site runs on PHP, ask your host today whether it's on the latest patch release.\n\nBeing found and staying safe now come down to the same habit: knowing what your site is actually telling the outside world.\n\nWant a quick read on yours? Run a site check at trendibizz.com.",
-    "text_sha256": "6648086f9b64673d"
+    "text_sha256": "6648086f9b64673d",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_three-things-from-the-last-fortnight-worth-activity-7533633376436817921-sHmM",
+    "new_published_at": "2026-12-01T20:49:25.081Z"
   },
   {
     "activity_urn": "urn:li:activity:7521462035537219584",
@@ -87,6 +105,8 @@
     "published_at": "2026-10-29T06:44:51.278Z",
     "likes": 1,
     "text": "We offer three free website tools, no account needed. Each shows issues. None fixes anything or guarantees results.\n\nSite check takes a public snapshot of your homepage. It checks HTTPS and response status, whether robots.txt admits major search and AI search crawlers, whether a sitemap is reachable, the title, description, H1, canonical and structured data, a speed lab score or a link to run one, and whether an llms.txt file exists. It does not check rankings or AI mentions, does not prove indexing, and reads only the homepage, not a full crawl.\n\nSecurity check is a light look at HTTPS, common security headers, and whether a few sensitive files and common admin paths answer publicly. It is not a penetration test, a compliance audit or a guarantee against hacking.\n\nRobots/AI check reads the robots.txt root rules for search, AI search and AI training crawlers, shown separately. It does not confirm crawling, indexing, rankings or AI mentions.\n\nOnly check sites you own or have permission to check.\n\nFree checks, link on our Page.\n#SEO #WebsiteSecurity #SmallBusiness #TechnicalSEO",
-    "text_sha256": "f1454ef083094be5"
+    "text_sha256": "f1454ef083094be5",
+    "new_url": "https://www.linkedin.com/posts/trendi-limited_seo-websitesecurity-smallbusiness-activity-7533633428026621955-hzAg",
+    "new_published_at": "2026-12-01T20:49:37.381Z"
   }
 ]
