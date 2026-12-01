@@ -103,3 +103,36 @@ Keep the LinkedIn confirmation email and case number. After the merge:
 - Update the Experience entry on `jo-v-6a293653` to the retained page.
 - Post a short note asking members to update their profile Experience entry.
 - Verify `147051434` is live and `trendi-nz` no longer resolves.
+
+## Moving the 10 `trendi-nz` posts before the merge
+
+Captured from the public page on 2026-12-02: **10 posts**, dated 2026-10-29 to 2026-11-29,
+text-only (the cards carried no media beyond the page logo), no exact duplicates. Source:
+`marketing/linkedin/trendi-nz-posts.json`.
+
+The merge deletes these posts. Run the migration **before** LinkedIn completes the merge:
+
+```bash
+# dry run, no database and no side effects
+python3 scripts/social/repost-linkedin-posts.py
+
+# once page 147051434 is connected, inside trendi-api-1
+podman cp marketing/linkedin/trendi-nz-posts.json trendi-api-1:/tmp/
+podman cp scripts/social/repost-linkedin-posts.py trendi-api-1:/tmp/
+podman exec trendi-api-1 python3 /tmp/repost-linkedin-posts.py \
+    --json /tmp/trendi-nz-posts.json --create-drafts
+
+# or submit, approve and space them one per day (public side effect; needs --yes)
+podman exec trendi-api-1 python3 /tmp/repost-linkedin-posts.py \
+    --json /tmp/trendi-nz-posts.json --schedule \
+    --start 2026-12-03T09:00+13:00 --interval-hours 24 --yes
+```
+
+Defaults: dry-run, no date prefix, 24-hour spacing. `--label-original-date` adds
+"Originally published YYYY-MM-DD." to each post, which is honest because LinkedIn cannot backdate
+a post. The script never calls the scheduler itself; `--schedule` puts approved posts in the
+normal queue, and the existing scheduler publishes them.
+
+The script refuses to run until a `linkedin_organization` account for
+`urn:li:organization:147051434` exists. That is the same one-time Studio connection described
+above. Do not run the merge before these drafts exist or the source posts are otherwise saved.

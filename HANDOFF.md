@@ -38,8 +38,11 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
    browser hits the authwall and Hermes got `login:false`. Before submitting: confirm Super Admin
    on both pages, make the page names match (old page is **Trendi**; `147051434` may be
    **TrendiBizz**), and copy anything on `trendi-nz` that must survive — the merge deletes posts,
-   media and analytics. Exact ticket text: `docs/SOCIAL_LINKEDIN.md`. Then publish the pending
-   Bordeaux draft at `~/jo-jobs/trendi-blog/drafts/2026-12-01-chu-bordeaux-linkedin.md`.
+   media and analytics. Exact ticket text: `docs/SOCIAL_LINKEDIN.md`. The 10 `trendi-nz` posts are
+   captured in `marketing/linkedin/trendi-nz-posts.json`; `scripts/social/repost-linkedin-posts.py`
+   copies them to 147051434 (dry-run default, `--schedule --yes` to queue). Run it before the
+   merge completes. Then publish the pending Bordeaux draft at
+   `~/jo-jobs/trendi-blog/drafts/2026-12-01-chu-bordeaux-linkedin.md`.
 4. **Move personal Trendi posts to the page.** LinkedIn has no API to change a post's author.
    "Move" = repost as the page + optionally delete the personal original; reactions/comments do
    not transfer. The pipeline published no LinkedIn posts, and the personal token has only
