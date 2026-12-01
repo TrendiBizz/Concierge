@@ -3,7 +3,7 @@
 **Date:** 2026-12-02
 **Area:** `api/app/voice.py`, `api/app/voice_providers.py`, `api/app/config.py`,
 `api/app/asterisk_bridge.py`, `api/static/widget.js`, `api/app/provider_readiness.py`
-**Commit:** `e71f2ef` + `a63d8dd` (checkpoints), deployed at `a63d8dd`.
+**Commit:** `e71f2ef`, `a63d8dd`, `b5ea68f`, deployed at `b5ea68f`.
 
 ## Cause
 
