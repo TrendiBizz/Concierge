@@ -127,4 +127,4 @@ body.page-index h2{font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.04;max-width
 p a:not(.btn),li a:not(.btn),figcaption a,a[href^="mailto:"],.related a,.reading-rail a,.refresh-text-link{padding-block:4px}
 
 /* tap targets >=44px on phones (2026-12-02) */
-@media(max-width:719px){footer.site a,a[href^="mailto:"],.refresh-text-link,.crumbs a,.breadcrumb a{display:inline-block;min-height:44px;padding-block:12px;box-sizing:border-box}}
+@media(max-width:719px){footer.site a,a[href^="mailto:"],.refresh-text-link,.crumbs a,.breadcrumb a,.rollout .reading-rail>a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding-block:12px;box-sizing:border-box}}
