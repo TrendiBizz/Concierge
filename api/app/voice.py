@@ -1,30 +1,21 @@
-"""Google Gemini 3.8 Live API helpers for website and telephone voice.
+"""Provider-neutral voice session, tools and prompt.
 
-Flow (website): the browser asks us for a single-use ephemeral token (`v1alpha/auth_tokens`)
-with the session's model, system instructions and tools locked server-side, then connects
-directly to `BidiGenerateContentConstrained?access_token=<token>`. The long-lived
-`GEMINI_API_KEY` never leaves the server.
+`build_session` is the single contract shared by every vendor: the same instructions,
+tool set and tenant lock go to Gemini Live and OpenAI Realtime. The vendor adapters live
+in `voice_providers.py`; `mint_token` asks the registry for one instead of branching on
+a name. Gemini-specific setup helpers remain here because the telephone bridge and the
+Rust shell still speak that protocol.
 """
-
-from datetime import datetime, timedelta, timezone
-import logging
-
-import httpx
 
 from . import db
 from .config import get_settings
 from .rag import build_system_prompt
 from .tools import voice_tools
-
-log = logging.getLogger("concierge.voice")
+from .voice_providers import VoiceUnavailable, resolve_web_provider
 
 GEMINI_VOICES = frozenset({
     "Aoede", "Charon", "Fenrir", "Kore", "Puck", "Leda", "Orus", "Zephyr",
 })
-
-
-class VoiceUnavailable(RuntimeError):
-    pass
 
 
 COPY_DELIVERY_INSTRUCTIONS = (
@@ -144,12 +135,12 @@ def _extract_token(data: dict) -> str | None:
 
 
 async def mint_token(tenant: dict) -> dict:
+    """Mint one single-use credential for the website microphone.
+
+    The provider is chosen by the registry (`WEB_VOICE_PROVIDER`, or `auto`), not by a
+    vendor branch here. Every provider receives the same `build_session` descriptor.
+    """
     settings = get_settings()
-    openai_web = settings.web_voice_provider == "openai_realtime"
-    if openai_web and not settings.openai_api_key.strip():
-        raise VoiceUnavailable("OPENAI_API_KEY is not set")
-    if not openai_web and not settings.gemini_api_key:
-        raise VoiceUnavailable("GEMINI_API_KEY is not set")
     if not tenant["voice_enabled"]:
         raise VoiceUnavailable("Voice is disabled for this site")
 
@@ -160,65 +151,6 @@ async def mint_token(tenant: dict) -> dict:
     if used >= tenant["voice_daily_limit"]:
         raise VoiceUnavailable("Daily voice limit reached")
 
+    provider = resolve_web_provider(settings)
     session = build_session(tenant, website=True)
-    if openai_web:
-        return await _mint_openai_token(tenant, session, settings)
-    setup = build_gemini_setup(session)
-    ttl = max(60, int(settings.voice_token_ttl_seconds))
-    now = datetime.now(timezone.utc)
-    expire_time = (now + timedelta(seconds=max(ttl, 600))).isoformat().replace("+00:00", "Z")
-    new_session_expire = (now + timedelta(seconds=ttl)).isoformat().replace("+00:00", "Z")
-
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.post(
-            settings.gemini_auth_tokens_endpoint,
-            json={
-                "uses": 1,
-                "expireTime": expire_time,
-                "newSessionExpireTime": new_session_expire,
-                "bidiGenerateContentSetup": setup,
-            },
-        )
-    if resp.status_code >= 400:
-        log.error("Gemini auth_tokens failed: %s %s", resp.status_code, resp.text[:300])
-        raise VoiceUnavailable("Voice service rejected the request")
-
-    token = _extract_token(resp.json())
-    if not token:
-        log.error("Could not find a token in the Gemini auth_tokens response keys: %s", list(resp.json().keys()))
-        raise VoiceUnavailable("Voice service returned an unexpected response")
-
-    await db.pool().execute("INSERT INTO voice_tokens (tenant_id) VALUES ($1)", tenant["id"])
-    return {
-        "provider": "gemini_live",
-        "token": token,
-        "url": settings.gemini_constrained_ws_url,
-        "model": session["model"],
-        "session": session,
-    }
-
-
-async def _mint_openai_token(tenant: dict, session: dict, settings) -> dict:
-    """OpenAI Realtime client secret for the website mic. Same limits, tools and tenant lock as Gemini."""
-    from . import voice_openai
-    ttl = max(60, int(settings.voice_token_ttl_seconds))
-    voice = tenant.get("voice")
-    session = {**session, "model": settings.openai_realtime_model,
-               "voice": voice if voice in voice_openai.OPENAI_VOICES else settings.openai_realtime_voice}
-    body = voice_openai.web_client_secret_body(
-        session, ttl_seconds=ttl, transcribe_model=settings.openai_realtime_transcribe_model,
-        turn=settings.openai_turn_detection)
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.post(settings.openai_client_secrets_url, json=body,
-                                 headers={"Authorization": f"Bearer {settings.openai_api_key.strip()}"})
-    if resp.status_code >= 400:
-        log.error("OpenAI client_secrets failed: %s %s", resp.status_code, resp.text[:300])
-        raise VoiceUnavailable("Voice service rejected the request")
-    data = resp.json()
-    token = data.get("value") if isinstance(data.get("value"), str) else None
-    if not token:
-        log.error("No client secret in OpenAI response keys: %s", list(data.keys()))
-        raise VoiceUnavailable("Voice service returned an unexpected response")
-    await db.pool().execute("INSERT INTO voice_tokens (tenant_id) VALUES ($1)", tenant["id"])
-    return {"provider": "openai_realtime", "token": token, "url": settings.openai_realtime_ws_url,
-            "model": session["model"], "session": session}
+    return await provider.mint(tenant, session, settings)

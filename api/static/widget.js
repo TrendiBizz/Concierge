@@ -498,7 +498,7 @@
     var assistantText = "";
     var voiceActive = false;
     var voiceReady = false;
-    var voiceProvider = "gemini_live";
+    var voiceAdapter = null;
     var sampleBuffer = [];
     var sampleCount = 0;
     var textDecoder = typeof TextDecoder !== "undefined" ? new TextDecoder() : null;
@@ -544,14 +544,55 @@
       };
     }
 
+    // Provider adapters. The server returns a protocol, not a vendor the UI must know:
+    // adding a vendor that speaks the same wire protocol reuses an adapter, and a new
+    // protocol is one object here. No voice code below branches on a vendor name.
+    var VOICE_ADAPTERS = {
+      "gemini-live": {
+        connect: function (data) {
+          var sep = data.url.indexOf("?") >= 0 ? "&" : "?";
+          return new WebSocket(data.url + sep + "access_token=" + encodeURIComponent(data.token));
+        },
+        onOpen: function (data) {
+          wsSend({ setup: { model: data.model || (data.session && data.session.model) || "models/gemini-3.8-live" } });
+        },
+        sendAudio: function (merged) {
+          var pcm = resample(merged, actx.sampleRate, 16000);
+          wsSend({
+            realtimeInput: {
+              audio: { data: f32ToB64Pcm16(pcm), mimeType: "audio/pcm;rate=16000" },
+            },
+          });
+        },
+        truncate: function () {},
+        onEvent: function () { return false; }, // false => the Gemini handler below
+      },
+      "openai-realtime": {
+        connect: function (data) {
+          var sep = data.url.indexOf("?") >= 0 ? "&" : "?";
+          // Ephemeral client secret in a subprotocol, never in the URL.
+          return new WebSocket(data.url + sep + "model=" + encodeURIComponent(data.model),
+                               ["realtime", "openai-insecure-api-key." + data.token]);
+        },
+        onOpen: function () {},
+        sendAudio: function (merged) {
+          wsSend({ type: "input_audio_buffer.append", audio: f32ToB64Pcm16(resample(merged, actx.sampleRate, 24000)) });
+        },
+        truncate: function () {
+          // Only truncate an item still being heard; see the finished-item guard in tests.
+          if (curItemId && actx && playing.length) {
+            var playedMs = Math.max(0, Math.floor((actx.currentTime - curItemStart) * 1000));
+            wsSend({ type: "conversation.item.truncate", item_id: curItemId, content_index: 0, audio_end_ms: playedMs });
+          }
+        },
+        onEvent: function (ev) { onOpenAIEvent(ev); return true; },
+      },
+    };
+
     function interrupt() {
-      // Truncate only an item the visitor is still hearing. curItemId still names the last item
-      // after its audio has finished, and the server rejects a truncate for a completed item;
-      // the widget then showed "Voice hit a problem." on every later barge-in.
-      if (voiceProvider === "openai_realtime" && curItemId && actx && playing.length) {
-        var playedMs = Math.max(0, Math.floor((actx.currentTime - curItemStart) * 1000));
-        wsSend({ type: "conversation.item.truncate", item_id: curItemId, content_index: 0, audio_end_ms: playedMs });
-      }
+      // The adapter owns the vendor's barge-in form. OpenAI truncates only an item the
+      // visitor is still hearing; Gemini needs no client-side truncate.
+      if (voiceAdapter) voiceAdapter.truncate();
       curItemId = null;
       playing.forEach(function (s) {
         try {
@@ -576,20 +617,7 @@
       });
       sampleBuffer = [];
       sampleCount = 0;
-      if (voiceProvider === "openai_realtime") {
-        // OpenAI Realtime takes 24 kHz PCM16 (the context rate); resample only if the browser refused 24 kHz.
-        wsSend({ type: "input_audio_buffer.append", audio: f32ToB64Pcm16(resample(merged, actx.sampleRate, 24000)) });
-        return;
-      }
-      var pcm = resample(merged, actx.sampleRate, 16000);
-      wsSend({
-        realtimeInput: {
-          audio: {
-            data: f32ToB64Pcm16(pcm),
-            mimeType: "audio/pcm;rate=16000",
-          },
-        },
-      });
+      (voiceAdapter || VOICE_ADAPTERS["gemini-live"]).sendAudio(merged);
     }
 
     async function startMic() {
@@ -753,7 +781,7 @@
       } catch (e) {
         return;
       }
-      if (voiceProvider === "openai_realtime") { onOpenAIEvent(ev); return; }
+      if (voiceAdapter && voiceAdapter.onEvent(ev)) return;
       if (ev.setupComplete) {
         if (!voiceReady) {
           voiceReady = true;
@@ -903,6 +931,7 @@
         } catch (e) {}
         actx = null;
       }
+      voiceAdapter = null;
       pendingCalls = [];
       userText = "";
       assistantText = "";
@@ -957,22 +986,15 @@
         if (!voiceActive) { stopVoice(); return; }
         voiceTimer = setTimeout(stopVoice, 10 * 60 * 1000);
 
-        // Single-use Gemini Live ephemeral token: model, instructions and tools are locked server-side.
-        var sep = data.url.indexOf("?") >= 0 ? "&" : "?";
-        voiceProvider = data.provider === "openai_realtime" ? "openai_realtime" : "gemini_live";
-        var activeSocket = voiceProvider === "openai_realtime"
-          // OpenAI browser auth: ephemeral client secret in a subprotocol, never in the URL. Session is locked server-side.
-          ? new WebSocket(data.url + sep + "model=" + encodeURIComponent(data.model), ["realtime", "openai-insecure-api-key." + data.token])
-          : new WebSocket(data.url + sep + "access_token=" + encodeURIComponent(data.token));
+        // The server names the wire protocol; the adapter owns transport and framing.
+        // Model, instructions and tools are still locked server-side in both cases.
+        var protocol = data.protocol || (data.provider === "openai_realtime" ? "openai-realtime" : "gemini-live");
+        voiceAdapter = VOICE_ADAPTERS[protocol] || VOICE_ADAPTERS["gemini-live"];
+        var activeSocket = voiceAdapter.connect(data);
         activeSocket.binaryType = "arraybuffer";
         ws = activeSocket;
         ws.onopen = function () {
-          if (voiceProvider === "openai_realtime") return;
-          wsSend({
-            setup: {
-              model: data.model || (data.session && data.session.model) || "models/gemini-3.8-live",
-            },
-          });
+          voiceAdapter.onOpen(data);
         };
         ws.onmessage = function (ev) {
           if (ws !== activeSocket || !voiceActive) return;

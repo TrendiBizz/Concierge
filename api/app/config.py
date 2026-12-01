@@ -11,10 +11,14 @@ def phone_voice_ready(cfg) -> bool:
     if not getattr(cfg, 'phone_receptionist_enabled', False):
         return False
     provider = getattr(cfg, 'phone_voice_provider', 'gemini_live')
+    gemini = bool((getattr(cfg, 'gemini_api_key', '') or '').strip())
+    openai = bool((getattr(cfg, 'openai_api_key', '') or '').strip())
     if provider == 'gemini_live':
-        return bool((getattr(cfg, 'gemini_api_key', '') or '').strip())
+        return gemini
     if provider == 'openai_realtime':
-        return bool((getattr(cfg, 'openai_api_key', '') or '').strip())
+        return openai
+    if provider == 'auto':
+        return gemini or openai
     return False
 
 
@@ -124,7 +128,9 @@ class Settings(BaseSettings):
     phone_receptionist_enabled: bool = False
     voice_recording_enabled: bool = False  # web audio: business opt-in plus caller choice
     phone_recording_enabled: bool = False  # separate paid-provider + legal approval
-    phone_voice_provider: Literal['gemini_live', 'openai_realtime', 'legacy_twilio_tts'] = 'gemini_live'
+    # `auto` picks the first ready provider in phone_voice_provider_order.
+    phone_voice_provider: Literal['auto', 'gemini_live', 'openai_realtime', 'legacy_twilio_tts'] = 'gemini_live'
+    phone_voice_provider_order: str = "gemini_live,openai_realtime"
     # Google Gemini 3.8 Live API (website voice + telephone voice bridge)
     gemini_api_key: str = ""
     gemini_live_model: str = "models/gemini-3.8-live"
@@ -141,8 +147,10 @@ class Settings(BaseSettings):
     openai_realtime_model: str = "gpt-realtime"
     openai_realtime_ws_url: str = "wss://api.openai.com/v1/realtime"
     openai_realtime_voice: str = "marin"
-    # Website chat microphone provider. Default stays Gemini; openai_realtime mints an OpenAI client secret.
-    web_voice_provider: Literal['gemini_live', 'openai_realtime'] = 'gemini_live'
+    # Website chat microphone provider. `auto` tries web_voice_provider_order and uses the first
+    # vendor whose key is configured, so no single vendor is required. Explicit values still win.
+    web_voice_provider: Literal['auto', 'gemini_live', 'openai_realtime'] = 'auto'
+    web_voice_provider_order: str = "gemini_live,openai_realtime"
     openai_client_secrets_url: str = "https://api.openai.com/v1/realtime/client_secrets"
     openai_realtime_transcribe_model: str = "gpt-4o-mini-transcribe"
     openai_turn_detection: Literal['semantic_vad', 'server_vad'] = 'semantic_vad'

@@ -925,12 +925,23 @@ async def finish(tenant, call_id, conversation, status, record_session=None, rea
 
 
 def provider_connection(settings, provider=None):
-    """The WebSocket connection (an async context manager) to the chosen realtime provider."""
-    provider = provider or settings.phone_voice_provider
-    if provider == 'openai_realtime':
-        url, headers = voice_openai.ws_request(settings)
-        return websockets.connect(url, additional_headers=headers, open_timeout=15, max_size=4 * 1024 * 1024)
-    return websockets.connect(settings.gemini_ws_url, open_timeout=15, max_size=4 * 1024 * 1024)
+    """The WebSocket connection (an async context manager) to the chosen realtime provider.
+
+    The registry picks the vendor, including `auto`; adding a provider does not edit this
+    function. `legacy_twilio_tts` keeps the old Gemini socket because it predates the
+    registry and is never a realtime provider.
+    """
+    from .voice_providers import resolve_phone_provider
+
+    requested = provider or settings.phone_voice_provider
+    if requested == 'legacy_twilio_tts':
+        return websockets.connect(settings.gemini_ws_url, open_timeout=15, max_size=4 * 1024 * 1024)
+    chosen = resolve_phone_provider(settings, requested)
+    url, headers = chosen.phone_connection(settings)
+    kwargs = {'open_timeout': 15, 'max_size': 4 * 1024 * 1024}
+    if headers:
+        kwargs['additional_headers'] = headers
+    return websockets.connect(url, **kwargs)
 
 
 async def handle(reader, writer, route, networks):
