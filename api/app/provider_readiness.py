@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 
 from .config import get_settings, phone_voice_ready
+from . import voice_providers
 
 SOCIAL_PLATFORMS = (
     "facebook", "instagram", "linkedin", "tiktok", "x", "google_business",
@@ -78,7 +79,7 @@ def _social() -> dict:
 
 def _telephony() -> dict:
     s = get_settings()
-    has_gemini_voice = phone_voice_ready(s)
+    has_realtime_voice = phone_voice_ready(s)
     steps = [
         _step(
             "Choose a carrier path",
@@ -87,10 +88,12 @@ def _telephony() -> dict:
             "That is a carrier account step, not code to write.",
         ),
         _step(
-            "Configure Gemini Live voice bridge",
-            "ready" if has_gemini_voice else "unconfigured",
-            "Enables Gemini 3.8 Live voice answering for routed business lines.",
-            "GEMINI_API_KEY / PHONE_RECEPTIONIST_ENABLED",
+            "Configure realtime voice bridge",
+            "ready" if has_realtime_voice else "unconfigured",
+            "Enables realtime voice answering for routed business lines through the configured "
+            "provider (Gemini Live or OpenAI Realtime). PHONE_VOICE_PROVIDER=auto picks whichever "
+            "key is present.",
+            "PHONE_VOICE_PROVIDER / GEMINI_API_KEY or OPENAI_API_KEY / PHONE_RECEPTIONIST_ENABLED",
         ),
         _step(
             "Enable the tenant phone line",
@@ -112,9 +115,10 @@ def _telephony() -> dict:
     ]
     return {
         "area": "telephony",
-        "summary": "Asterisk Gemini Live bridge and tenant gating exist; live verification requires a carrier trunk and one real call.",
+        "summary": "Asterisk realtime voice bridge (Gemini Live or OpenAI Realtime) and tenant gating exist; live verification requires a carrier trunk and one real call.",
         "steps": steps,
-        "verifiable_here": ["route_registration", "gemini_live_config"],
+        "voice_providers": voice_providers.provider_status(s),
+        "verifiable_here": ["route_registration", "realtime_voice_config"],
     }
 
 

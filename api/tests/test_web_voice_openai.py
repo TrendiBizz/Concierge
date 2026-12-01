@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app import voice
+from app import voice, voice_providers
 from app.config import Settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +46,7 @@ class _Client:
 def _setup(monkeypatch, **settings):
     pool = SimpleNamespace(fetchval=AsyncMock(return_value=0), execute=AsyncMock())
     monkeypatch.setattr(voice.db, "pool", lambda: pool)
-    monkeypatch.setattr(voice.httpx, "AsyncClient", _Client)
+    monkeypatch.setattr(voice_providers.httpx, "AsyncClient", _Client)
     _Client.status, _Client.payload = 200, {"value": "ek_test_secret", "expires_at": 1}
     monkeypatch.setattr(voice, "get_settings", lambda: Settings(_env_file=None, **settings))
     return pool
@@ -56,6 +56,7 @@ def test_openai_web_token_locks_session_server_side(monkeypatch):
     pool = _setup(monkeypatch, web_voice_provider="openai_realtime", openai_api_key="sk-test")
     result = asyncio.run(voice.mint_token(_tenant()))
     assert result["provider"] == "openai_realtime"
+    assert result["protocol"] == "openai-realtime"
     assert result["token"] == "ek_test_secret"
     assert result["url"] == "wss://api.openai.com/v1/realtime"
     sent = _Client.captured
@@ -99,6 +100,7 @@ def test_default_web_provider_is_still_gemini(monkeypatch):
     _Client.payload = {"name": "auth_tokens/x"}
     result = asyncio.run(voice.mint_token(_tenant()))
     assert result["provider"] == "gemini_live"
+    assert result["protocol"] == "gemini-live"
     assert "BidiGenerateContentConstrained" in result["url"]
 
 
@@ -128,42 +130,66 @@ def _extract_function(source: str, name: str) -> str:
     raise AssertionError(f"unterminated function {name}")
 
 
+def _extract_adapters(source: str) -> str:
+    start = source.index("var VOICE_ADAPTERS = {")
+    depth = 0
+    for index in range(start, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:index + 2]
+    raise AssertionError("unterminated VOICE_ADAPTERS")
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
-def test_openai_interrupt_never_truncates_an_item_that_finished_playing():
-    """curItemId still names the last item after its audio ends.
-
-    Truncating that completed item is rejected by the server, and the widget turned every later
-    barge-in into "Voice hit a problem.". Only truncate while audio is still queued or playing.
-    """
+def test_voice_adapter_registry_keeps_both_providers_and_the_barge_in_guard():
+    """The widget speaks a protocol, not a vendor, and never truncates a finished item."""
     widget = (REPO_ROOT / "api" / "static" / "widget.js").read_text(encoding="utf-8")
-    interrupt = _extract_function(widget, "interrupt")
+    adapters = _extract_adapters(widget)
+    js = textwrap.dedent("""
+        var curItemId = "item_finished", curItemStart = 0;
+        var actx = {sampleRate: 48000, currentTime: 1.5};
+        var playing = [];
+        var sent = [];
+        function wsSend(event) { sent.push(event); }
+        function resample(data) { return data; }
+        function f32ToB64Pcm16() { return "pcm"; }
+        function onOpenAIEvent() {}
+        var sockets = [];
+        function WebSocket(url, protocols) { sockets.push({url: url, protocols: protocols}); }
+        __ADAPTERS__
+        var out = {keys: Object.keys(VOICE_ADAPTERS)};
+        VOICE_ADAPTERS["openai-realtime"].truncate();
+        out.idle = sent.slice(); sent.length = 0;
+        playing.push({stop: function () {}});
+        VOICE_ADAPTERS["openai-realtime"].truncate();
+        out.playing = sent.slice(); sent.length = 0; playing.length = 0;
+        VOICE_ADAPTERS["openai-realtime"].sendAudio(new Float32Array([0, 0]));
+        out.openai_audio = sent.slice(); sent.length = 0;
+        VOICE_ADAPTERS["gemini-live"].sendAudio(new Float32Array([0, 0]));
+        out.gemini_audio = sent.slice(); sent.length = 0;
+        VOICE_ADAPTERS["openai-realtime"].connect(
+            {url: "wss://api.openai.com/v1/realtime", token: "t", model: "m"});
+        VOICE_ADAPTERS["gemini-live"].connect({url: "wss://g.example/ws", token: "t"});
+        out.sockets = sockets;
+        console.log(JSON.stringify(out));
+    """).replace("__ADAPTERS__", adapters)
+    result = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    out = json.loads(result.stdout)
 
-    def run(playing: str) -> dict:
-        js = textwrap.dedent("""
-            var voiceProvider = "openai_realtime";
-            var curItemId = "item_finished";
-            var curItemStart = 0;
-            var actx = {currentTime: 1.5};
-            var nextTime = 0;
-            var sent = [];
-            function wsSend(event) { sent.push(event); }
-            var playing = __PLAYING__;
-            __INTERRUPT__
-            interrupt();
-            console.log(JSON.stringify({sent: sent, curItemId: curItemId}));
-        """).replace("__PLAYING__", playing).replace("__INTERRUPT__", interrupt)
-        result = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
-        assert result.returncode == 0, result.stderr
-        return json.loads(result.stdout)
-
-    idle = run("[]")
-    assert idle["sent"] == [], "a finished item must not be truncated"
-    assert idle["curItemId"] is None
-
-    playing = run("[{stop: function () {}}]")
-    assert playing["sent"] == [{"type": "conversation.item.truncate", "item_id": "item_finished",
-                                "content_index": 0, "audio_end_ms": 1500}]
-    assert playing["curItemId"] is None
+    assert out["keys"] == ["gemini-live", "openai-realtime"]
+    assert out["idle"] == [], "a finished item must not be truncated"
+    assert out["playing"] == [{"type": "conversation.item.truncate", "item_id": "item_finished",
+                               "content_index": 0, "audio_end_ms": 1500}]
+    assert out["openai_audio"] == [{"type": "input_audio_buffer.append", "audio": "pcm"}]
+    assert out["gemini_audio"] == [{"realtimeInput": {"audio": {"data": "pcm",
+                                                                "mimeType": "audio/pcm;rate=16000"}}}]
+    assert out["sockets"][0]["protocols"] == ["realtime", "openai-insecure-api-key.t"]
+    assert out["sockets"][0]["url"].endswith("?model=m")
+    assert "access_token=t" in out["sockets"][1]["url"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")

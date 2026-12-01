@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app import voice
+from app import voice, voice_providers
 from app.config import Settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -76,11 +76,11 @@ def test_mint_token_mints_single_use_gemini_ephemeral_token(monkeypatch):
 
     pool = SimpleNamespace(fetchval=AsyncMock(return_value=0), execute=AsyncMock())
     monkeypatch.setattr(voice.db, "pool", lambda: pool)
-    monkeypatch.setattr(voice.httpx, "AsyncClient", FakeClient)
+    monkeypatch.setattr(voice_providers.httpx, "AsyncClient", FakeClient)
     monkeypatch.setattr(
         voice,
         "get_settings",
-        lambda: Settings(_env_file=None, gemini_api_key="test-gemini-key"),
+        lambda: Settings(_env_file=None, web_voice_provider="gemini_live", gemini_api_key="test-gemini-key"),
     )
 
     result = asyncio.run(voice.mint_token(_tenant()))
@@ -95,11 +95,11 @@ def test_mint_token_mints_single_use_gemini_ephemeral_token(monkeypatch):
 
 
 def test_mint_token_requires_gemini_key_and_enforces_limits(monkeypatch):
-    monkeypatch.setattr(voice, "get_settings", lambda: Settings(_env_file=None, gemini_api_key=""))
+    monkeypatch.setattr(voice, "get_settings", lambda: Settings(_env_file=None, web_voice_provider="gemini_live", gemini_api_key=""))
     with pytest.raises(voice.VoiceUnavailable, match="GEMINI_API_KEY"):
         asyncio.run(voice.mint_token(_tenant()))
 
-    monkeypatch.setattr(voice, "get_settings", lambda: Settings(_env_file=None, gemini_api_key="k"))
+    monkeypatch.setattr(voice, "get_settings", lambda: Settings(_env_file=None, web_voice_provider="gemini_live", gemini_api_key="k"))
     with pytest.raises(voice.VoiceUnavailable, match="disabled"):
         asyncio.run(voice.mint_token(_tenant(voice_enabled=False)))
 

@@ -64,7 +64,7 @@ class GeminiLiveProvider(VoiceProvider):
     env_var = "GEMINI_API_KEY"
 
     def ready(self, settings) -> bool:
-        return bool((settings.gemini_api_key or "").strip())
+        return bool((getattr(settings, "gemini_api_key", "") or "").strip())
 
     async def mint(self, tenant: dict, session: dict, settings) -> dict:
         from . import voice  # lazy: voice imports this module at load time
@@ -108,7 +108,7 @@ class OpenAIRealtimeProvider(VoiceProvider):
     env_var = "OPENAI_API_KEY"
 
     def ready(self, settings) -> bool:
-        return bool((settings.openai_api_key or "").strip())
+        return bool((getattr(settings, "openai_api_key", "") or "").strip())
 
     async def mint(self, tenant: dict, session: dict, settings) -> dict:
         from . import voice_openai
@@ -155,12 +155,13 @@ PHONE_ORDER_DEFAULT = "gemini_live,openai_realtime"
 
 
 def resolve_web_provider(settings) -> VoiceProvider:
-    return _resolve(settings, settings.web_voice_provider,
-                    settings.web_voice_provider_order, WEB_ORDER_DEFAULT, "web")
+    return _resolve(settings, getattr(settings, "web_voice_provider", "auto"),
+                    getattr(settings, "web_voice_provider_order", WEB_ORDER_DEFAULT),
+                    WEB_ORDER_DEFAULT, "web")
 
 
 def resolve_phone_provider(settings, requested: str | None = None) -> VoiceProvider:
-    return _resolve(settings, requested or settings.phone_voice_provider,
+    return _resolve(settings, requested or getattr(settings, "phone_voice_provider", "gemini_live"),
                     getattr(settings, "phone_voice_provider_order", PHONE_ORDER_DEFAULT),
                     PHONE_ORDER_DEFAULT, "phone")
 
@@ -186,10 +187,11 @@ def _resolve(settings, requested: str, order: str, default_order: str, channel: 
 def provider_status(settings) -> dict:
     """Machine-readable status for readiness pages and operators."""
     return {
-        "web": {"setting": settings.web_voice_provider,
+        "web": {"setting": getattr(settings, "web_voice_provider", "auto"),
                 "resolved": _resolved_name(resolve_web_provider, settings),
-                "order": _order(settings.web_voice_provider_order, WEB_ORDER_DEFAULT)},
-        "phone": {"setting": settings.phone_voice_provider,
+                "order": _order(getattr(settings, "web_voice_provider_order", WEB_ORDER_DEFAULT),
+                                WEB_ORDER_DEFAULT)},
+        "phone": {"setting": getattr(settings, "phone_voice_provider", "gemini_live"),
                   "resolved": _resolved_name(resolve_phone_provider, settings),
                   "order": _order(getattr(settings, "phone_voice_provider_order", PHONE_ORDER_DEFAULT),
                                   PHONE_ORDER_DEFAULT)},

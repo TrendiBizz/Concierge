@@ -141,6 +141,9 @@ async def mint_token(tenant: dict) -> dict:
     vendor branch here. Every provider receives the same `build_session` descriptor.
     """
     settings = get_settings()
+    # Resolve the vendor before touching the database: a missing key must fail fast with the
+    # env var name, exactly as the old per-vendor check did.
+    provider = resolve_web_provider(settings)
     if not tenant["voice_enabled"]:
         raise VoiceUnavailable("Voice is disabled for this site")
 
@@ -151,6 +154,5 @@ async def mint_token(tenant: dict) -> dict:
     if used >= tenant["voice_daily_limit"]:
         raise VoiceUnavailable("Daily voice limit reached")
 
-    provider = resolve_web_provider(settings)
     session = build_session(tenant, website=True)
     return await provider.mint(tenant, session, settings)

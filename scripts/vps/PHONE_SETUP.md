@@ -30,7 +30,9 @@ Set `PHONE_VOICE_PROVIDER=openai_realtime` and `OPENAI_API_KEY` in `/opt/trendi/
 bridge. Model, voice and turn detection: `OPENAI_REALTIME_MODEL`, `OPENAI_REALTIME_VOICE`, `OPENAI_TURN_DETECTION`.
 - Only the Python bridge (`bridge:9510`) speaks OpenAI. The Rust shell is Gemini-only: keep the dialplan pointing at
   the Python bridge while this provider is selected.
-- Website mic voice is separate: `WEB_VOICE_PROVIDER` (`gemini_live` default, or `openai_realtime`; server mints the ephemeral token).
+- Website mic voice is separate: `WEB_VOICE_PROVIDER` (`auto` default; explicit `gemini_live` or
+  `openai_realtime` still wins). `auto` uses `WEB_VOICE_PROVIDER_ORDER` and the first configured key.
+  Set `PHONE_VOICE_PROVIDER=auto` for the same fallback on the bridge. See `docs/VOICE_PROVIDERS.md`.
 - Compare providers before switching: `python api/tests/voice_ab_harness.py --live openai_realtime gemini_live --yes-spend`
   (costs money; uses macOS `say` for the caller). `--selftest` runs free against fakes.
 - Roll back by setting `PHONE_VOICE_PROVIDER=gemini_live`.
