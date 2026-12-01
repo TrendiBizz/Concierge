@@ -545,7 +545,10 @@
     }
 
     function interrupt() {
-      if (voiceProvider === "openai_realtime" && curItemId && actx) {
+      // Truncate only an item the visitor is still hearing. curItemId still names the last item
+      // after its audio has finished, and the server rejects a truncate for a completed item;
+      // the widget then showed "Voice hit a problem." on every later barge-in.
+      if (voiceProvider === "openai_realtime" && curItemId && actx && playing.length) {
         var playedMs = Math.max(0, Math.floor((actx.currentTime - curItemStart) * 1000));
         wsSend({ type: "conversation.item.truncate", item_id: curItemId, content_index: 0, audio_end_ms: playedMs });
       }
@@ -685,6 +688,15 @@
       return { id: ev.call_id, name: ev.name, response: result };
     }
 
+    // OpenAI reports our own interruption housekeeping (truncating an item, cancelling a
+    // response) as an error event. The telephone bridge ignores these; the browser must too,
+    // otherwise a normal barge-in looks like a failure to the visitor.
+    function isBenignVoiceError(ev) {
+      var err = ev && ev.error && typeof ev.error === "object" ? ev.error : {};
+      var text = ((err.code || "") + " " + (err.message || "")).toLowerCase();
+      return text.indexOf("truncat") >= 0 || text.indexOf("cancel") >= 0;
+    }
+
     // OpenAI Realtime events -> same widget behaviour as the Gemini handler below.
     function onOpenAIEvent(ev) {
       var t = ev.type || "";
@@ -698,7 +710,7 @@
         }
       } else if (t === "error") {
         console.warn("[concierge] voice error", ev);
-        setStatus("Voice hit a problem.");
+        if (!isBenignVoiceError(ev)) setStatus("Voice hit a problem.");
       } else if (t === "input_audio_buffer.speech_started") {
         interrupt();
         if (assistantText) { logVoice("assistant", assistantText); assistantText = ""; }

@@ -1,5 +1,9 @@
 """Website chatbot microphone on OpenAI Realtime (WEB_VOICE_PROVIDER=openai_realtime). Default stays Gemini."""
 import asyncio
+import json
+import shutil
+import subprocess
+import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -108,3 +112,84 @@ def test_widget_and_csp_support_openai_web_voice():
     from app import security
     assert "wss://api.openai.com" in security.DEMO_CSP
     assert "wss://api.openai.com" in (REPO_ROOT / "website" / "_headers").read_text(encoding="utf-8")
+
+
+def _extract_function(source: str, name: str) -> str:
+    """Return one top-level `function name(...) { ... }` block, braces balanced."""
+    start = source.index(f"function {name}(")
+    depth = 0
+    for index in range(start, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:index + 1]
+    raise AssertionError(f"unterminated function {name}")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_openai_interrupt_never_truncates_an_item_that_finished_playing():
+    """curItemId still names the last item after its audio ends.
+
+    Truncating that completed item is rejected by the server, and the widget turned every later
+    barge-in into "Voice hit a problem.". Only truncate while audio is still queued or playing.
+    """
+    widget = (REPO_ROOT / "api" / "static" / "widget.js").read_text(encoding="utf-8")
+    interrupt = _extract_function(widget, "interrupt")
+
+    def run(playing: str) -> dict:
+        js = textwrap.dedent("""
+            var voiceProvider = "openai_realtime";
+            var curItemId = "item_finished";
+            var curItemStart = 0;
+            var actx = {currentTime: 1.5};
+            var nextTime = 0;
+            var sent = [];
+            function wsSend(event) { sent.push(event); }
+            var playing = __PLAYING__;
+            __INTERRUPT__
+            interrupt();
+            console.log(JSON.stringify({sent: sent, curItemId: curItemId}));
+        """).replace("__PLAYING__", playing).replace("__INTERRUPT__", interrupt)
+        result = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+        assert result.returncode == 0, result.stderr
+        return json.loads(result.stdout)
+
+    idle = run("[]")
+    assert idle["sent"] == [], "a finished item must not be truncated"
+    assert idle["curItemId"] is None
+
+    playing = run("[{stop: function () {}}]")
+    assert playing["sent"] == [{"type": "conversation.item.truncate", "item_id": "item_finished",
+                                "content_index": 0, "audio_end_ms": 1500}]
+    assert playing["curItemId"] is None
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_openai_benign_interruption_errors_do_not_alarm_the_visitor():
+    """Truncate/cancel errors follow our own barge-in housekeeping; they are not failures.
+
+    The telephone bridge already ignores them (`voice_openai.is_benign_error`). Without the same
+    filter the browser showed "Voice hit a problem." during a normal interruption.
+    """
+    widget = (REPO_ROOT / "api" / "static" / "widget.js").read_text(encoding="utf-8")
+    helper = _extract_function(widget, "isBenignVoiceError")
+    cases = {
+        "truncate": {"error": {"code": "item_truncate_failed", "message": "Cannot truncate item"}},
+        "cancelled": {"error": {"code": "response_cancel_not_active", "message": "no active response"}},
+        "real_error": {"error": {"code": "invalid_request", "message": "Bad audio format"}},
+        "empty": {},
+    }
+    js = textwrap.dedent("""
+        var cases = __CASES__;
+        __HELPER__
+        var out = {};
+        Object.keys(cases).forEach(function (k) { out[k] = isBenignVoiceError(cases[k]); });
+        console.log(JSON.stringify(out));
+    """).replace("__CASES__", json.dumps(cases)).replace("__HELPER__", helper)
+    result = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        "truncate": True, "cancelled": True, "real_error": False, "empty": False,
+    }
