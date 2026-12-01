@@ -429,3 +429,30 @@ def test_an_unanswered_caller_turn_is_prompted_once_instead_of_going_silent():
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
     asyncio.run(scenario())
+
+
+def test_phone_auto_resolves_before_the_bridge_picks_a_loop():
+    openai_only = Settings(_env_file=None, phone_voice_provider='auto',
+                           openai_api_key='o', gemini_api_key='')
+    assert asterisk_bridge.resolved_provider_name(openai_only) == 'openai_realtime'
+    both = Settings(_env_file=None, phone_voice_provider='auto',
+                    openai_api_key='o', gemini_api_key='g')
+    assert asterisk_bridge.resolved_provider_name(both) == 'gemini_live'
+    assert asterisk_bridge.resolved_provider_name(both, 'openai_realtime') == 'openai_realtime'
+    assert asterisk_bridge.resolved_provider_name(both, 'legacy_twilio_tts') == 'legacy_twilio_tts'
+
+
+def test_phone_connection_auto_uses_the_openai_socket(monkeypatch):
+    recorded = {}
+
+    def fake_connect(url, **kwargs):
+        recorded['url'] = url
+        recorded['kwargs'] = kwargs
+        return SimpleNamespace()
+
+    monkeypatch.setattr(asterisk_bridge.websockets, 'connect', fake_connect)
+    settings = Settings(_env_file=None, phone_voice_provider='auto',
+                        openai_api_key='o', gemini_api_key='')
+    asterisk_bridge.provider_connection(settings)
+    assert 'api.openai.com/v1/realtime' in recorded['url']
+    assert recorded['kwargs']['additional_headers']['Authorization'] == 'Bearer o'

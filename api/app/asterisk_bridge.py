@@ -924,6 +924,16 @@ async def finish(tenant, call_id, conversation, status, record_session=None, rea
         pass
 
 
+def resolved_provider_name(settings, requested=None):
+    """The concrete provider name after `auto` resolution; `legacy_twilio_tts` stays as-is."""
+    from .voice_providers import resolve_phone_provider
+
+    requested = requested or settings.phone_voice_provider
+    if requested == 'legacy_twilio_tts':
+        return requested
+    return resolve_phone_provider(settings, requested).name
+
+
 def provider_connection(settings, provider=None):
     """The WebSocket connection (an async context manager) to the chosen realtime provider.
 
@@ -984,7 +994,10 @@ async def handle(reader, writer, route, networks):
                 if not await channel_authorization.is_authorized(tenant['id'], 'telephone'):
                     raise ValueError('Business telephone authorization revoked')
         settings = get_settings()
-        provider = settings.phone_voice_provider
+        # Resolve `auto` (and any explicit name) once: MediaBridge chooses its event loop by
+        # provider name, so passing the raw `auto` value would run the Gemini loop against an
+        # OpenAI socket.
+        provider = resolved_provider_name(settings)
         async with provider_connection(settings, provider) as ws:
             media = asyncio.create_task(MediaBridge(reader, writer, ws, session, transcript, tool, recording,
                                                     provider=provider).run())
