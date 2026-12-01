@@ -20,6 +20,10 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ### Blocked / needs Jo
 
+0. **Pukeko — one unanswered question (asked 2026-12-02).** Does "code for Pukeko" mean
+   (a) authorise the pen-test engagement `outputs/pentest-research-engine/engagements/pukeko`,
+   (b) mint a portal sign-in link, or (c) a codebase elsewhere? Nothing further runs until Jo
+   answers. The engagement stub has an empty authorization and no scope.
 1. **DNS is unavailable on this Mac**, which blocks every GEO measurement.
    `scutil --dns` reports no configuration; `networksetup` needs admin. Fix at the
    keyboard: `networksetup -setdnsservers Wi-Fi 1.1.1.1 8.8.8.8`, then
@@ -32,6 +36,21 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
    small business. Recommendation only, nothing written: one page at
    `/ai-receptionist-small-business` linked from `/ai-office`, `/pricing`,
    `/virtual-receptionist`. Needs approval before build.
+
+### Done 2026-12-02
+
+- **Hermes iMessage spam fixed.** `~/.hermes/profiles/chief/scripts/report-notifier.sh` now
+  triggers only on a dated report with a terminal `Status:`, never `latest.md`; the live
+  install matches `tools/hermes/`. `hermes-notify` now content/run-key dedupes (6 h, locked)
+  and has `--dry-run`. Tests send no real SMS. Proof:
+  `QA/verification/2026-12-02-hermes-notify-dedupe.md`. Confirmed live at the 08:30 tick:
+  one job wrote dated + `latest.md`, and exactly one push went out.
+- **T3 provider start diagnosed.** Not memory and not the 2.7 MB session: the real error is
+  `ACP driver did not negotiate image prompt support`. Every failure (4/4) had an inline
+  image; no success did (0/17). Keep DeepSeek; do not attach inline images on
+  `deepseekHarness` threads. Capture with `scripts/dev/t3-last-provider-error.py`; runbook
+  `docs/T3_PROVIDER_START.md`; proof `QA/verification/2026-12-02-t3-provider-start.md`.
+  Upstream: T3 fails the turn instead of rejecting the image. Model provider unchanged.
 
 ### Open work in this repo
 
@@ -91,7 +110,6 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 3. Next action
 
-Fix the DNS blocker (item 1) at the keyboard, then re-run
-`python3 scripts/seo/geo-daily.py` and diff against the 2026-11-24 baseline. If Jo
-cannot reach a keyboard, instead pick up item 4 (OpenAI browser-voice path) — it needs
-no network admin — and keep item 1 at the top of this list.
+Ask Jo the Pukeko question (item 0) and do nothing under that engagement until answered.
+While waiting, pick up item 4 (OpenAI browser-voice path), which needs no network admin.
+Keep item 1 (DNS) at the top of the blocked list.

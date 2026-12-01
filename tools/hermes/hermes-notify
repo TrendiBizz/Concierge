@@ -1,0 +1,145 @@
+#!/bin/bash
+# hermes-notify "message"          push to Jo's phone (iMessage first, Telegram fallback)
+# hermes-notify -t "Title" "msg"
+#
+# Idempotent: an identical title+body is delivered at most once per dedupe window
+# (default 6 h), so a caller retry, a second scheduler, or a polling loop cannot
+# send the same push twice. Callers that know their run identity can pass
+# `--key <id>` to make the window apply to that run instead of the text hash.
+#
+# Exit 0 = delivered, already delivered inside the window, or --dry-run.
+# No gateway required.
+#
+# Options:
+#   -t TITLE        title line (prepended to the body)
+#   --key KEY       explicit idempotency key (default: sha256 of title+body)
+#   --window SECS   dedupe window (default: $HERMES_NOTIFY_DEDUPE_WINDOW or 21600)
+#   --dry-run       print the decision, send nothing, change no state
+set -uo pipefail
+
+TITLE=""
+MSG=""
+KEY=""
+WINDOW="${HERMES_NOTIFY_DEDUPE_WINDOW:-21600}"
+DRY_RUN=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -t) TITLE="${2:-}"; shift 2 ;;
+    --key) KEY="${2:-}"; shift 2 ;;
+    --window) WINDOW="${2:-}"; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    --) shift; break ;;
+    -*) echo "hermes-notify: unknown option $1" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+MSG="${MSG:-${1:-}}"
+if [ -z "$MSG" ]; then
+  echo "usage: hermes-notify [-t title] [--key k] [--dry-run] message" >&2
+  exit 2
+fi
+
+STATE_DIR="${HERMES_NOTIFY_STATE:-$HOME/.hermes/state/notify-dedupe}"
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+
+if [ -z "$KEY" ]; then
+  KEY="$(printf '%s\0%s' "$TITLE" "$MSG" | shasum -a 256 | awk '{print $1}')"
+fi
+# Keep the key filename-safe.
+SAFE_KEY="$(printf '%s' "$KEY" | shasum -a 256 | awk '{print $1}')"
+STAMP="$STATE_DIR/$SAFE_KEY"
+
+already_sent() {
+  [ -f "$STAMP" ] || return 1
+  local then now
+  then="$(stat -f %m "$STAMP" 2>/dev/null || stat -c %Y "$STAMP" 2>/dev/null || echo 0)"
+  now="$(date +%s)"
+  [ $((now - then)) -lt "$WINDOW" ]
+}
+
+if [ "$DRY_RUN" -eq 1 ]; then
+  if already_sent; then
+    echo "dry-run: deduped (key=$KEY, window=${WINDOW}s)"
+  else
+    echo "dry-run: would send title='$TITLE' key=$KEY bytes=${#MSG}"
+  fi
+  exit 0
+fi
+
+# Serialise concurrent callers so two ticks cannot both pass the check.
+LOCK="$STATE_DIR/.lock"
+lock_age() {
+  local then now
+  then="$(stat -f %m "$LOCK" 2>/dev/null || stat -c %Y "$LOCK" 2>/dev/null || echo 0)"
+  now="$(date +%s)"
+  echo $((now - then))
+}
+LOCKED=0
+if mkdir "$LOCK" 2>/dev/null; then
+  LOCKED=1
+else
+  # A crashed sender can leave the lock behind; take it over after 5 minutes.
+  if [ -d "$LOCK" ] && [ "$(lock_age)" -gt 300 ]; then
+    rm -rf "$LOCK" 2>/dev/null || true
+  fi
+  for _ in $(seq 1 50); do
+    sleep 0.1
+    if mkdir "$LOCK" 2>/dev/null; then LOCKED=1; break; fi
+  done
+fi
+if [ "$LOCKED" -ne 1 ]; then
+  echo "hermes-notify: another send is in progress; not sending" >&2
+  exit 1
+fi
+echo $$ > "$LOCK/pid" 2>/dev/null || true
+trap 'rm -rf "$LOCK" 2>/dev/null' EXIT
+
+if already_sent; then
+  echo "deduped: identical push already sent (key=$KEY)" >&2
+  exit 0
+fi
+
+BODY="$MSG"
+[ -n "$TITLE" ] && BODY="${TITLE}
+${MSG}"
+
+IMESSAGE_TO="${HERMES_IMESSAGE_TO:-kiwi18@gmail.com}"
+
+# --- 1) iMessage via Messages.app (no CLI, no bot, arrives on the iPhone) ---
+SEND_OUT="$(BODY="$BODY" TO="$IMESSAGE_TO" osascript <<'EOF' 2>&1
+set body to system attribute "BODY"
+set dest to system attribute "TO"
+tell application "Messages"
+  set svc to first service whose service type = iMessage
+  set target to buddy dest of svc
+  send body to target
+end tell
+EOF
+)"
+if [ $? -eq 0 ]; then
+  touch "$STAMP"
+  exit 0
+fi
+
+# --- 2) Telegram fallback, if a bot token + chat were linked earlier ---
+TOKEN="${TELEGRAM_BOT_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  for f in "$HOME/.hermes/profiles/chief/.env" "$HOME/.hermes/.env"; do
+    [ -f "$f" ] || continue
+    TOKEN="$(grep -m1 '^TELEGRAM_BOT_TOKEN=' "$f" 2>/dev/null | cut -d= -f2-)"
+    [ -n "$TOKEN" ] && break
+  done
+fi
+CHAT="$(cat "$HOME/.hermes/profiles/chief/telegram-chat-id" 2>/dev/null | tr -d '[:space:]')"
+if [ -n "$TOKEN" ] && [ -n "$CHAT" ]; then
+  RESP="$(curl -s --max-time 20 "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+    -d "chat_id=${CHAT}" --data-urlencode "text=${BODY}" 2>&1)"
+  if printf '%s' "$RESP" | grep -q '"ok":true'; then
+    touch "$STAMP"
+    exit 0
+  fi
+fi
+
+echo "hermes-notify: iMessage failed and no Telegram fallback: ${SEND_OUT}" >&2
+exit 1
