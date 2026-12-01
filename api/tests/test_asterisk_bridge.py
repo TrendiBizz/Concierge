@@ -456,3 +456,11 @@ def test_phone_connection_auto_uses_the_openai_socket(monkeypatch):
     asterisk_bridge.provider_connection(settings)
     assert 'api.openai.com/v1/realtime' in recorded['url']
     assert recorded['kwargs']['additional_headers']['Authorization'] == 'Bearer o'
+
+
+def test_media_bridge_resolves_auto_to_the_configured_provider(monkeypatch):
+    settings = Settings(_env_file=None, phone_voice_provider='auto',
+                        openai_api_key='o', gemini_api_key='')
+    monkeypatch.setattr(asterisk_bridge, 'get_settings', lambda: settings)
+    bridge = MediaBridge(None, None, None, {}, None, None, provider='auto')
+    assert bridge.provider == 'openai_realtime'

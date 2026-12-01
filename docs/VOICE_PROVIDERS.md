@@ -40,6 +40,9 @@ phone equivalent). An explicit provider is never silently replaced: if its key i
 request fails with the env var name. This is deliberate — a silent fallback mid-incident is harder
 to diagnose than a clear error.
 
+For the telephone bridge, `auto` is resolved once before `MediaBridge` picks its event loop and
+audio framing; the bridge never sees the raw `auto` value.
+
 Production currently sets both `WEB_VOICE_PROVIDER` and `PHONE_VOICE_PROVIDER` to
 `openai_realtime`. Setting either to `auto` makes the key presence decide without a deploy.
 

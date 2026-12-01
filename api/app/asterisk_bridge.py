@@ -251,6 +251,10 @@ class MediaBridge:
     """Bidirectional audio bridge between Asterisk AudioSocket (8kHz) and Gemini Live (16kHz in / 24kHz out)."""
     def __init__(self, reader, writer, ws, session, on_transcript, on_tool, recording=None,
                  reply_nudge=REPLY_NUDGE_SECONDS, provider='gemini_live'):
+        # A caller may pass the raw setting. Resolve `auto` here too, so every branch below
+        # (audio framing, tool results, loop choice) sees a concrete provider, never "auto".
+        if provider == 'auto':
+            provider = resolved_provider_name(get_settings())
         self.provider = provider
         # OpenAI Realtime state: the assistant item being spoken, how many 8 kHz PCM16 bytes of it
         # we queued (to tell the model how much the caller actually heard), partial transcripts,

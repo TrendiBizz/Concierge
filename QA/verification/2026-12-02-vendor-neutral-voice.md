@@ -26,13 +26,17 @@ the session contract (prompt, tools, tenant lock, limits) was already shared.
 - **Protocol descriptor** — mint returns `protocol` (`gemini-live` / `openai-realtime`).
   `widget.js` now has `VOICE_ADAPTERS` keyed by protocol with `connect`, `onOpen`, `sendAudio`,
   `truncate`, `onEvent`; no voice code branches on a vendor name.
+- **Phone `auto` is resolved before the bridge chooses a loop** — `MediaBridge` picks
+  `openai()`/`gemini()` and its audio framing from `self.provider`; passing the raw `auto` would
+  run the Gemini loop against an OpenAI socket. `resolved_provider_name()` resolves it once in
+  `handle()` and again in `MediaBridge.__init__` as a guard.
 - **Readiness** — `/api/v1/provider-readiness` reports each provider's protocol and readiness
   under `telephony.voice_providers`; the step text is no longer Gemini-specific.
 - Docs: `docs/VOICE_PROVIDERS.md` (how to add a provider) and `docs/SOCIAL_LINKEDIN.md`.
 
 ## Proof
 
-- Full suite: **2031 passed, 19 skipped** (was 2023; 8 new tests).
+- Full suite: **2034 passed, 19 skipped** (was 2023; 11 new tests).
 - New `api/tests/test_voice_providers.py` covers: `auto` prefers Gemini with both keys; falls
   back to OpenAI without a Gemini key; honours a custom order; reports every vendor tried; an
   explicit provider wins; a missing key names `OPENAI_API_KEY`; unknown values are rejected at
@@ -43,6 +47,8 @@ the session contract (prompt, tools, tenant lock, limits) was already shared.
 - Mutation checks (restored after each):
   - skip `openai_realtime` in the `auto` loop → `test_auto_falls_back_to_openai_when_gemini_has_no_key` fails.
   - remove `&& playing.length` from the OpenAI adapter → the adapter test's idle assertion fails.
+  - remove the `provider == 'auto'` resolution in `MediaBridge.__init__` →
+    `test_media_bridge_resolves_auto_to_the_configured_provider` fails (`auto != openai_realtime`).
 - Live probes **inside the deployed `trendi-api-1` after `deploy-api.sh`** (no audio, no inference):
   - OpenAI: client secret `200`; `session.created` (`gpt-realtime`); `session.updated`.
   - Gemini: auth token `200`; `setupComplete: true`.
