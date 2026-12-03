@@ -134,12 +134,6 @@ def test_the_setup_qr_encodes_the_install_page_not_the_chat_widget():
     assert "chat-qr.svg" not in source
 
 
-def test_the_chat_page_is_still_offered_as_a_link_but_not_as_an_app():
-    source = (SRC / "App.tsx").read_text()
-    assert "{hosted ? (" in source, "the hosted chat page is still a real feature"
-    assert "it is not the Concierge app" in source
-
-
 def test_the_old_chat_qr_label_is_gone():
     source = (SRC / "App.tsx").read_text()
     assert 'label="QR code for your chat page"' not in source

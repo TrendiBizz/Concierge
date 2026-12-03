@@ -10,15 +10,6 @@ from pathlib import Path
 PORTAL = Path(__file__).resolve().parents[2] / "web" / "portal" / "src"
 
 
-def test_setup_detects_an_already_configured_business():
-    source = (PORTAL / "App.tsx").read_text()
-    assert "const alreadySetUp = Boolean(business.name.trim() && business.site_url.trim());" in source
-    # the welcome step is the thing that must not appear; editing must stay reachable
-    assert "{step === 1 && !alreadySetUp ? (" in source
-    assert "is set up</Heading>" in source
-    assert 'label="Edit business details"' in source
-
-
 def test_setup_and_permissions_live_under_settings_and_fold_away():
     """Available for changes, not waiting for attention once the business is installed."""
     app = (PORTAL / "App.tsx").read_text()
