@@ -74,6 +74,10 @@ async def remember_link(outbox_id: int, tenant_id, url: str) -> str | None:
     safe = clean_url(url)
     if not safe or not outbox_id:
         return None
+    # Never rewrite sign-in/invite links through the click-tracker: they carry a one-time
+    # #invite= fragment that must go straight to Studio without a redirect hop.
+    if urlsplit(safe).fragment.startswith("invite="):
+        return None
     existing = await db.pool().fetchval(
         "SELECT token FROM email_link WHERE outbox_id=$1 AND url=$2", outbox_id, safe)
     if existing:

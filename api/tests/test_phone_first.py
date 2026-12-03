@@ -92,3 +92,11 @@ def test_app_installed_is_recorded_on_server_and_first_time_wins():
         finally:
             await db._pool.close()
     asyncio.run(run())
+
+
+def test_invite_links_are_not_rewritten_and_sw_bypasses_tracked_links():
+    from app import engagement
+
+    assert asyncio.run(engagement.remember_link(1, "tid", "https://trendibizz.com/studio#invite=abc123")) is None
+    sw = (REPO / "web" / "portal" / "public" / "sw-v2.js").read_text()
+    assert "url.pathname.startsWith('/studio/l/')" in sw

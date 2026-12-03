@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
   if (url.pathname.startsWith('/owner/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin/')) return;
-  if (url.pathname === '/studio/install' || url.pathname === '/studio/install/') return;
+  if (url.pathname === '/studio/install' || url.pathname === '/studio/install/' || url.pathname.startsWith('/studio/l/')) return;
 
   if (event.request.mode === 'navigate') {
     event.respondWith((async () => {
