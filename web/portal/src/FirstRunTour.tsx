@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -38,7 +39,7 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
   const cur = STEPS[step];
   function finish() { write('done'); setStep(-1); }
   function move(n: number) { write(String(n)); setStep(n); setNote(''); }
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -46,7 +47,7 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 90,
+        zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -91,6 +92,7 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
           </HStack>
         </VStack>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
