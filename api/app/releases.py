@@ -42,7 +42,7 @@ def announcement(tenant_name: str, version: int = CURRENT_VERSION) -> tuple[str,
     r = RELEASES[version]
     lines = [f"Hello. Trendi Concierge has been updated to {r['title']}.", "", r["summary"], ""]
     lines += [f"- {n}" for n in r["notes"]]
-    lines += ["", f"Sign in to Studio to see it: https://concierge.trendibizz.com/studio/",
+    lines += ["", f"Sign in to Studio to see it: https://trendibizz.com/studio/",
               f"This note is about {tenant_name}'s account. Nothing about your customers' messages has changed."]
     return f"Trendi Concierge {r['title']}: what's new", "\n".join(lines) + "\n"
 

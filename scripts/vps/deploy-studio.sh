@@ -18,7 +18,7 @@ HOST="${HOST:-root@152.42.239.240}"
 DEST="${DEST:-/opt/trendi/shared/studio}"
 KEY="${KEY:-./Concierge}"
 DIST="${1:-web/portal/dist}"
-URL="${URL:-https://concierge.trendibizz.com/studio}"
+URL="${URL:-https://trendibizz.com/studio}"
 
 [ -f "$DIST/index.html" ] || { echo "no built portal at $DIST/index.html — run pnpm run build" >&2; exit 1; }
 

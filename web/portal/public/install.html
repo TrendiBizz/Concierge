@@ -142,7 +142,7 @@
       <li><b>3</b><span>Leave <strong>Open as Web App</strong> on, then tap <strong>Add</strong> (top right).</span></li>
     </ol>
     <p class="seen"><strong>You should see:</strong> a purple bell icon named “Concierge” on your Home Screen. Tap it to open the app.</p>
-    <p><strong>No Share button anywhere on screen?</strong> If the address bar has no toolbar at all, you are in a link preview inside another app. Tap <strong>⋯</strong> and choose <strong>Open in Safari</strong>, or open Safari and paste this address: <span class="url">concierge.trendibizz.com/studio/install</span></p>
+    <p><strong>No Share button anywhere on screen?</strong> If the address bar has no toolbar at all, you are in a link preview inside another app. Tap <strong>⋯</strong> and choose <strong>Open in Safari</strong>, or open Safari and paste this address: <span class="url">trendibizz.com/studio/install</span></p>
     <p class="fine" id="ios-default-note">If the heading above names the wrong browser, your phone’s default browser is still that one. Changing the default in Settings only applies once it has really taken effect — or just open this page in the browser you want to install from.</p>
     <p><strong>Share sheet without “Add to Home Screen”?</strong> Scroll to the bottom of that sheet, tap <strong>Edit Actions…</strong> and switch <strong>Add to Home Screen</strong> on.</p>
     </div>
@@ -180,7 +180,7 @@
     <div class="qr">
       <img src="/studio/install-qr.svg" width="168" height="168" alt="QR code for the Concierge install page">
       <div>
-        <p class="url">https://concierge.trendibizz.com/studio/install</p>
+        <p class="url">https://trendibizz.com/studio/install</p>
         <div class="row">
           <button class="secondary" id="copy" type="button">Copy the install link</button>
           <button class="secondary" id="install-desktop" type="button" hidden>Install on this computer</button>
@@ -333,7 +333,7 @@
     if (button) button.addEventListener('click', startInstall);
   });
 
-  var INSTALL_URL = 'https://concierge.trendibizz.com/studio/install';
+  var INSTALL_URL = 'https://trendibizz.com/studio/install';
   function copyLink(noteId, done) {
     var note = document.getElementById(noteId);
     function say(text) { if (note) note.textContent = text; }

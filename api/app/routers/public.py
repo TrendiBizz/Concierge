@@ -600,7 +600,7 @@ async def studio_manifest(k: str = ""):
                     headers={"Cache-Control": "no-store"})
 
 
-_WEBCLIP_URL = "https://concierge.trendibizz.com/studio/"
+_WEBCLIP_URL = "https://trendibizz.com/studio/"
 _WEBCLIP_NS = uuid.UUID("6f0c2d3e-5a41-4c7e-9b8a-2d1f0e7a4c11")
 
 

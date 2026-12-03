@@ -36,8 +36,8 @@ jobs:
             "https://trendibizz.com/"
             "https://chat.trendibizz.com/demo/pukeko-construction"
             "https://chat.trendibizz.com/widget.js"
-            "https://concierge.trendibizz.com/studio/"
-            "https://concierge.trendibizz.com/owner-ui"
+            "https://trendibizz.com/studio/"
+            "https://trendibizz.com/owner-ui"
           )
           for url in "${urls[@]}"; do
             code=""

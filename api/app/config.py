@@ -31,8 +31,8 @@ class Settings(BaseSettings):
     # Leave unset to derive from ADMIN_TOKEN; set a dedicated 32+ char random secret in production.
     token_encryption_key: str = ""
     public_base_url: str = "http://localhost:8000"
-    owner_portal_url: str = "https://concierge.trendibizz.com/owner-ui"
-    onboarding_url: str = "https://concierge.trendibizz.com/studio"
+    owner_portal_url: str = "https://trendibizz.com/owner-ui"
+    onboarding_url: str = "https://trendibizz.com/studio"
     # Public origin that email links are rewritten through so a click can be recorded. Blank keeps
     # every email plain text with its original links — tracking is an operator decision, not a default.
     tracked_links_base: str = ""
@@ -230,7 +230,7 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = ""
     # Needed only for the self-serve Stripe Customer Portal (Studio > Billing). Unset = portal link hidden.
     stripe_secret_key: str = ""
-    stripe_portal_return_url: str = "https://concierge.trendibizz.com/studio/"
+    stripe_portal_return_url: str = "https://trendibizz.com/studio/"
     # N8: Tenant online payments via Stripe Connect Standard (disabled until configured).
     stripe_connect_client_id: str = ""
     stripe_connect_webhook_secret: str = ""

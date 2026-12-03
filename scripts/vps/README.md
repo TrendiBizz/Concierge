@@ -4,7 +4,7 @@ The public website, Concierge API, isolated social vault and Twenty CRM run at
 `152.42.239.240` in `/opt/trendi/releases/20261108-vps`. Public URLs stay unchanged:
 
 - Website: https://trendibizz.com/concierge
-- Owner portal: https://concierge.trendibizz.com/owner-ui
+- Studio: https://trendibizz.com/studio/ (concierge.trendibizz.com keeps webhooks and OAuth callbacks)
 - Twenty CRM: https://crm.trendibizz.com
 - Widget/API: https://chat.trendibizz.com (public routes only)
 

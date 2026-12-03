@@ -28,6 +28,7 @@ import json
 import secrets
 import time
 from datetime import date
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -172,8 +173,10 @@ async def email_invoice(invoice: dict) -> None:
         "SELECT id FROM tenants WHERE slug='trendi-support' LIMIT 1")
     if not owner_tenant:
         return
-    base = (get_settings().public_base_url or "https://concierge.trendibizz.com").rstrip("/")
-    link = f"{base}/receipt/{invoice['public_token']}"
+    # The Studio origin serves /receipt/*. PUBLIC_BASE_URL is the chat host in production, which does
+    # not, so receipt links built from it answered an empty 404 (found 2026-12-04).
+    origin = urlsplit(get_settings().owner_portal_url)
+    link = f"{origin.scheme}://{origin.netloc}/receipt/{invoice['public_token']}"
     total = invoice["amount_cents"] / 100
     body = (f"Thanks — your payment of {total:,.2f} {invoice['currency']} has been received and verified.\n\n"
             f"Invoice {invoice['number']} is attached to this payment and is also here:\n{link}\n\n"

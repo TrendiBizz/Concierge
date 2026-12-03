@@ -30,6 +30,15 @@
     }
     @notwebsite not host trendibizz.com
     log_skip @notwebsite
+    # Studio lives on the main site (moved from concierge.trendibizz.com 2026-12-04, Jo): the app and the
+    # links it sends (quotes, invoices, bookings, receipts, uploads, calendar feeds) answer on the apex.
+    # Webhooks and OAuth callbacks stay on concierge.trendibizz.com, where the providers have them
+    # registered. These paths carry tokens, so they are kept out of the website access log.
+    @studioapp {
+        host trendibizz.com
+        path /studio /studio/* /owner/* /owner-ui /onboarding /quote/* /invoice/* /booking/* /upload/* /receipt/* /api/v1/public-design/* /api/v1/calendar/*.ics
+    }
+    log_skip @studioapp
     encode gzip
     # The website's enquiry forms post to the API; everything else on the apex is the static site.
     @enquiry {
@@ -52,6 +61,18 @@
         path /api/robots /api/site-check /api/security-check
     }
     handle @tools {
+        reverse_proxy api:8000 {
+            lb_try_duration 10s
+            lb_try_interval 250ms
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+        }
+    }
+    handle @studioapp {
+        header ?X-Frame-Options "DENY"
+        header ?X-Content-Type-Options "nosniff"
+        header ?Referrer-Policy "no-referrer"
+        header ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
         reverse_proxy api:8000 {
             lb_try_duration 10s
             lb_try_interval 250ms
@@ -88,6 +109,15 @@
         host concierge.trendibizz.com
         path / /favicon.ico /favicon.svg /apple-touch-icon.png /apple-touch-icon-precomposed.png /webhooks/stripe /webhooks/stripe-connect /webhooks/meta/messaging /receipt/* /privacy /privacy/* /guide/* /owner-ui /onboarding /studio /studio/* /quote/* /invoice/* /booking/* /upload/* /robots.txt /api/v1/public-design/* /owner/* /api/v1/calendar/*.ics /api/v1/inbound/cloudflare /webhooks/brevo /api/v1/social-media/* /api/v1/device-sms/* /api/v1/voice/recordings/shared/* /api/v1/phone/managed/* /api/v1/contacts /api/v1/enquiries /api/v1/appointments /api/v1/events /integrations/*/callback
     }
+    # Old Studio address. Studio itself still loads here: its own script carries the browser's sign-in
+    # across to https://trendibizz.com/studio/ (a plain redirect would sign every owner out, because the
+    # sign-in is stored per address). The install page has nothing to carry, so it redirects; the
+    # browser keeps the #k= ticket across the redirect.
+    @oldinstall {
+        host concierge.trendibizz.com
+        path /studio/install /studio/install/
+    }
+    redir @oldinstall https://trendibizz.com/studio/install 301
     handle @owner {
         # Fallback defensive headers when Caddy itself answers (upstream FastAPI sets route-specific CSP).
         header ?X-Frame-Options "DENY"

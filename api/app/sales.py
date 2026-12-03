@@ -198,7 +198,7 @@ def daily_text(tenant: dict, s: dict) -> tuple[str, str] | None:
     if s["overdue_todos"]:
         lines.append(f"To-dos overdue: {s['overdue_todos']}")
     lines.append(f"New leads in the last day: {s['new_leads']}")
-    lines += ["", "Open Studio to reply: https://concierge.trendibizz.com/studio/",
+    lines += ["", "Open Studio to reply: https://trendibizz.com/studio/",
               "Nothing is sent to your customers until you approve it."]
     return subject, "\n".join(lines) + "\n"
 

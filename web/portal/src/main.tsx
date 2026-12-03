@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import {ErrorBoundary} from './ErrorBoundary.tsx'
 import {initInstallCapture} from './installPrompt'
+import {leaveOldHost} from './moveHost'
 
 // A deploy replaces the hashed chunk files. A window opened before it will ask for a chunk that
 // no longer exists; Vite reports that here, and one reload picks up the new build. Without this
@@ -18,7 +19,7 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
+if (!leaveOldHost()) createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       <App />

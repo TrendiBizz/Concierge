@@ -102,7 +102,7 @@ def build():
 <section class="hero refresh-home design-section"><div class="wrap">
 <h1>Concierge help and onboarding</h1>
 <p class="lead">Everything for getting Trendi Concierge set up: a short captioned video for each setup stage, the full walkthrough, and a way to ask us for help.</p>
-<div class="cta-row"><a class="btn lime" href="/concierge-start?plan=monthly">Request guided setup</a><a class="refresh-text-link" href="https://concierge.trendibizz.com/studio/">Open Studio Onboarding Hub</a></div>
+<div class="cta-row"><a class="btn lime" href="/concierge-start?plan=monthly">Request guided setup</a><a class="refresh-text-link" href="https://trendibizz.com/studio/">Open Studio Onboarding Hub</a></div>
 <p class="fine">USD $199/month, 3-month minimum, then month to month.</p>
 </div></section>
 <section class="section--surface design-section" id="need-help"><div class="wrap">

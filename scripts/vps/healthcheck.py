@@ -71,8 +71,8 @@ PUBLIC_URLS = [
     ("https://chat.trendibizz.com/demo/pukeko-construction", (200,)),
     ("https://chat.trendibizz.com/widget.js", (200,)),
     ("https://chat.trendibizz.com/a2ui-renderer.js", (200,)),
-    ("https://concierge.trendibizz.com/studio/", (200,)),
-    ("https://concierge.trendibizz.com/owner-ui", (200,)),
+    ("https://trendibizz.com/studio/", (200,)),
+    ("https://trendibizz.com/owner-ui", (200,)),
 ]
 
 TLS_HOSTS = ["trendibizz.com", "chat.trendibizz.com", "concierge.trendibizz.com"]
