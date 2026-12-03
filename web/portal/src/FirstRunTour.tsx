@@ -68,9 +68,8 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
         }}
       >
         <VStack gap={4}>
-          <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center'}}>
+          <HStack gap={2} style={{alignItems: 'center'}}>
             <Badge label={`STEP ${step + 1} OF ${STEPS.length}`} variant="info" />
-            <Button label="Skip" variant="ghost" onClick={finish} />
           </HStack>
           <div className="c-tour-dots" aria-hidden="true">
             {STEPS.map((_, i) => <span key={i} data-on={i <= step} />)}
@@ -85,9 +84,10 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
             }} />
           ) : null}
           {note ? <p role="status" style={{margin: 0, fontSize: 14, color: '#93c5fd'}}>{note}</p> : null}
-          <HStack gap={2} style={{justifyContent: 'space-between', marginTop: 12}}>
-            {step > 0 ? <Button label="Back" variant="ghost" onClick={() => move(step - 1)} /> : <span />}
+          <HStack gap={3} style={{alignItems: 'center', marginTop: 12}}>
             <Button label={last ? 'Done' : 'Next'} variant="primary" onClick={() => (last ? finish() : move(step + 1))} />
+            {step > 0 ? <Button label="Back" variant="ghost" onClick={() => move(step - 1)} /> : null}
+            <Button label="Skip" variant="ghost" onClick={finish} />
           </HStack>
         </VStack>
       </div>
