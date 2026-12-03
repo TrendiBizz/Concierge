@@ -37,7 +37,7 @@ const settle = (page) => page.waitForFunction(() => document.querySelector('#roo
     check('old install page redirects to the main site', b.url().startsWith(NEW + '/studio/install'));
     await b.goto(OLD + '/owner/version', {waitUntil: 'domcontentloaded'});
     // a session saved on the old host before the move: a real token in localStorage
-    const session = await b.evaluate(async (t) => (await (await fetch('/owner/auth/invite', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: t})})).json()).token, link2.split('#invite=')[1]);
+    const session = (await (await fetch(OLD + '/owner/auth/invite', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: link2.split('#invite=')[1]})})).json()).access_token;
     check('old-style session minted on the old host', Boolean(session) && session !== 'cookie');
     await b.evaluate((t) => localStorage.setItem('concierge.token', t), session);
     const hops = []; b.on('framenavigated', (f) => { if (f === b.mainFrame()) hops.push(f.url()); });

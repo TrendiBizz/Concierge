@@ -42,5 +42,21 @@ no recorded reason.
 - Box API reads owner_portal_url=https://trendibizz.com/owner-ui, onboarding_url=https://trendibizz.com/studio.
 - Website access log: no /studio or /owner lines after the probes (log_skip works).
 - Live Studio bundle on the old host contains the install-ticket carry-over.
-- NOT checked: a real browser signed in on the old host being carried across (needs an owner
-  session); an installed phone app updating; Stripe customer-portal return in a live session.
+- Live browser check `QA/verification/studio_move_browser.cjs` (14/14 PASS, headless Chrome, test
+  tenant test-acme-construction): invite sign-in on the new host; old-host session carried across
+  signed in with no token in any URL; signed-out old-host visitor lands on the new sign-in; old install
+  page redirects; manifest scope and service worker on the new host. Box stripe_portal_return_url =
+  https://trendibizz.com/studio/.
+
+## Security: session in an httpOnly cookie (4a55610)
+- Risk: Studio now shares an origin with the marketing pages and their third-party scripts (GA,
+  Cloudflare insights, chat widget); a token in localStorage was readable by all of them.
+- Fix: POST /owner/auth/cookie sets the session as `concierge_session`, HttpOnly, Secure,
+  SameSite=Strict, Path=/. Studio keeps only "cookie" in storage and sends it as its bearer;
+  current_user then reads the cookie. Old stored tokens migrate on next visit. Logout ends the session
+  and clears the cookie. Cross-site POSTs are refused by the owner_boundary origin check (403).
+- Website pages already send a strict CSP (no inline script, allowlisted script hosts,
+  frame-ancestors none), checked live on /pricing.
+- Proof: 5 tests in test_studio_on_main_site.py (flags, fallback, logout, cross-site 403, Studio
+  storage); mutation: httponly=False fails it. Full suite 2051 passed. Live: cookie flags read from
+  the browser jar, document.cookie cannot see it, storage holds only "cookie".
