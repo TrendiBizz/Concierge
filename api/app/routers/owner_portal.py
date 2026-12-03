@@ -510,14 +510,16 @@ async def owner_onboarding_progress(user: dict = Depends(owner_auth.current_user
     """Return saved 7-stage onboarding progress plus live server-verified readiness checks."""
     tid = user["tenant_id"]
     row = await db.pool().fetchrow(
-        "SELECT completed_steps, current_stage, launched_at, updated_at "
+        "SELECT completed_steps, current_stage, launched_at, app_installed_at, updated_at "
         "FROM onboarding_progress WHERE tenant_id=$1",
         tid,
     )
     completed = []
     current_stage = 1
     launched_at = None
+    app_installed_at = None
     if row:
+        app_installed_at = row["app_installed_at"].isoformat() if row["app_installed_at"] else None
         raw_steps = row["completed_steps"]
         completed = json.loads(raw_steps) if isinstance(raw_steps, str) else list(raw_steps or [])
         current_stage = int(row["current_stage"] or 1)
@@ -528,9 +530,21 @@ async def owner_onboarding_progress(user: dict = Depends(owner_auth.current_user
         "completed_steps": completed,
         "current_stage": current_stage,
         "launched_at": launched_at,
+        "app_installed_at": app_installed_at,
         "auto_checks": auto_checks,
         "needs_setup": needs_setup(completed, launched_at, auto_checks),
     }
+
+
+@router.post("/owner/onboarding/app-installed")
+async def owner_app_installed(user: dict = Depends(owner_auth.current_user)):
+    """The Studio calls this when it is running as an app installed on a phone. First time wins."""
+    await db.pool().execute(
+        """INSERT INTO onboarding_progress(tenant_id, app_installed_at) VALUES($1, now())
+           ON CONFLICT (tenant_id) DO UPDATE
+           SET app_installed_at=COALESCE(onboarding_progress.app_installed_at, now())""",
+        user["tenant_id"])
+    return {"ok": True}
 
 
 def needs_setup(completed: list, launched_at, auto_checks: dict) -> bool:

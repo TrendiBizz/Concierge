@@ -1777,3 +1777,6 @@ CREATE TABLE IF NOT EXISTS onboarding_progress (
     launched_at      timestamptz,
     updated_at       timestamptz NOT NULL DEFAULT now()
 );
+-- Set the first time the Studio runs as an app installed on a phone (Jo, 2026-12-04): until then the
+-- owner's first screen is "put Concierge on your phone". Asked of the business, not the browser.
+ALTER TABLE onboarding_progress ADD COLUMN IF NOT EXISTS app_installed_at timestamptz;

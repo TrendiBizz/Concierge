@@ -335,6 +335,7 @@ function Invite({onToken}: {onToken: (token: string) => void}) {
         if (cancelled) return;
         // The link is spent: drop it from the address bar so a refresh cannot replay it.
         history.replaceState(null, '', location.pathname + location.search);
+        forgetFirstRun();
         onToken(data.access_token);
       })
       .catch((e) => {
@@ -690,11 +691,17 @@ function PhoneInstall({token}: {token: string}) {
 }
 
 // The first screen after sign-in (Jo, 2026-12-04): the phone comes first, because a dashboard on a
-// desktop is not where an owner answers customers. Shown once per browser until Next is pressed;
-// never inside the installed app. Next goes to the first screen the business still needs.
+// desktop is not where an owner answers customers. Whether to show it is the business's answer:
+// until the Studio has once run as an installed app (the server's app_installed_at), every sign-in
+// starts here. Next skips it for this tab only. Next goes to the first screen the business needs.
 const PHONE_STEP = 'concierge.phoneStep';
-function phoneStepDone(): boolean {
-  try { return localStorage.getItem(PHONE_STEP) === 'done'; } catch { return false; }
+function phoneStepSkipped(): boolean {
+  try { return sessionStorage.getItem(PHONE_STEP) === 'skipped'; } catch { return false; }
+}
+// Following an invitation or sign-in link starts the owner fresh: this browser's memory of an
+// earlier tour must not hide the first-run screens from a new install (Jo, 2026-12-04).
+function forgetFirstRun() {
+  try { localStorage.removeItem('concierge.tour'); sessionStorage.removeItem(PHONE_STEP); } catch { /* nothing stored */ }
 }
 function PhoneFirst({token, nextLabel, onNext, onInstallHere}: {token: string; nextLabel: string; onNext: () => void; onInstallHere: () => void}) {
   return (
@@ -1401,7 +1408,8 @@ function Shell() {
   // It used to be a per-tab flag set only by a fresh link, so any other way in showed an empty dashboard.
   const [needsSetup, setNeedsSetup] = useState(false);
   const [launched, setLaunched] = useState(false);
-  const [phoneFirst, setPhoneFirst] = useState(() => !isInstalled() && !phoneStepDone());
+  const [phoneFirst, setPhoneFirst] = useState(false);
+  const [appInstalled, setAppInstalled] = useState(false);
   const [setupLater, setSetupLater] = useState(() => { try { return sessionStorage.getItem('concierge.setupLater') === '1'; } catch { return false; } });
   const [integrationNotice] = useState(() => {
     const params = new URLSearchParams(location.search);
@@ -1421,11 +1429,15 @@ function Shell() {
   }, []);
   useEffect(() => {
     if (token === '') { setNeedsSetup(false); return; }
+    // Running as the installed phone app: tell the server once, so the phone step stops showing.
+    if (isInstalled()) void createApi(token)('/owner/onboarding/app-installed', 'POST', {}).catch(() => undefined);
     createApi(token)('/owner/onboarding/progress')
       .then((d) => {
-        const p = d as {needs_setup?: boolean; launched_at?: string | null};
+        const p = d as {needs_setup?: boolean; launched_at?: string | null; app_installed_at?: string | null};
         setNeedsSetup(Boolean(p.needs_setup));
         setLaunched(Boolean(p.launched_at));
+        setAppInstalled(Boolean(p.app_installed_at));
+        setPhoneFirst(!isInstalled() && !p.app_installed_at && !phoneStepSkipped());
       })
       .catch(() => setNeedsSetup(false));
   }, [token]);
@@ -1644,7 +1656,7 @@ function Shell() {
     else location.href = '/studio/install';
   }
   function phoneNext() {
-    try { localStorage.setItem(PHONE_STEP, 'done'); } catch { /* shows again next visit */ }
+    try { sessionStorage.setItem(PHONE_STEP, 'skipped'); } catch { /* shows again on reload */ }
     setPhoneFirst(false);
     // The Setup assistant opens by itself when the business needs it; a business part-way through
     // the setup stages goes straight to the stage it stopped at; a live one goes Home.
@@ -1677,7 +1689,7 @@ function Shell() {
       {tab === 'texts' ? <ChannelAsk token={token} channels={['sms_read', 'sms_send']} question="handle your texts" /> : null}
       {tab === 'crm' ? <ChannelAsk token={token} channels={['telephone', 'call_recording']} question="answer and record calls" /> : null}
       {tab === 'social' ? <ChannelAsk token={token} channels={['social']} question="publish your social posts" /> : null}
-      {tab === 'home' && !needsSetup && !isInstalled() ? <PhoneInstall token={token} /> : null}
+      {tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}
       <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
     </>
   );
