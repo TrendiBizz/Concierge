@@ -39,7 +39,7 @@ type AutoChecks = {
 const STAGES: Array<{num: number; key: string; label: string; short: string; mins: string; videoSec: number; needs: string}> = [
   {num: 1, key: 'identity', label: '1. Business & Knowledge', short: 'Identity & Knowledge', mins: '5 min', videoSec: 36, needs: 'Your website URL, business name, logo (optional), and any prices or policies not on your site.'},
   {num: 2, key: 'alerts', label: '2. Alerts & Control', short: 'Alerts & Takeover', mins: '3 min', videoSec: 38, needs: 'The email address (and optional mobile or Slack/Teams webhook) where you want enquiry summaries sent.'},
-  {num: 3, key: 'widget', label: '3. Website Chat & Voice', short: 'Chat Widget', mins: '5 min', videoSec: 28, needs: 'Admin access to your website (WordPress, Shopify, Wix, Squarespace, Webflow) — or click "Have Trendi install it for me".'},
+  {num: 3, key: 'widget', label: '3. Website Chat & Voice', short: 'Chat Widget', mins: '5 min', videoSec: 28, needs: 'Admin access to your website (WordPress, Shopify, Wix, Squarespace, Webflow, or your site HTML) — or paste the ready-made instructions into your own AI assistant / send to your web developer.'},
   {num: 4, key: 'bookings', label: '4. Bookings & Calendar', short: 'Bookings & Calendar', mins: '5 min', videoSec: 28, needs: 'Your weekly opening hours, appointment length, and your Google Calendar or Microsoft 365 login.'},
   {num: 5, key: 'phone', label: '5. Phone & Voicemail', short: 'Phone & Voicemail', mins: '5 min', videoSec: 39, needs: 'Your mobile phone handy plus your carrier name (to dial the call-forwarding code once your number is assigned).'},
   {num: 6, key: 'channels', label: '6. Email, SMS & Tools', short: 'Email & Integrations', mins: '5 min', videoSec: 28, needs: 'Your business email address and logins for any optional tools you use (Xero, ServiceM8, Meta, Zapier/Make).'},
@@ -164,7 +164,6 @@ export function OnboardingHub({
   // Stage 3: Widget install
   const [platformTab, setPlatformTab] = useState('wordpress');
   const [installCheck, setInstallCheck] = useState<{found: boolean; detail: string} | null>(null);
-  const [helpSent, setHelpSent] = useState(false);
 
   // Stage 4: Slot preview
   const [previewSlots, setPreviewSlots] = useState<Array<{start?: string; label?: string}>>([]);
@@ -359,21 +358,6 @@ export function OnboardingHub({
       setInstallCheck(res);
       setStatus(res.found ? 'Widget verified live on your site!' : res.detail);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not check your site'); }
-    setBusy(false);
-  }
-
-  async function requestWhiteGloveInstall() {
-    setBusy(true); setStatus('Sending install request to Trendi…');
-    try {
-      await api('/owner/install-request', 'POST', {
-        website: website.trim(),
-        platform: platformTab,
-        contact_name: name.trim() || 'Owner',
-        contact_phone: notifyPhone.trim() || notifyEmail.trim(),
-      });
-      setHelpSent(true);
-      setStatus('Request sent! Our team will install and verify the widget for you.');
-    } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not send install request'); }
     setBusy(false);
   }
 
@@ -634,7 +618,7 @@ export function OnboardingHub({
           <VStack gap={3} style={{padding: 16}}>
             <Heading level={2}>Stage 3 — Website Chat &amp; Browser Voice</Heading>
             <p style={{margin: 0}}>
-              One line of code adds the Concierge chat and optional browser-voice window to your site. Choose your platform below or let our team install it for you.
+              Add this one line of code to your website to enable the Concierge chat and optional browser-voice window. You stay in full control of your site — either paste the instructions below into your own AI assistant (ChatGPT, Claude, Cursor, etc.) or follow the step-by-step guide for your platform.
             </p>
             {snippet ? (
               <div style={{padding: 12, borderRadius: 8, background: 'var(--color-surface-subtle, rgba(128,128,128,0.12))', fontFamily: 'monospace', fontSize: 13, wordBreak: 'break-all'}}>
@@ -642,29 +626,59 @@ export function OnboardingHub({
               </div>
             ) : null}
             <HStack gap={2} style={{flexWrap: 'wrap'}}>
-              {snippet ? <Button label="Copy 1-line script" variant="secondary" onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })} /> : null}
+              {snippet ? <Button label="Copy 1-line script" variant="primary" onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })} /> : null}
+              {snippet ? (
+                <Button
+                  label="Copy instructions for your AI or web developer"
+                  variant="secondary"
+                  onClick={() => {
+                    const aiPrompt = [
+                      'Please add the Trendi Concierge chat widget to my website.',
+                      '',
+                      '1. Paste this exact script tag just before the closing </body> tag in the main site layout/footer so it loads on every page:',
+                      snippet,
+                      '',
+                      '2. Do not modify any other scripts, styles, or page content.',
+                      '3. Save, publish/deploy, and clear any page cache so the live site serves the script.',
+                    ].join('\n');
+                    void copyText(aiPrompt).then(() => {
+                      setStatus('AI / developer instructions copied — paste them into your AI tool or send to your web developer.');
+                      notify('AI / developer instructions copied.');
+                    });
+                  }}
+                />
+              ) : null}
               {slug ? <a href={`https://chat.trendibizz.com/demo/${slug}`} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', padding: '0 8px', fontSize: 14}}>Open hosted preview ↗</a> : null}
             </HStack>
 
-            <HStack gap={1} style={{flexWrap: 'wrap'}}>
-              {Object.keys(PLATFORM_GUIDES).map((key) => (
-                <Button
-                  key={key}
-                  label={key === 'other' ? 'Custom HTML / GTM' : key.charAt(0).toUpperCase() + key.slice(1)}
-                  variant={platformTab === key ? 'primary' : 'ghost'}
-                  onClick={() => setPlatformTab(key)}
-                />
-              ))}
-            </HStack>
-            <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.6}}>
-              {(PLATFORM_GUIDES[platformTab] || PLATFORM_GUIDES.other).map((step, i) => <li key={i}>{step}</li>)}
-            </ol>
+            <div style={{borderTop: '1px solid var(--color-border)', paddingTop: 12}}>
+              <Heading level={3}>Option 1 — Use your own AI assistant</Heading>
+              <ol style={{margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.65}}>
+                <li>Click <strong>Copy instructions for your AI or web developer</strong> above.</li>
+                <li>Open your AI coding or website assistant (ChatGPT, Claude, Cursor, Lovable, v0, etc.) with your website project open and paste the instructions.</li>
+                <li>Publish or deploy your website, then click <strong>Verify widget on my site</strong> below.</li>
+              </ol>
+            </div>
 
-            <HStack gap={2} style={{flexWrap: 'wrap'}}>
+            <div style={{borderTop: '1px solid var(--color-border)', paddingTop: 12}}>
+              <Heading level={3}>Option 2 — Edit your website yourself (step by step)</Heading>
+              <HStack gap={1} style={{flexWrap: 'wrap', marginTop: 8, marginBottom: 8}}>
+                {Object.keys(PLATFORM_GUIDES).map((key) => (
+                  <Button
+                    key={key}
+                    label={key === 'other' ? 'Custom HTML / GTM' : key.charAt(0).toUpperCase() + key.slice(1)}
+                    variant={platformTab === key ? 'primary' : 'ghost'}
+                    onClick={() => setPlatformTab(key)}
+                  />
+                ))}
+              </HStack>
+              <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.65}}>
+                {(PLATFORM_GUIDES[platformTab] || PLATFORM_GUIDES.other).map((step, i) => <li key={i}>{step}</li>)}
+              </ol>
+            </div>
+
+            <HStack gap={2} style={{flexWrap: 'wrap', marginTop: 4}}>
               <Button label={busy ? 'Checking…' : 'Verify widget on my site'} variant="primary" isDisabled={busy} onClick={() => void verifyWidget()} />
-              {!helpSent ? (
-                <Button label="Or: Have Trendi install it for me" variant="secondary" isDisabled={busy} onClick={() => void requestWhiteGloveInstall()} />
-              ) : <Badge label="Install request sent to Trendi ✓" variant="success" />}
             </HStack>
             {installCheck ? (
               <Badge label={installCheck.found ? 'Live widget detected ✓' : installCheck.detail} variant={installCheck.found ? 'success' : 'warning'} />
