@@ -54,3 +54,20 @@ export function createApi(token: string) {
     return data;
   };
 }
+
+/**
+ * Keep the session where no script can read it. Studio shares trendibizz.com with the marketing
+ * pages and their third-party scripts, so a token in localStorage would be readable by all of them.
+ * The server moves it into an httpOnly, Secure, SameSite=Strict cookie; Studio keeps only the word
+ * 'cookie' and sends that as its bearer. If the exchange fails the token is kept, so nobody is locked out.
+ */
+export const COOKIE_BEARER = 'cookie';
+export async function secureSession(token: string): Promise<string> {
+  if (!token || token === COOKIE_BEARER) return token;
+  try {
+    const response = await fetch('/owner/auth/cookie', {method: 'POST', credentials: 'same-origin', headers: {Accept: 'application/json', Authorization: 'Bearer ' + token}});
+    return response.ok ? COOKIE_BEARER : token;
+  } catch {
+    return token;
+  }
+}

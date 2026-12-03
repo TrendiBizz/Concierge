@@ -35,7 +35,7 @@ const FirstRunTour = lazy(() => import('./FirstRunTour').then((m) => ({default: 
 const TabGuideDrawer = lazy(() => import('./TabGuideDrawer').then((m) => ({default: m.TabGuideDrawer})));
 import {celebrateOnce} from './celebrate';
 import {Icon} from './icons';
-import {createApi, isGenericFailure} from './api';
+import {COOKIE_BEARER, createApi, isGenericFailure, secureSession} from './api';
 import './shell.css';
 import {copyText} from './clipboard';
 import {PhoneForwarding} from './PhoneForwarding';
@@ -1337,11 +1337,18 @@ function useDomTranslation(locale: string, dictionary: Record<string, string>) {
 
 function Shell() {
   const [token, setTokenState] = useState(() => localStorage.getItem('concierge.token') || '');
-  function setToken(value: string) {
+  function store(value: string) {
     setTokenState(value);
     if (value) localStorage.setItem('concierge.token', value);
     else localStorage.removeItem('concierge.token');
   }
+  function setToken(value: string) {
+    store(value);
+    if (value && value !== COOKIE_BEARER) void secureSession(value).then((kept) => { if (kept !== value) store(kept); });
+  }
+  // A session saved before the cookie existed moves into it on the next visit.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (token && token !== COOKIE_BEARER) setToken(token); }, []);
   async function signOut() {
     const current = token;
     setToken('');

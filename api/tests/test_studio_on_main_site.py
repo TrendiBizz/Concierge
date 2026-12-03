@@ -93,3 +93,68 @@ def test_the_website_links_to_studio_on_its_own_host():
     stale = [p.name for p in site.rglob("*.html") if "concierge.trendibizz.com/studio/\"" in p.read_text()]
     assert not stale, stale
     assert 'href="https://trendibizz.com/studio/"' in (site / "pricing.html").read_text()
+
+
+# ---- the session lives in an httpOnly cookie, not in storage the marketing scripts can read ----
+def test_session_token_prefers_a_real_bearer_and_falls_back_to_the_cookie():
+    from app.owner_auth import session_token
+    assert session_token("Bearer realtoken", "fromcookie") == "realtoken"
+    assert session_token("Bearer cookie", "fromcookie") == "fromcookie"
+    assert session_token("", "fromcookie") == "fromcookie"
+    assert session_token("Basic x", "") == ""
+
+
+def _client(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import owner_auth
+    from app.main import app
+    app.dependency_overrides[owner_auth.current_user] = lambda: {"id": 1, "tenant_id": 1, "email": "o@x.nz", "role": "owner"}
+    return TestClient(app, base_url="https://trendibizz.com"), app, owner_auth
+
+
+def test_the_session_cookie_is_httponly_secure_and_strict(monkeypatch):
+    client, app, _ = _client(monkeypatch)
+    try:
+        response = client.post("/owner/auth/cookie", headers={"Authorization": "Bearer abc123token"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith("concierge_session=abc123token")
+    for flag in ("HttpOnly", "Secure", "SameSite=strict", "Path=/"):
+        assert flag in cookie, flag
+
+
+def test_sign_out_ends_the_cookie_session_and_clears_it(monkeypatch):
+    client, app, owner_auth = _client(monkeypatch)
+    ended = []
+
+    async def logout(token):
+        ended.append(token)
+    monkeypatch.setattr(owner_auth, "logout", logout)
+    client.cookies.set("concierge_session", "sess999")
+    try:
+        response = client.post("/owner/auth/logout", headers={"Authorization": "Bearer cookie", "Origin": "https://trendibizz.com"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert ended == ["sess999"]
+    assert 'concierge_session=""' in response.headers["set-cookie"] or "Max-Age=0" in response.headers["set-cookie"]
+
+
+def test_a_cross_site_page_cannot_use_the_cookie(monkeypatch):
+    client, app, _ = _client(monkeypatch)
+    client.cookies.set("concierge_session", "sess999")
+    try:
+        response = client.post("/owner/auth/logout", headers={"Authorization": "Bearer cookie", "Origin": "https://evil.example"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 403
+
+
+def test_studio_keeps_only_the_word_cookie_in_storage():
+    api = (PORTAL / "api.ts").read_text()
+    assert "fetch('/owner/auth/cookie'" in api and "COOKIE_BEARER = 'cookie'" in api
+    app = (PORTAL / "App.tsx").read_text()
+    assert "secureSession(value).then" in app
+    assert "if (token && token !== COOKIE_BEARER) setToken(token);" in app

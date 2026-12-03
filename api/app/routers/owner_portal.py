@@ -13,7 +13,7 @@ import uuid
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from .. import (
@@ -186,8 +186,11 @@ async def owner_provider_readiness(user: dict = Depends(owner_auth.current_user)
 
 @router.post("/owner/auth/logout")
 async def owner_logout(request: Request, user: dict = Depends(owner_auth.current_user)):
-    await owner_auth.logout(request.headers["authorization"].partition(" ")[2])
-    return {"ok": True}
+    await owner_auth.logout(owner_auth.session_token(
+        request.headers.get("authorization", ""), request.cookies.get(owner_auth.SESSION_COOKIE, "")))
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(owner_auth.SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="strict")
+    return response
 
 
 @router.get("/owner/onboarding")

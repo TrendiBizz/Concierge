@@ -7,7 +7,7 @@ import re
 import secrets
 from datetime import datetime, timezone
 
-from fastapi import Header, HTTPException
+from fastapi import Cookie, Header, HTTPException
 from . import db
 from .config import get_settings
 
@@ -415,9 +415,24 @@ async def login_for_tenant(slug: str, email: str, password: str) -> str | None:
     return token
 
 
-async def current_user(authorization: str = Header(default="")) -> dict:
+SESSION_COOKIE = "concierge_session"
+# What Studio sends as its bearer once the session lives in the httpOnly cookie. Studio shares an
+# origin with the marketing pages and their third-party scripts (moved 2026-12-04), so the session
+# itself is kept where no script can read it; the browser attaches it, SameSite=Strict.
+COOKIE_BEARER = "cookie"
+
+
+def session_token(authorization: str, cookie: str) -> str:
     scheme, _, token = authorization.partition(" ")
-    if scheme.lower() != "bearer" or not token or len(token) > 256:
+    if scheme.lower() == "bearer" and token and token != COOKIE_BEARER:
+        return token
+    return cookie or ""
+
+
+async def current_user(authorization: str = Header(default=""),
+                       concierge_session: str = Cookie(default="")) -> dict:
+    token = session_token(authorization, concierge_session)
+    if not token or len(token) > 256:
         raise HTTPException(401, "Bearer authentication required")
     row = await db.pool().fetchrow(
         "SELECT u.id,u.tenant_id,u.email,u.role,t.slug,t.name "

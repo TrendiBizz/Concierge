@@ -6,6 +6,7 @@ handlers and request models so existing imports (tests, tooling) keep working.
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from urllib.parse import urlsplit
 
@@ -41,6 +42,17 @@ async def owner_install_ticket(user: dict = Depends(owner_auth.current_user)):
     site = urlsplit(owner_auth.get_settings().onboarding_url)
     return {"url": f"{site.scheme}://{site.netloc}/studio/install#k={token}",
             "expires_in": owner_auth.INSTALL_MINUTES * 60}
+
+
+@router.post("/owner/auth/cookie")
+async def owner_session_cookie(request: Request, user: dict = Depends(owner_auth.current_user)):
+    """Move a just-issued session into an httpOnly cookie; Studio then forgets the token itself."""
+    token = owner_auth.session_token(request.headers.get("authorization", ""), "")
+    response = JSONResponse({"ok": True})
+    if token:
+        response.set_cookie(owner_auth.SESSION_COOKIE, token, max_age=30 * 24 * 3600, path="/",
+                            secure=True, httponly=True, samesite="strict")
+    return response
 
 
 @router.post("/owner/auth/redeem")
