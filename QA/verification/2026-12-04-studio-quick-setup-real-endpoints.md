@@ -72,5 +72,10 @@ $ cd web/portal && npx tsc -b        # exit 0
 $ npm run build                      # ✓ built in 471ms, assets/index-DR6dqf6o.js
 ```
 
-The six affected test files: **69 passed**. Full suite result is recorded below once the run
-completes; `main` was 8 failed / 2049 passed before this work.
+The six affected test files: **69 passed**. Full suite after the fixes: **2057 passed, 19
+skipped, 0 failed** (before: 8 failed / 2049 passed).
+
+Deployed build `DR6dqf6o` (`deploy-studio.sh` exit 0, `/studio` 200). The live lazy chunk
+`https://trendibizz.com/studio/assets/OnboardingHub-DpG20xDJ.js` now contains
+`/owner/onboarding/brand-suggestion`, `/owner/onboarding/profile`, `/owner/media/brand` and
+`/owner/knowledge/import-website`, and no `/owner/onboarding/scan` or `/owner/knowledge/crawl`.
