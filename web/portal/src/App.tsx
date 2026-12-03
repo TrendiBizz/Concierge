@@ -17,6 +17,7 @@ import {Table} from '@astryxdesign/core/Table';
 import type {TableColumn} from '@astryxdesign/core/Table';
 import {proportional} from '@astryxdesign/core/Table';
 import {TextArea} from '@astryxdesign/core/TextArea';
+import {FileInput} from '@astryxdesign/core/FileInput';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
@@ -88,11 +89,20 @@ function initialLocale() {
   return 'en';
 }
 type Asset = {id: string; kind: string; template: string; prompt: string; format: string; created_at: string; original_name?: string};
+type Business = {name: string; site_url: string; notify_email: string; notify_phone: string; public_key: string};
 type Post = {id: string; status: string; content: string; link?: string; hashtags?: string; last_error?: string; scheduled_at?: number | string; created_at?: string};
 type Lead = {id: string; name?: string; email?: string; phone?: string; channel: string; status: string; created_at: string; message?: string};
 type QuoteLine = {description: string; quantity: number; unit_price_cents: number; amount_cents?: number};
 type Quote = {id: string; title: string; currency: string; status: string; lines: QuoteLine[]; subtotal_cents: number; tax_cents: number; total_cents: number; notes?: string; created_at: string; lead_id: string; version: number; public_token?: string; sent_at?: string};
 
+function readRaw(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read ' + file.name));
+    reader.readAsDataURL(file);
+  });
+}
 
 
 function ErrorNote({message}: {message: string}) {
@@ -379,6 +389,103 @@ function Invite({onToken}: {onToken: (token: string) => void}) {
   );
 }
 
+type Capability = {
+  key: string;
+  channels: string[];
+  title: string;
+  what: string;
+  data: string;
+  undo: string;
+};
+
+// One card per thing a customer might want switched on, in their words. Each card says what we
+// will do, what data it touches, and how to undo it, and the customer's own click is what grants
+// it — the same rule the Permissions tab follows, just without making them hunt for that tab.
+const CAPABILITIES: Capability[] = [
+  {key: 'email', channels: ['email_read', 'email_send'], title: 'Read and reply to my email',
+   what: 'Concierge reads enquiries sent to your business address and drafts the replies for you to approve.',
+   data: 'The text of emails sent to your business address.',
+   undo: 'Withdraw it here at any time. Nothing is deleted.'},
+  {key: 'phone', channels: ['telephone'], title: 'Answer my phone',
+   what: 'Concierge answers calls on the number you point at Trendi and takes a message.',
+   data: 'What the caller says, and any number they give.',
+   undo: 'Withdraw it and calls stop being answered at once.'},
+  {key: 'recording', channels: ['call_recording'], title: 'Record calls',
+   what: 'Callers hear "Our calls are recorded for quality and training purposes" before recording starts, and recording stops if they object.',
+   data: 'The audio of the call and its transcript.',
+   undo: 'Withdraw it and new calls are not recorded.'},
+  {key: 'texts', channels: ['sms_read', 'sms_send'], title: 'Text customers',
+   what: 'Concierge reads texts sent to your business number and can reply and send reminders.',
+   data: 'Texts to and from your business number.',
+   undo: 'Withdraw it at once.'},
+  {key: 'social', channels: ['social'], title: 'Post to my social accounts',
+   what: 'Drafts are published only after you approve each one.',
+   data: 'The posts you approve.',
+   undo: 'Withdraw it at once.'},
+];
+
+function Capabilities({token, onChanged}: {token: string; onChanged?: () => void}) {
+  const api = useApi(token);
+  const [auth, setAuth] = useState<Record<string, {authorized?: boolean}>>({});
+  const [busy, setBusy] = useState('');
+  const [note, setNote] = useState('');
+  const [problem, setProblem] = useState('');
+
+  const load = () => api('/owner/onboarding/authorizations').then(setAuth).catch(() => undefined);
+  useEffect(() => { void load(); }, [token]);
+
+  const on = (cap: Capability) => cap.channels.every((channel) => auth[channel]?.authorized === true);
+  const allowed = CAPABILITIES.filter(on).length;
+
+  async function decide(cap: Capability, allow: boolean) {
+    setBusy(cap.key); setProblem(''); setNote('');
+    try {
+      for (const channel of cap.channels) {
+        await api('/owner/onboarding/authorizations', 'POST',
+                  {channel, authorized: allow, acknowledgement: true});
+      }
+      await load();
+      setNote(allow ? 'Allowed: ' + cap.title + '.' : 'Withdrawn: ' + cap.title + '.');
+      onChanged?.();
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Could not save that permission');
+    }
+    setBusy('');
+  }
+
+  return (
+    <div style={{marginTop: 24}}>
+      <Heading level={3}>What should Concierge do for you?</Heading>
+      <p>We can only do what you allow. {allowed} of {CAPABILITIES.length} are switched on.</p>
+      {CAPABILITIES.map((cap) => {
+        const granted = on(cap);
+        return (
+          <div key={cap.key} style={{border: '1px solid var(--color-border)', borderRadius: 10, padding: 14, marginBottom: 10, background: granted ? 'rgba(34,197,94,0.08)' : 'transparent'}}>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12}}>
+              <strong>{cap.title}</strong>
+              <span style={{fontSize: 13, opacity: 0.8}}>{granted ? 'Switched on' : 'Not allowed'}</span>
+            </div>
+            <p style={{margin: '6px 0 2px', fontSize: 14}}>{cap.what}</p>
+            <p style={{margin: 0, fontSize: 13, opacity: 0.75}}>It uses: {cap.data} {cap.undo}</p>
+            <div style={{marginTop: 8}}>
+              <Button
+                label={busy === cap.key ? 'Saving…' : granted ? 'Withdraw this' : 'Yes, allow this'}
+                variant={granted ? 'ghost' : 'primary'}
+                onClick={() => decide(cap, !granted)}
+              />
+            </div>
+          </div>
+        );
+      })}
+      {note ? <p role="status" style={{fontSize: 14}}>{note}</p> : null}
+      {problem ? <ErrorNote message={problem} /> : null}
+      <p style={{fontSize: 13, opacity: 0.75}}>
+        You can change any of these later in the Permissions tab. Withdrawing takes effect immediately.
+      </p>
+    </div>
+  );
+}
+
 /**
  * "Pause everything" — one switch the owner can always see.
  *
@@ -648,6 +755,34 @@ function PauseStrip({token}: {token: string}) {
   );
 }
 
+type Suggestion = {
+  website: string;
+  name: string;
+  logo: {data: string; bytes: number; rendered_from_svg: boolean; text_font_risk?: boolean; font_substituted?: boolean; note?: string} | null;
+  logo_alternatives: Array<{source?: string; data?: string; why?: string; text_font_risk?: boolean; font_substituted?: boolean; note?: string}>;
+  accent: string;
+  accent_source: string;
+  contact: {phone: string; email: string; line: string};
+  socials: Record<string, string>;
+  platform: {kind: string; generator: string; elementor: boolean; install_hint: string};
+  timezone: string;
+  country_code: string;
+  notes: string[];
+};
+
+// Offered first, never a hex box: the customer picks a colour, they do not type one.
+const ACCENT_PRESETS = ['#7142d6', '#c8f560', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#111827', '#db2777'];
+const TIMEZONES: Array<[string, string]> = [
+  ['Pacific/Auckland', 'New Zealand (Auckland)'],
+  ['Australia/Sydney', 'Australia (Sydney)'],
+  ['Europe/London', 'United Kingdom (London)'],
+  ['America/New_York', 'United States (Eastern)'],
+  ['America/Chicago', 'United States (Central)'],
+  ['America/Los_Angeles', 'United States (Pacific)'],
+  ['Asia/Singapore', 'Singapore'],
+  ['UTC', 'UTC'],
+];
+
 // The install QR for someone who is signed in. It carries a one-hour sign-in ticket, so the app that
 // lands on the phone opens already signed in — a QR that ends at a sign-in box is no QR at all.
 // The ticket is renewed before it lapses; the public install page has no ticket and is the fallback.
@@ -686,6 +821,345 @@ function PhoneInstall({token}: {token: string}) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+export function LegacySetup({token, brand, setBrand, onDone}: {token: string; brand: Brand; setBrand: (b: Brand) => void; onDone: () => void}) {
+  const api = useApi(token);
+  const notify = useNotify();
+  const [step, setStep] = useState(1);
+  const [business, setBusiness] = useState<Business>({name: '', site_url: '', notify_email: '', notify_phone: '', public_key: ''});
+  const [slug, setSlug] = useState('');
+  const [status, setStatus] = useState('');
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [logo, setLogo] = useState<File | null>(null);
+  // The review screen: one page of what we read, everything editable, one confirmation.
+  const [website, setWebsite] = useState('');
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+  const [reading, setReading] = useState(false);
+  const [name, setName] = useState('');
+  const [accent, setAccent] = useState('#c8f560');
+  const [contact, setContact] = useState('');
+  const [timezone, setTimezone] = useState('Pacific/Auckland');
+  const [logoData, setLogoData] = useState<string | null>(null);
+  const [install, setInstall] = useState<{found: boolean; detail: string} | null>(null);
+  const [checkingSite, setCheckingSite] = useState(false);
+  const [helpName, setHelpName] = useState('');
+  const [helpPhone, setHelpPhone] = useState('');
+  const [helpPlatform, setHelpPlatform] = useState('unsure');
+  const [helpSite, setHelpSite] = useState('');
+  const [helpSent, setHelpSent] = useState(false);
+  const [helpBusy, setHelpBusy] = useState(false);
+
+  useEffect(() => {
+    api('/owner/onboarding').then((data) => {
+      const b = data.business || {};
+      setBusiness({name: b.name || '', site_url: b.site_url || '', notify_email: b.notify_email || '', notify_phone: b.notify_phone || '', public_key: b.public_key || ''});
+      setSlug(b.slug || '');
+      setWebsite(b.site_url || '');
+      setName(b.name || '');
+      setTimezone(b.timezone || 'Pacific/Auckland');
+      setAccent(brand.accent || '#c8f560');
+      setContact(brand.contact || '');
+    }).catch((e) => setProblem(e instanceof Error ? e.message : 'Could not load setup'));
+  }, [token]);
+
+  async function readWebsite() {
+    const address = website.trim();
+    if (!address) { setProblem('Enter your website address first, for example yourbusiness.co.nz'); return; }
+    setReading(true); setProblem(''); setStatus('Reading your public pages. This takes a few seconds.');
+    try {
+      const found: Suggestion = await api('/owner/onboarding/brand-suggestion?website=' + encodeURIComponent(address));
+      setSuggestion(found);
+      setName(found.name || business.name || '');
+      setAccent(found.accent || '#c8f560');
+      setContact(found.contact?.line || '');
+      setTimezone(found.timezone || timezone);
+      setLogoData(found.logo?.data || null);
+      setStatus(found.logo ? '' : 'We could not find a logo you can use. You can upload one below.');
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Could not read that website');
+      setStatus('');
+    }
+    setReading(false);
+  }
+
+  async function saveEverything() {
+    const chosen = name.trim();
+    if (!chosen) { setProblem('Enter your business name.'); return; }
+    setBusy(true); setProblem('');
+    try {
+      const fields: Record<string, unknown> = {name: chosen, site_url: website.trim() || null, timezone};
+      const email = suggestion?.contact?.email || '';
+      const phone = suggestion?.contact?.phone || '';
+      if (email) fields.notify_email = email;
+      if (phone) fields.notify_phone = phone;
+      await api('/owner/onboarding/profile', 'PATCH', fields);
+      const finalLogo = logoData || (logo ? await readRaw(logo) : null);
+      const saved = await api('/owner/media/brand', 'PUT', {name: chosen, accent, contact: contact.trim(), ...(finalLogo ? {logo: finalLogo} : {})});
+      setBrand({name: saved.name || chosen, accent: saved.accent || accent, contact: saved.contact || contact, logo: saved.logo_data || finalLogo});
+      setBusiness({...business, name: chosen, site_url: website.trim(), notify_email: email || business.notify_email, notify_phone: phone || business.notify_phone});
+      setStatus('Saved. This is how your business will appear.'); notify('Business saved.');
+      setStep(3);
+    } catch (e) { setProblem(e instanceof Error ? e.message : 'Save failed'); }
+    setBusy(false);
+  }
+
+  async function checkLiveSite() {
+    setCheckingSite(true); setProblem('');
+    try {
+      setInstall(await api('/owner/onboarding/install-check?website=' + encodeURIComponent(website.trim())));
+    } catch (e) { setProblem(e instanceof Error ? e.message : 'Could not read your website'); }
+    setCheckingSite(false);
+  }
+
+  const alternatives = (suggestion?.logo_alternatives || []).filter((item) => item.data);
+  const snippet = business.public_key ? '<script src="https://chat.trendibizz.com/widget.js" data-key="' + business.public_key + '" defer></script>' : '';
+  const hosted = slug ? 'https://chat.trendibizz.com/demo/' + slug : '';
+  const platform = suggestion?.platform;
+
+  function accentButton(colour: string) {
+    const selected = accent.toLowerCase() === colour.toLowerCase();
+    return (
+      <button key={colour} type="button" onClick={() => setAccent(colour)} aria-label={'Use ' + colour}
+        aria-pressed={selected}
+        style={{width: 36, height: 36, borderRadius: 999, border: selected ? '3px solid var(--color-text, #111)' : '1px solid var(--color-border)', background: colour, cursor: 'pointer'}} />
+    );
+  }
+
+  // A business that already has a name and a website is set up. Showing it the welcome wizard again
+  // reads as "your setup did not take", so it gets a summary and buttons instead.
+  const alreadySetUp = Boolean(business.name.trim() && business.site_url.trim());
+
+  return (
+    <div>
+      {alreadySetUp && step === 1 ? (
+        <Card>
+          <Heading level={2}>{business.name} is set up</Heading>
+          <p>
+            Concierge is working from <strong>{business.site_url}</strong>
+            {business.notify_email ? <> and sending notifications to <strong>{business.notify_email}</strong></> : null}.
+          </p>
+          <p>Change the details, set up call forwarding, or go back to your dashboard:</p>
+          <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+            <Button label="Forward your calls" variant="secondary" onClick={() => setStep(3)} />
+            <Button label="Edit business details" variant="secondary" onClick={() => setStep(2)} />
+            <Button label="Back to dashboard" variant="primary" onClick={onDone} />
+          </div>
+        </Card>
+      ) : null}
+      {!alreadySetUp || step > 1 ? (
+      <>
+            <p>Give us your website and confirm what we found. You do not need to type what we can read.</p>
+      <ol style={{display: 'flex', gap: 8, flexWrap: 'wrap', listStyle: 'none', padding: 0}}>
+        {['Welcome', 'Your business', 'Phone', 'Finish'].map((label, index) => (
+          <li key={label} style={{padding: '6px 12px', borderRadius: 999, border: '1px solid var(--color-border)', background: step === index + 1 ? 'var(--color-accent)' : 'transparent', color: step === index + 1 ? 'var(--color-on-accent)' : 'inherit', fontSize: 13}}>
+            {index + 1}. {label}
+          </li>
+        ))}
+      </ol>
+
+      {step === 1 && !alreadySetUp ? (
+        <Card>
+          <Heading level={2}>How Concierge works</Heading>
+          <p>Website chat, email, SMS and phone enquiries come in. Concierge answers from your own business information, captures the contact, books agreed appointments and records everything in your CRM.</p>
+          <p>You give us your website and say yes. We read your public pages, show you what we understood, and you confirm it. Anything we could not find is the only thing we ask.</p>
+          <Button label="Continue" variant="primary" onClick={() => setStep(2)} />
+        </Card>
+      ) : null}
+
+      {step === 2 ? (
+        <Card>
+          <Section dividers={['top']}><Heading level={2}>Your business</Heading></Section>
+          <TextInput label="Website" type="url" placeholder="yourbusiness.co.nz" value={website} onChange={setWebsite} />
+          <div style={{display: 'flex', gap: 8, marginTop: 8}}>
+            <Button label={reading ? 'Reading…' : 'Check my website'} variant="primary" onClick={readWebsite} />
+          </div>
+
+          {suggestion ? (
+            <div style={{marginTop: 24}}>
+              <Heading level={3}>Here is your business as we understand it</Heading>
+              <p>Change anything that is wrong. This is saved only when you press "Looks right".</p>
+
+              <div style={{display: 'flex', gap: 16, alignItems: 'center', margin: '16px 0'}}>
+                {logoData
+                  ? <img src={logoData} alt="Your logo" style={{maxHeight: 96, maxWidth: 320, objectFit: 'contain', background: '#fff', padding: 8, borderRadius: 8, border: '1px solid var(--color-border)'}} />
+                  : <div style={{width: 160, height: 96, borderRadius: 8, border: '1px dashed var(--color-border)', display: 'grid', placeItems: 'center', fontSize: 13}}>No logo yet</div>}
+                <div>
+                  {alternatives.length ? <p style={{fontSize: 13, marginBottom: 6}}>Another image from your site:</p> : null}
+                  <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+                    {alternatives.map((item, index) => (
+                      <button key={index} type="button" onClick={() => setLogoData(item.data || null)} title={item.note || 'Use this image'}
+                        style={{padding: 4, borderRadius: 8, border: logoData === item.data ? '2px solid var(--color-text, #111)' : '1px solid var(--color-border)', background: '#fff', cursor: 'pointer'}}>
+                        <img src={item.data} alt={'Logo option ' + (index + 1)} style={{height: 40, maxWidth: 120, objectFit: 'contain'}} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <TextInput label="Business name" value={name} onChange={setName} />
+              <TextInput label="Contact line" value={contact} onChange={setContact} />
+
+              <p style={{marginTop: 16, marginBottom: 6, fontSize: 14}}>Brand colour</p>
+              <div style={{display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap'}}>
+                {ACCENT_PRESETS.map(accentButton)}
+                <input type="color" value={accent} onChange={(event) => setAccent(event.target.value)}
+                  aria-label="Pick your own brand colour"
+                  style={{width: 40, height: 36, padding: 0, border: '1px solid var(--color-border)', borderRadius: 8, background: 'transparent', cursor: 'pointer'}} />
+              </div>
+              <p style={{fontSize: 13, opacity: 0.75}}>Current colour: <span style={{display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: accent, verticalAlign: 'middle', border: '1px solid var(--color-border)'}} /> used for buttons and highlights.</p>
+
+              <label style={{display: 'block', marginTop: 16, fontSize: 14}}>Timezone
+                <select value={timezone} onChange={(event) => setTimezone(event.target.value)}
+                  style={{display: 'block', width: '100%', marginTop: 6, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'transparent', fontSize: 14}}>
+                  {TIMEZONES.some(([value]) => value === timezone) ? null : <option value={timezone}>{timezone}</option>}
+                  {TIMEZONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+
+              <div style={{marginTop: 16}}>
+                <FileInput label="Replace the logo" value={logo} onChange={(v) => { setLogo((v as File) || null); if (v) setLogoData(null); }} accept="image/*" />
+              </div>
+
+              {suggestion.notes.length ? (
+                <ul style={{marginTop: 16, paddingLeft: 18, fontSize: 14}}>
+                  {suggestion.notes.map((note, index) => <li key={index} style={{marginBottom: 4}}>{note}</li>)}
+                </ul>
+              ) : null}
+
+              <div style={{display: 'flex', gap: 8, marginTop: 20}}>
+                <Button label={busy ? 'Saving…' : 'Looks right'} variant="primary" onClick={saveEverything} />
+                <Button label="Check a different website" variant="ghost" onClick={() => { setSuggestion(null); setLogoData(null); }} />
+              </div>
+            </div>
+          ) : (
+            <div style={{marginTop: 24}}>
+              <p>We have not read your site yet. Press "Check my website" above, or enter your details yourself.</p>
+              <TextInput label="Business name" value={name} onChange={setName} />
+              <Button label={busy ? 'Saving…' : 'Save and continue'} variant="secondary" onClick={saveEverything} />
+            </div>
+          )}
+        </Card>
+      ) : null}
+
+      {step === 3 ? (
+        <PhoneForwarding token={token} onContinue={() => setStep(4)}
+          consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />
+      ) : null}
+
+      {step === 4 ? (
+        <Card>
+          <Section dividers={['top']}><Heading level={2}>Now the chat window</Heading></Section>
+          <p>Pick whichever is easiest. You will not need to touch any code, and you do not need to
+            know who built your website.</p>
+
+          <div style={{marginTop: 20, padding: 16, border: '1px solid var(--line, #333)', borderRadius: 10}}>
+            <Heading level={3}>Easiest: we put it on your site for you</Heading>
+            <p style={{fontSize: 14}}>
+              Tell us where your site is and we will add the chat window to it, usually the same day.
+              Nothing to install, nobody else to contact.
+            </p>
+            {helpSent ? (
+              <p role="status" style={{fontSize: 14}}>
+                ✓ Request received. We will do it and email you as soon as it is live.
+              </p>
+            ) : (
+              <div style={{display: 'grid', gap: 10, maxWidth: 460}}>
+                <TextInput label="Your website" value={helpSite || website} onChange={setHelpSite} />
+                {platform && platform.kind !== 'other' ? (
+                  <p style={{fontSize: 13, opacity: 0.8, margin: 0}}>
+                    From your site we think it is <strong>{platform.kind === 'wordpress' ? 'WordPress' : platform.kind.charAt(0).toUpperCase() + platform.kind.slice(1)}</strong>
+                    {platform.elementor ? ' with Elementor' : ''} — correct us below if that is wrong.
+                  </p>
+                ) : null}
+                <label style={{display: 'grid', gap: 4, fontSize: 14}}>
+                  What is your site built with?
+                  <select value={helpPlatform} onChange={(e) => setHelpPlatform(e.target.value)}
+                          style={{padding: '8px 10px', background: 'transparent', color: 'inherit', border: '1px solid var(--line, #444)', borderRadius: 6}}>
+                    <option value="unsure">I am not sure</option>
+                    <option value="wordpress">WordPress</option>
+                    <option value="wix">Wix</option>
+                    <option value="squarespace">Squarespace</option>
+                    <option value="shopify">Shopify</option>
+                    <option value="webflow">Webflow</option>
+                    <option value="other">Something else</option>
+                  </select>
+                </label>
+                <TextInput label="Your name" value={helpName} onChange={setHelpName} />
+                <TextInput label="Best phone number" value={helpPhone} onChange={setHelpPhone} />
+                <Button label={helpBusy ? 'Sending…' : 'Set it up for me'} variant="primary" onClick={() => {
+                  setHelpBusy(true);
+                  api('/owner/install-request', 'POST', {
+                    website: helpSite || website, platform: helpPlatform,
+                    contact_name: helpName, contact_phone: helpPhone,
+                  }).then(() => { setHelpSent(true); notify('Request sent — we will email you when it is live.'); })
+                    .catch((e) => notify(e instanceof Error ? e.message : 'Could not send the request'))
+                    .finally(() => setHelpBusy(false));
+                }} />
+              </div>
+            )}
+          </div>
+
+          <PhoneInstall token={token} />
+
+          {hosted ? (
+            <div style={{marginTop: 20, padding: 16, border: '1px solid var(--line, #333)', borderRadius: 10}}>
+              <Heading level={3}>Or use a chat page we host — working right now</Heading>
+              <p style={{fontSize: 14}}>
+                Works with no website at all. This is the <strong>chat page</strong> a customer opens to
+                message you — it is not the Concierge app. Share the link, or put it in your Facebook and
+                Google listings.
+              </p>
+              <div style={{fontSize: 14}}>
+                <p style={{marginTop: 0}}><a href={hosted}>{hosted}</a></p>
+                <Button label="Copy link" variant="secondary" onClick={() => { void copyText(hosted).then((ok: boolean) => notify(ok ? 'Link copied.' : 'This browser blocked the clipboard — select the link and copy it.')); }} />
+                <p style={{fontSize: 13, opacity: 0.8}}>For the app itself, use the install QR above — this link only opens the chat page.</p>
+              </div>
+            </div>
+          ) : null}
+
+          <details style={{marginTop: 20}}>
+            <summary style={{fontSize: 14, cursor: 'pointer'}}>
+              If you or someone you know does edit the site, here is the one line of code
+            </summary>
+            <div style={{marginTop: 12}}>
+              <TextArea label="Chat window code" value={snippet} onChange={() => {}} rows={3} />
+              <p style={{fontSize: 13, opacity: 0.8}}>
+                Put it just before <code>&lt;/body&gt;</code>. If the site has a strict
+                Content-Security-Policy it must also allow
+                <code> script-src https://chat.trendibizz.com</code> and
+                <code> connect-src https://chat.trendibizz.com</code>.
+              </p>
+              <div style={{display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8}}>
+                <Button label="Copy the code" variant="secondary" onClick={() => { void copyText(snippet).then((ok: boolean) => { setStatus(ok ? 'Copied.' : 'Select the code above and copy it — this browser blocked the clipboard.'); notify(ok ? 'Code copied.' : 'This browser blocked the clipboard.'); }); }} />
+                <Button label={checkingSite ? 'Checking…' : 'Check my site'} variant="secondary" onClick={checkLiveSite} />
+              </div>
+              {install ? (
+                <p role="status" style={{marginTop: 8, fontSize: 14}}>
+                  {install.found ? '✓ ' : ''}{install.detail}
+                </p>
+              ) : null}
+            </div>
+          </details>
+
+          <Capabilities token={token} />
+
+          <p style={{marginTop: 16}}>Anything you have not allowed yet stays off, and you can switch it on later in the Permissions tab.</p>
+          <div style={{marginTop: 16}}>
+            <Button label="Open my workspace" variant="primary" onClick={onDone} />
+          </div>
+        </Card>
+      ) : null}
+
+      <div style={{display: 'flex', gap: 8, marginTop: 16}}>
+        {step > 1 ? <Button label="Back" variant="ghost" onClick={() => setStep(step - 1)} /> : null}
+      </div>
+      </>) : null}
+      {problem ? <ErrorNote message={problem} /> : null}
+      {<StatusLine text={status} />}
     </div>
   );
 }
@@ -1381,7 +1855,7 @@ function Shell() {
     }
   }, []);
   useEffect(() => {
-    if (!token) { setNeedsSetup(false); return; }
+    if (token === '') { setNeedsSetup(false); return; }
     createApi(token)('/owner/onboarding/progress')
       .then((d) => setNeedsSetup(Boolean((d as {needs_setup?: boolean}).needs_setup)))
       .catch(() => setNeedsSetup(false));

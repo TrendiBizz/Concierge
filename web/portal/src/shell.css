@@ -621,7 +621,6 @@
   border: 1px solid var(--color-border, rgba(124, 92, 255, 0.35)); background: transparent; color: inherit; }
 .c-setup-chip[data-on="true"] { background: #7c5cff; border-color: #7c5cff; color: #fff; }
 .c-setup-chip:active { transform: scale(0.985); }
-.c-setup-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .c-setup-field { display: grid; gap: 4px; }
 .c-setup-field select { min-height: 44px; padding: 8px; border-radius: 10px; font: inherit;
   border: 1px solid var(--color-border, rgba(124, 92, 255, 0.35)); background: transparent; color: inherit; }

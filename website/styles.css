@@ -1582,3 +1582,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .btn:active,button:active{transform:translateY(1px)}
 .btn[disabled],button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 h1,h2,h3{font-family:var(--font-display);font-weight:600}
+
+/* Pay button asks business and website before Stripe (2026-12-04). */
+.checkout-ask { width: min(480px, calc(100% - 32px)); border: 1px solid var(--line, #ddd); border-radius: 16px; padding: 24px; }
+.checkout-ask::backdrop { background: rgba(0, 0, 0, 0.45); }
+.checkout-ask h2 { margin-top: 0; }

@@ -564,6 +564,66 @@
       if (url.indexOf('https://buy.stripe.com/') !== 0 || url.indexOf('REPLACE') !== -1) return;
       a.setAttribute('href', url);
       a.setAttribute('rel', 'noopener');
+      // Ask the business name and website before Stripe (2026-12-04), so the new Studio already
+      // knows the site. The answers are stored under a reference Stripe hands back to our webhook.
+      a.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || !window.fetch || !window.HTMLDialogElement) return;
+        event.preventDefault();
+        askBeforeCheckout(url, a.getAttribute('data-concierge-pay') || 'monthly');
+      });
     });
   })();
+
+  function askBeforeCheckout(url, plan) {
+    var dialog = document.getElementById('checkout-ask');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'checkout-ask';
+      dialog.className = 'checkout-ask';
+      dialog.innerHTML =
+        '<form class="setup-form" method="dialog">' +
+        '<h2>Before you pay</h2>' +
+        '<p>Two details so your Concierge is ready for your business when you sign in.</p>' +
+        '<label for="ca-business">Business name</label><input id="ca-business" name="business" autocomplete="organization" maxlength="160" required>' +
+        '<label for="ca-website">Business website</label><input id="ca-website" name="website" autocomplete="url" inputmode="url" maxlength="2048" placeholder="https://example.com" required>' +
+        '<label for="ca-email">Your email</label><input id="ca-email" name="email" type="email" autocomplete="email" maxlength="254" required>' +
+        '<p class="fine" data-ca-problem role="alert"></p>' +
+        '<p class="cta-row"><button class="btn lime" type="submit">Continue to payment</button> <button class="btn" type="button" data-ca-cancel>Cancel</button></p>' +
+        '</form>';
+      document.body.appendChild(dialog);
+      dialog.querySelector('[data-ca-cancel]').addEventListener('click', function () { dialog.close(); });
+    }
+    var form = dialog.querySelector('form');
+    var problem = dialog.querySelector('[data-ca-problem]');
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      var values = new FormData(form);
+      var email = String(values.get('email') || '').trim();
+      var button = form.querySelector('button[type=submit]');
+      button.disabled = true;
+      problem.textContent = '';
+      fetch('/api/checkout-intent', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({business: String(values.get('business') || '').trim(),
+          website: String(values.get('website') || '').trim(), email: email, plan: plan})
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          if (response.status === 400) throw new Error(data.detail || 'Check your website address.');
+          return data.ref || '';
+        });
+      }).catch(function (error) {
+        if (error && error.message && /website/i.test(error.message)) throw error;
+        return '';  // our side is down: still let them pay; we ask for the website afterwards
+      }).then(function (ref) {
+        var target = url + (url.indexOf('?') === -1 ? '?' : '&') +
+          (ref ? 'client_reference_id=' + encodeURIComponent(ref) + '&' : '') +
+          'prefilled_email=' + encodeURIComponent(email);
+        location.href = target;
+      }, function (error) {
+        problem.textContent = error.message;
+        button.disabled = false;
+      });
+    };
+    dialog.showModal();
+  }
 })();
