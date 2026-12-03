@@ -366,15 +366,17 @@ def test_webclip_profile_opens_signed_in_only_with_a_well_formed_ticket():
         assert "invite=" not in plistlib.loads(build_webclip_profile(icon, bad))["PayloadContent"][0]["URL"]
 
 
-def test_first_run_tour_is_mounted_with_next_button_and_remembers_done():
-    """Jo 2026-11-27: after the icon opened, Home had no instructions and no Next."""
+def test_first_run_tour_is_not_auto_mounted_and_setup_is_the_guide():
+    """Jo 2026-11-27 wanted instructions after the icon opened; the 2026-12-04 Quick Setup
+    change removed the auto-popup because it covered the new one-page setup. The component
+    keeps its Next/Back/done contract for a deliberate mount later."""
     tour = (SRC / "FirstRunTour.tsx").read_text()
     app = (SRC / "App.tsx").read_text()
-    assert "<FirstRunTour" in app and "enableAlerts={enableAlerts}" in app
+    assert "<FirstRunTour" not in app, "the tour must not pop up over Quick Setup"
+    assert "Quick Setup" in app
     assert "label={last ? 'Done' : 'Next'}" in tour
     assert "label=\"Skip\"" in tour and "label=\"Back\"" in tour
     assert "localStorage.setItem(KEY" in tour and "'done'" in tour
-    assert "requestPermission" in app and "Pause everything" in tour
 
 
 def test_install_page_tells_user_the_settings_screens_after_the_tick_are_nothing_to_do():

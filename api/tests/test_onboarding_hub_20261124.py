@@ -122,7 +122,11 @@ def test_studio_and_public_guide_page_wired():
     hub = (REPO_ROOT / "web/portal/src/OnboardingHub.tsx").read_text(encoding="utf-8")
     drawer = (REPO_ROOT / "web/portal/src/TabGuideDrawer.tsx").read_text(encoding="utf-8")
     guide = (REPO_ROOT / "website/guide.html").read_text(encoding="utf-8")
-    for path in ("/owner/onboarding/progress", "/owner/onboarding/test-chat", "/owner/onboarding/test-alert", "/owner/onboarding/preview-slots"):
+    # Quick Setup is a single page; these are the routes it actually calls. Its auto-configure
+    # must use the real brand-suggestion/profile/import-website routes, not invented ones.
+    for path in ("/owner/onboarding", "/owner/onboarding/progress", "/owner/onboarding/brand-suggestion",
+                 "/owner/onboarding/profile", "/owner/onboarding/install-check",
+                 "/owner/media/brand", "/owner/knowledge/import-website"):
         assert path in hub
     assert "TAB_GUIDES" in drawer and "https://trendibizz.com/guide" in drawer
     assert "/media/concierge-explainer.mp4" in guide
@@ -130,17 +134,18 @@ def test_studio_and_public_guide_page_wired():
     assert "Tradify" not in guide and "Fergus" not in guide
 
 
-def test_onboarding_inputs_have_example_prompts_and_stage_requirements():
-    """Every onboarding TextInput/TextArea must show an example placeholder, every stage 1-7 must
-    state what the owner needs + link to its captioned stage video, and Stage 5 must not render a
-    dead Continue button."""
+def test_quick_setup_inputs_have_example_placeholders():
+    """Every input on the single-page Quick Setup must show an example the owner can copy.
+
+    Stages, per-stage requirements and captioned stage videos were removed on 2026-12-04 when
+    the 7-stage hub became one page; the placeholder rule survives because it is about the form.
+    """
     import re
     hub = (REPO_ROOT / "web/portal/src/OnboardingHub.tsx").read_text(encoding="utf-8")
     app = (REPO_ROOT / "web/portal/src/App.tsx").read_text(encoding="utf-8")
     inputs = re.findall(r"<(?:TextInput|TextArea)\b[^>]*>", hub)
-    assert len(inputs) >= 8
+    assert len(inputs) >= 4, "Quick Setup asks for a website, a name, and the alert contacts"
     missing_placeholder = [tag for tag in inputs if "placeholder=" not in tag]
     assert not missing_placeholder, f"onboarding inputs without example placeholders: {missing_placeholder}"
-    assert hub.count("needs: '") == 7, "every stage 1-7 must declare what the user needs"
-    assert "https://trendibizz.com/help#stage-" in hub
+    assert "Auto-configure my Concierge" in hub, "the one-click setup action is the page's purpose"
     assert "onContinue={() => undefined}" not in app, "dead Continue button in Stage 5 PhoneForwarding"

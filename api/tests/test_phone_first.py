@@ -57,14 +57,18 @@ def test_first_screen_after_sign_in_is_the_phone_step():
 
 
 def test_next_goes_to_the_first_screen_the_business_needs():
-    assert "setTab(!needsSetup && !launched ? 'setup' : 'home');" in APP_TSX
+    # needsSetup wins: a business that has not finished setup must not be sent to Home by a
+    # stale launched flag. The single-page Quick Setup is the destination, not the old hub.
+    assert "setTab(needsSetup || !launched ? 'setup' : 'home');" in APP_TSX
     assert "setLaunched(Boolean(p.launched_at));" in APP_TSX
 
 
-def test_home_qr_is_at_the_top_and_the_tour_waits_for_the_phone_step():
+def test_home_qr_is_at_the_top_and_no_tour_pops_up_over_setup():
     home_qr = APP_TSX.index("{tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}")
     assert home_qr < APP_TSX.index("<Home token={token} brand={brand} />"), "QR comes before the dashboard"
-    assert "!phoneFirst && tab !== 'setup' ? <Suspense fallback={null}><FirstRunTour" in APP_TSX
+    # The auto-popup tour was removed on 2026-12-04: Quick Setup is the first screen and the
+    # tour covered it. It must not be mounted automatically again.
+    assert "<FirstRunTour" not in APP_TSX, "the first-run tour must not pop up over Quick Setup"
 
 
 @needs_db

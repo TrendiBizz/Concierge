@@ -89,7 +89,8 @@ def test_a_customer_who_grants_nothing_still_gets_the_celebration():
     """
     app = read("App.tsx")
     # the celebration hangs off finishing setup, not off a full set of permission ticks
-    assert "onDone={() => { celebrateOnce(brand.name); setTab('home'); }}" in app
+    assert ("onDone={() => { setNeedsSetup(false); setLaunched(true); celebrateOnce(brand.name); "
+            "setTab('home'); }}") in app
     # and every channel can still be declined without blocking the workspace
     assert "if (!missing.length) return null;" in app, "no ask once the channel is allowed"
 

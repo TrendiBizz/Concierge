@@ -61,8 +61,10 @@ def test_a_company_can_be_opened_and_edited_not_only_deleted():
     assert "Edit these details" in menu and "Delete this company" in menu
 
 
-def test_the_setup_wizard_does_not_count_five_steps_when_it_has_three():
+def test_the_setup_wizard_does_not_promise_stale_step_counts():
     shell = (ROOT / "App.tsx").read_text()
     assert "Five short steps" not in shell, "the wizard says five steps and shows three"
-    # The 3-step wizard was replaced by the 7-stage Onboarding Hub (2026-11-24); the tab header must match it.
-    assert "Walk through all 7 stages" in shell
+    # The 3-step and 7-stage wizards were both replaced by the single-page Quick Setup
+    # (2026-12-04); the tab header must not promise a stage count that no longer exists.
+    assert "Walk through all 7 stages" not in shell, "the tab header still advertises 7 stages"
+    assert "Quick Setup" in shell, "the setup tab header names the current screen"

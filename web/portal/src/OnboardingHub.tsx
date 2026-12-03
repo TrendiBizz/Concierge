@@ -119,7 +119,7 @@ export function OnboardingHub({
     if (!website.trim()) { setStatus('Enter your website URL first.'); return; }
     setBusy(true); setStatus('Scanning your website and configuring Concierge…');
     try {
-      const found = await api('/owner/onboarding/scan', 'POST', {website: website.trim()}) as Suggestion;
+      const found = await api('/owner/onboarding/brand-suggestion?website=' + encodeURIComponent(website.trim())) as Suggestion;
       const nextName = found.name || name;
       const nextAccent = found.accent || accent;
       const nextContact = found.contact?.line || contact;
@@ -137,17 +137,21 @@ export function OnboardingHub({
       if (nextLogo) setLogoData(nextLogo);
       if (found.platform?.kind && PLATFORM_GUIDES[found.platform.kind]) setPlatformTab(found.platform.kind);
 
-      await api('/owner/onboarding', 'PUT', {
-        name: nextName.trim(),
-        website: (found.website || website).trim(),
+      await api('/owner/onboarding/profile', 'PATCH', {
+        ...(nextName.trim() ? {name: nextName.trim()} : {}),
+        site_url: (found.website || website).trim(),
+        timezone: nextTz,
+        ...(nextEmail.trim() ? {notify_email: nextEmail.trim()} : {}),
+        ...(nextPhone.trim() ? {notify_phone: nextPhone.trim()} : {}),
+      });
+      await api('/owner/media/brand', 'PUT', {
+        name: nextName.trim() || brand.name,
         accent: nextAccent,
         contact: nextContact.trim(),
-        timezone: nextTz,
-        owner_notify_email: nextEmail.trim(),
-        owner_notify_phone: nextPhone.trim(),
-        logo: nextLogo || undefined,
+        ...(nextLogo ? {logo: nextLogo} : {}),
       });
-      await api('/owner/knowledge/crawl', 'POST', {url: (found.website || website).trim()}).catch(() => undefined);
+      // The importer reads the tenant's own site_url, so it must run after the PATCH above.
+      await api('/owner/knowledge/import-website', 'POST', {}).catch(() => undefined);
       setBrand({name: nextName.trim() || brand.name, accent: nextAccent, contact: nextContact.trim(), logo: nextLogo});
       setConfigured(true);
       setStatus('Your Concierge has been auto-configured from your website. Review the basics below and click Save & Launch.');
@@ -159,17 +163,21 @@ export function OnboardingHub({
   }
 
   async function saveAndLaunch() {
+    if (!name.trim()) { setStatus('Enter your business name first.'); return; }
     setBusy(true); setStatus('');
     try {
-      await api('/owner/onboarding', 'PUT', {
+      await api('/owner/onboarding/profile', 'PATCH', {
         name: name.trim(),
-        website: website.trim(),
+        site_url: website.trim(),
+        timezone,
+        ...(notifyEmail.trim() ? {notify_email: notifyEmail.trim()} : {}),
+        ...(notifyPhone.trim() ? {notify_phone: notifyPhone.trim()} : {}),
+      });
+      await api('/owner/media/brand', 'PUT', {
+        name: name.trim() || brand.name,
         accent,
         contact: contact.trim(),
-        timezone,
-        owner_notify_email: notifyEmail.trim(),
-        owner_notify_phone: notifyPhone.trim(),
-        logo: logoData || undefined,
+        ...(logoData ? {logo: logoData} : {}),
       });
       await api('/owner/onboarding/progress', 'PUT', {
         completed_steps: ['identity', 'alerts', 'widget', 'bookings', 'phone', 'channels', 'launch'],

@@ -24,6 +24,11 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
    (a) authorise the pen-test engagement `outputs/pentest-research-engine/engagements/pukeko`,
    (b) mint a portal sign-in link, or (c) a codebase elsewhere? Nothing further runs until Jo
    answers. The engagement stub has an empty authorization and no scope.
+0b. **Antigravity Pro quota (2026-12-04).** T3 Code's Antigravity provider hit "Individual quota
+   reached. Resets in 2h27m" at 12:22. Local Gemini/Antigravity auth has one active account,
+   `trenbizz@gmail.com` (`~/.gemini/google_accounts.json`). Jo must confirm that is the Gmail
+   holding Google AI Pro (5 TB), and decide whether Antigravity overages go from Never to
+   Always. Reset due ~14:49; no code change lifts it.
 1. **Prompts not visible in Bing** (fresh 2026-12-02 run): all five target prompts absent;
    `site:trendibizz.com` at position 10. Root cause is naming ("AI office" vs "AI receptionist"),
    not crawling. Compare Bing Webmaster's indexed count with the 58 sitemap URLs; re-measure after
@@ -78,31 +83,36 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 14. GhostStrats Windows release: test only on a dedicated Windows 10/11 box inside a signed
     engagement, after reviewing the unsigned binary.
 
-## 3. Done 2026-12-02
+## 3. Done
 
-- **Ten `trendi-nz` posts moved to Trendi Limited.** Re-published through the Page composer; all
-  ten source texts exact-match verified on the public page, no duplicates, no media. Proof:
+### 2026-12-04
+
+- **Studio is on the main site.** `trendibizz.com/studio` serves build `BjkFKab_`; action buttons
+  restyled and the Quick Setup "Next" CTA highlighted. `main` `e568a15`; `verify-deploy.sh`
+  exit 0, `/studio` 200. Detail: `outputs/SESSION_HANDOFF_2026-12-04g.md`,
+  `QA/verification/2026-12-04-studio-on-main-site.md`.
+- **Hermes vision moved to Gemini.** `auxiliary.vision` was pinned to Anthropic with no
+  credential, so vision hit `auth_permanent` and the bot loop guard froze the chat. Now
+  `gemini` / `gemini-3-flash-preview` via the Keychain `GEMINI_API_KEY`; `hermes doctor`
+  resolves `vision→gemini@generativelanguage.googleapis.com` and a live image call passed.
+  Proof: `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+
+### 2026-12-02
+
+- Ten `trendi-nz` posts re-published on Trendi Limited, exact-match verified —
   `QA/verification/2026-12-02-trendi-nz-posts-moved.md`.
-- **DNS/GEO blocker cleared.** DNS resolves again (Tailscale resolver up); `geo-daily.py`
-  succeeded: 57 URLs at run time (58 after the news article), 0 failing, IndexNow 200, Bing
-  `site:` at position 10, five prompts absent. The 2026-11-25…12-01 runs were FAILED.
-- **Voice is vendor-neutral.** Registry `api/app/voice_providers.py`; `WEB_VOICE_PROVIDER=auto`
-  (new default) and `PHONE_VOICE_PROVIDER=auto` pick the first ready key; browser adapters keyed
-  by protocol; readiness reports both. Live probes after deploy: OpenAI and Gemini both handshake.
-  Proof: `QA/verification/2026-12-02-vendor-neutral-voice.md`; guide `docs/VOICE_PROVIDERS.md`.
-- **OpenAI web voice barge-in fixed.** It truncated a finished item, so later barge-ins showed
-  "Voice hit a problem."; benign truncate/cancel errors now ignored. Proof:
-  `QA/verification/2026-12-02-openai-web-voice-barge-in.md`.
-- **Box-only news/Caddy drift recovered.** Bordeaux article, news index/RSS/sitemap and the
-  `/api/v1/social-media/*` chat route brought into the repo; title/description fixed for the SEO
-  gate; sitemap/search index regenerated. Proof:
-  `QA/verification/2026-12-02-box-drift-news-caddy.md`.
-- **Hermes + T3 (earlier session, unchanged).** Completion-only dedupe live; T3 inline-image ACP
-  refusal diagnosed; provider unchanged. Proof: `QA/verification/2026-12-02-hermes-notify-dedupe.md`
-  and `2026-12-02-t3-provider-start.md`.
+- DNS/GEO cleared: 57 URLs, 0 failing, IndexNow 200, Bing `site:` position 10, five prompts absent.
+- Voice vendor-neutral (`WEB_VOICE_PROVIDER=auto`), live OpenAI + Gemini handshakes —
+  `QA/verification/2026-12-02-vendor-neutral-voice.md`, guide `docs/VOICE_PROVIDERS.md`.
+- OpenAI web voice barge-in fixed — `QA/verification/2026-12-02-openai-web-voice-barge-in.md`.
+- Box-only news/Caddy drift recovered — `QA/verification/2026-12-02-box-drift-news-caddy.md`.
+- Hermes/T3: completion-only notify dedupe live; ACP inline-image refusal diagnosed —
+  `QA/verification/2026-12-02-hermes-notify-dedupe.md`, `2026-12-02-t3-provider-start.md`.
 
 ## 4. Next action
 
-Ask Jo to sign into LinkedIn and connect page 147051434 (item 3), then publish the pending
-Bordeaux LinkedIn draft. The other two answers needed: the Pukeko question (item 0) and the
-voice mic test + spend approval (item 5). If Jo is away, item 6 (hero/mobile) needs no accounts.
+Jo: confirm the Antigravity account is the Pro Gmail (item 0b) and send one message in the stuck
+Hermes chat if it still shows the old turn (the loop guard clears on a human message). Then sign
+into LinkedIn and connect page 147051434 (item 3) and publish the Bordeaux draft. Still waiting
+on Pukeko (item 0) and the voice mic test + spend approval (item 5). If Jo is away, item 6
+(hero/mobile) needs no accounts.
