@@ -52,7 +52,7 @@ def test_greeting_uses_the_business_name_until_a_brand_is_saved():
 
 def test_first_screen_after_sign_in_is_the_phone_step():
     assert "const content = phoneFirst ? (" in APP_TSX, "the phone step replaces the dashboard until Next"
-    assert "useState(() => !isInstalled() && !phoneStepDone())" in APP_TSX, "never shown inside the installed app"
+    assert "setPhoneFirst(!isInstalled() && !p.app_installed_at && !phoneStepSkipped());" in APP_TSX, "driven by server app_installed_at and never shown inside the installed app"
     assert "<PhoneInstall token={token} />" in APP_TSX.split("function PhoneFirst", 1)[1].split("function money", 1)[0]
 
 
@@ -62,6 +62,33 @@ def test_next_goes_to_the_first_screen_the_business_needs():
 
 
 def test_home_qr_is_at_the_top_and_the_tour_waits_for_the_phone_step():
-    home_qr = APP_TSX.index("{tab === 'home' && !needsSetup && !isInstalled() ? <PhoneInstall token={token} /> : null}")
+    home_qr = APP_TSX.index("{tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}")
     assert home_qr < APP_TSX.index("<Home token={token} brand={brand} />"), "QR comes before the dashboard"
     assert "!phoneFirst && tab !== 'setup' ? <Suspense fallback={null}><FirstRunTour" in APP_TSX
+
+
+@needs_db
+def test_app_installed_is_recorded_on_server_and_first_time_wins():
+    from app.routers import owner_portal
+
+    async def run():
+        pool = await _fresh_pool()
+        try:
+            tid = await pool.fetchval(
+                "INSERT INTO tenants (slug, name, public_key) VALUES ('acme','ACME Construction','pk_a') RETURNING id")
+            user = {"tenant_id": tid, "role": "owner", "email": "o@acme.test"}
+            before = await owner_portal.owner_onboarding_progress(user)
+            assert before["app_installed_at"] is None
+
+            res = await owner_portal.owner_app_installed(user)
+            assert res == {"ok": True}
+            after = await owner_portal.owner_onboarding_progress(user)
+            assert after["app_installed_at"] is not None
+
+            first_ts = after["app_installed_at"]
+            await owner_portal.owner_app_installed(user)
+            again = await owner_portal.owner_onboarding_progress(user)
+            assert again["app_installed_at"] == first_ts
+        finally:
+            await db._pool.close()
+    asyncio.run(run())
