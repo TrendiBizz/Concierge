@@ -82,6 +82,7 @@ export function OnboardingHub({
   const [launchedAt, setLaunchedAt] = useState<string | null>(null);
 
   const [platformTab, setPlatformTab] = useState('wordpress');
+  const [configured, setConfigured] = useState(false);
   const [showManualSteps, setShowManualSteps] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
   const [installCheck, setInstallCheck] = useState<{found: boolean; detail: string} | null>(null);
@@ -148,6 +149,7 @@ export function OnboardingHub({
       });
       await api('/owner/knowledge/crawl', 'POST', {url: (found.website || website).trim()}).catch(() => undefined);
       setBrand({name: nextName.trim() || brand.name, accent: nextAccent, contact: nextContact.trim(), logo: nextLogo});
+      setConfigured(true);
       setStatus('Your Concierge has been auto-configured from your website. Review the basics below and click Save & Launch.');
       notify('Auto-configured from your website.');
     } catch (e) {
@@ -199,6 +201,28 @@ export function OnboardingHub({
   }
 
   const snippet = publicKey ? `<script src="https://chat.trendibizz.com/widget.js" data-key="${publicKey}" defer></script>` : '';
+  const primaryBtn = (bg: string) => ({
+    background: bg,
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: 8,
+    padding: '10px 18px',
+    fontWeight: 600,
+    fontSize: 14,
+    cursor: busy ? 'wait' : 'pointer',
+    whiteSpace: 'nowrap' as const,
+  });
+  const secondaryBtn = {
+    background: 'rgba(255,255,255,0.08)',
+    color: '#f8fafc',
+    border: '1px solid rgba(255,255,255,0.22)',
+    borderRadius: 8,
+    padding: '8px 14px',
+    fontWeight: 500,
+    fontSize: 13.5,
+    cursor: busy ? 'wait' : 'pointer',
+    whiteSpace: 'nowrap' as const,
+  };
 
   return (
     <VStack gap={4}>
@@ -208,7 +232,7 @@ export function OnboardingHub({
             <div>
               <Heading level={2}>Quick Setup</Heading>
               <p style={{margin: '4px 0 0', fontSize: 14, opacity: 0.85}}>
-                Enter your website and we will auto-configure Concierge for you in one click. You can tweak any setting anytime.
+                Enter your website and click <strong>Auto-configure my Concierge →</strong>. You can tweak any setting anytime.
               </p>
             </div>
             {launchedAt ? <Badge label="Live ✓" variant="success" /> : <Badge label="Ready to launch" variant="info" />}
@@ -222,9 +246,11 @@ export function OnboardingHub({
 
           <HStack gap={2} style={{alignItems: 'flex-end', flexWrap: 'wrap'}}>
             <div style={{flex: 1, minWidth: 260}}>
-              <TextInput label="Your website URL" value={website} onChange={setWebsite} placeholder="https://yourbusiness.co.nz" />
+              <TextInput label="1. Your website URL" value={website} onChange={setWebsite} placeholder="https://yourbusiness.co.nz" />
             </div>
-            <Button label={busy ? 'Configuring…' : 'Auto-configure my Concierge'} variant="primary" isDisabled={busy} onClick={() => void autoConfigure()} />
+            <button type="button" disabled={busy} style={primaryBtn(configured ? '#334155' : '#2563eb')} onClick={() => void autoConfigure()}>
+              {busy ? 'Configuring…' : 'Auto-configure my Concierge →'}
+            </button>
           </HStack>
 
           <div style={{display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'}}>
@@ -233,9 +259,11 @@ export function OnboardingHub({
             <TextInput label="Alert mobile (optional)" value={notifyPhone} onChange={setNotifyPhone} placeholder="+64 21 555 0140" />
           </div>
 
-          <HStack gap={2} style={{flexWrap: 'wrap', marginTop: 4}}>
-            <Button label={busy ? 'Saving…' : 'Save & Launch Concierge'} variant="primary" isDisabled={busy} onClick={() => void saveAndLaunch()} />
-            {slug ? <a href={`https://chat.trendibizz.com/demo/${slug}`} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', padding: '0 8px', fontSize: 14}}>Preview your live chat ↗</a> : null}
+          <HStack gap={2} style={{alignItems: 'center', flexWrap: 'wrap', marginTop: 4}}>
+            <button type="button" disabled={busy} style={primaryBtn(configured ? '#16a34a' : '#2563eb')} onClick={() => void saveAndLaunch()}>
+              {busy ? 'Saving…' : 'Save & Launch Concierge →'}
+            </button>
+            {slug ? <a href={`https://chat.trendibizz.com/demo/${slug}`} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', padding: '8px 12px', fontSize: 14, color: '#93c5fd'}}>Preview your live chat ↗</a> : null}
           </HStack>
         </VStack>
       </Card>
@@ -252,11 +280,11 @@ export function OnboardingHub({
             </div>
           ) : null}
           <HStack gap={2} style={{flexWrap: 'wrap'}}>
-            {snippet ? <Button label="Copy 1-line script" variant="primary" onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })} /> : null}
+            {snippet ? <button type="button" style={primaryBtn('#2563eb')} onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })}>Copy 1-line script</button> : null}
             {snippet ? (
-              <Button
-                label="Copy instructions for your AI or developer"
-                variant="secondary"
+              <button
+                type="button"
+                style={secondaryBtn}
                 onClick={() => {
                   const aiPrompt = [
                     'Please add the Trendi Concierge chat widget to my website.',
@@ -272,10 +300,16 @@ export function OnboardingHub({
                     notify('AI / developer instructions copied.');
                   });
                 }}
-              />
+              >
+                Copy instructions for your AI or developer
+              </button>
             ) : null}
-            <Button label={busy ? 'Checking…' : 'Verify widget on my site'} variant="secondary" isDisabled={busy} onClick={() => void verifyWidget()} />
-            <Button label={showManualSteps ? 'Hide step-by-step guide' : 'Edit my site myself (step by step)'} variant="ghost" onClick={() => setShowManualSteps((v) => !v)} />
+            <button type="button" disabled={busy} style={secondaryBtn} onClick={() => void verifyWidget()}>
+              {busy ? 'Checking…' : 'Verify widget on my site'}
+            </button>
+            <button type="button" style={secondaryBtn} onClick={() => setShowManualSteps((v) => !v)}>
+              {showManualSteps ? 'Hide step-by-step guide' : 'Edit my site myself (step by step)'}
+            </button>
           </HStack>
           {installCheck ? (
             <Badge label={installCheck.found ? 'Live widget detected ✓' : installCheck.detail} variant={installCheck.found ? 'success' : 'warning'} />

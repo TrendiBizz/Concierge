@@ -1644,7 +1644,7 @@ function Shell() {
     media: {title: 'Marketing media', line: 'The photos and clips worth posting, ready to reuse.'},
     reports: {title: 'Reports', line: 'What you earned, what you quoted, and what is still open.'},
     permissions: {title: 'Channels and permissions', line: 'What Concierge may do for this business, and what it has to work with. Change anything here whenever you like.'},
-    setup: {title: 'Onboarding & Setup Hub', line: 'Walk through all 7 stages piece by piece — test every channel live and launch with confidence.'},
+    setup: {title: 'Quick Setup', line: 'Enter your website to auto-configure Concierge in one click, then launch.'},
     team: {title: 'Team', line: 'Who can get in, and what each of them can do.'},
     replies: {title: 'Saved replies', line: 'The answers you send often, written once and ready to reuse.'},
     knowledge: {title: 'What Concierge knows', line: 'Teach it your services, prices and rules. It answers customers from this and nothing else.'},
