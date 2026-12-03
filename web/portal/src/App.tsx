@@ -7,6 +7,7 @@ import {Theme, defineTheme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
+import {VStack} from '@astryxdesign/core/VStack';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -685,6 +686,37 @@ function PhoneInstall({token}: {token: string}) {
         </div>
       </div>
     </div>
+  );
+}
+
+// The first screen after sign-in (Jo, 2026-12-04): the phone comes first, because a dashboard on a
+// desktop is not where an owner answers customers. Shown once per browser until Next is pressed;
+// never inside the installed app. Next goes to the first screen the business still needs.
+const PHONE_STEP = 'concierge.phoneStep';
+function phoneStepDone(): boolean {
+  try { return localStorage.getItem(PHONE_STEP) === 'done'; } catch { return false; }
+}
+function PhoneFirst({token, nextLabel, onNext, onInstallHere}: {token: string; nextLabel: string; onNext: () => void; onInstallHere: () => void}) {
+  return (
+    <Section>
+      <VStack gap={4}>
+        <Badge label="STEP 1" variant="info" />
+        <Heading level={1}>Start by putting Concierge on your phone</Heading>
+        <p style={{margin: 0, lineHeight: 1.55}}>
+          Customers message at all hours. With Concierge on your phone you see every enquiry the moment it
+          arrives and approve quotes wherever you are. Point your phone camera at the code below. It takes
+          about a minute.
+        </p>
+        <PhoneInstall token={token} />
+        <HStack gap={2} style={{flexWrap: 'wrap'}}>
+          <Button label={nextLabel} variant="primary" onClick={onNext} />
+          <Button label="I am on my phone: install it here" variant="secondary" onClick={onInstallHere} />
+        </HStack>
+        <p style={{margin: 0, fontSize: 13, opacity: 0.8}}>
+          No phone to hand? Press Next. The code stays at the top of Home, and Install app is at the top of every page.
+        </p>
+      </VStack>
+    </Section>
   );
 }
 
@@ -1368,6 +1400,8 @@ function Shell() {
   // Whether to open the Setup assistant is the business's answer, not this browser's (Jo, 2026-12-04).
   // It used to be a per-tab flag set only by a fresh link, so any other way in showed an empty dashboard.
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [launched, setLaunched] = useState(false);
+  const [phoneFirst, setPhoneFirst] = useState(() => !isInstalled() && !phoneStepDone());
   const [setupLater, setSetupLater] = useState(() => { try { return sessionStorage.getItem('concierge.setupLater') === '1'; } catch { return false; } });
   const [integrationNotice] = useState(() => {
     const params = new URLSearchParams(location.search);
@@ -1388,7 +1422,11 @@ function Shell() {
   useEffect(() => {
     if (token === '') { setNeedsSetup(false); return; }
     createApi(token)('/owner/onboarding/progress')
-      .then((d) => setNeedsSetup(Boolean((d as {needs_setup?: boolean}).needs_setup)))
+      .then((d) => {
+        const p = d as {needs_setup?: boolean; launched_at?: string | null};
+        setNeedsSetup(Boolean(p.needs_setup));
+        setLaunched(Boolean(p.launched_at));
+      })
       .catch(() => setNeedsSetup(false));
   }, [token]);
   function setupLaterNow() {
@@ -1601,7 +1639,22 @@ function Shell() {
 
   const hero = HERO[tab] || {title: '', line: ''};
 
-  const content = (
+  function installHere() {
+    if (canInstall) void promptInstall();
+    else location.href = '/studio/install';
+  }
+  function phoneNext() {
+    try { localStorage.setItem(PHONE_STEP, 'done'); } catch { /* shows again next visit */ }
+    setPhoneFirst(false);
+    // The Setup assistant opens by itself when the business needs it; a business part-way through
+    // the setup stages goes straight to the stage it stopped at; a live one goes Home.
+    setTab(!needsSetup && !launched ? 'setup' : 'home');
+  }
+
+  const content = phoneFirst ? (
+    <PhoneFirst token={token} onNext={phoneNext} onInstallHere={installHere}
+      nextLabel={needsSetup || !launched ? 'Next: set up your business' : 'Next: go to Home'} />
+  ) : (
     <>
       {needsSetup && !setupLater ? <Suspense fallback={null}><SetupAssistant token={token} onLater={setupLaterNow}
         onDone={() => { setNeedsSetup(false); celebrateOnce(brand.name); setTab('home'); }} /></Suspense> : null}
@@ -1624,8 +1677,8 @@ function Shell() {
       {tab === 'texts' ? <ChannelAsk token={token} channels={['sms_read', 'sms_send']} question="handle your texts" /> : null}
       {tab === 'crm' ? <ChannelAsk token={token} channels={['telephone', 'call_recording']} question="answer and record calls" /> : null}
       {tab === 'social' ? <ChannelAsk token={token} channels={['social']} question="publish your social posts" /> : null}
+      {tab === 'home' && !needsSetup && !isInstalled() ? <PhoneInstall token={token} /> : null}
       <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
-      {tab === 'home' && !needsSetup && !isInstalled() ? <div style={{padding: '0 24px 24px'}}><PhoneInstall token={token} /></div> : null}
     </>
   );
 
@@ -1680,13 +1733,10 @@ function Shell() {
         <select aria-label="Navigation layout" value={layout} onChange={(e) => setLayout(e.target.value)} style={{padding: 8, borderRadius: 10, border: '1px solid var(--color-border)'}}><option value="tabs">Top tabs</option><option value="sidebar">Sidebar</option></select>
         <div className="c-topbar-spacer" />
         <Button label={tr('Jump')} variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent('concierge:cmdk'))} />
-        {token && !needsSetup ? <Suspense fallback={null}><FirstRunTour token={token} enableAlerts={enableAlerts} goto={setTab} /></Suspense> : null}
+        {token && !needsSetup && !phoneFirst && tab !== 'setup' ? <Suspense fallback={null}><FirstRunTour token={token} enableAlerts={enableAlerts} goto={setTab} /></Suspense> : null}
         <Suspense fallback={null}><TabGuideDrawer tab={tab} onOpenOnboarding={() => setTab('setup')} /></Suspense>
         <Button label={tr('Enable alerts')} variant="secondary" onClick={() => { void enableAlerts(); }} />
-        {!isInstalled() ? <Button label={tr('Install app')} variant="secondary" onClick={() => {
-          if (canInstall) void promptInstall();
-          else location.href = '/studio/install';
-        }} /> : null}
+        {!isInstalled() ? <Button label={tr('Install app')} variant="secondary" onClick={installHere} /> : null}
         <Button label={tr('Sign out')} variant="ghost" onClick={() => void signOut()} />
       </header>
 

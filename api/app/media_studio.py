@@ -74,7 +74,12 @@ async def _store(tenant_id, kind: str, template: str, prompt: str, fmt: str,
 @router.get("/brand")
 async def get_brand(user=Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "editor")
-    return await _brand(user["tenant_id"])
+    brand = await _brand(user["tenant_id"])
+    if not (brand.get("name") or "").strip():
+        # No brand saved yet: greet the owner with their business name, not "Your business".
+        brand["name"] = await db.pool().fetchval(
+            "SELECT name FROM tenants WHERE id=$1", user["tenant_id"]) or ""
+    return brand
 
 
 SAFE_LOGO_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
