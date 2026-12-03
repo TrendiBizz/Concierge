@@ -1,5 +1,4 @@
 import {useState} from 'react';
-import {Drawer} from 'vaul';
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -40,36 +39,58 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
   function finish() { write('done'); setStep(-1); }
   function move(n: number) { write(String(n)); setStep(n); setNote(''); }
   return (
-    <Drawer.Root open onOpenChange={(o) => { if (!o) finish(); }} direction="bottom" dismissible>
-      <Drawer.Portal>
-        <Drawer.Overlay className="c-drawer-overlay" />
-        <Drawer.Content aria-label="First-run setup" className="c-drawer-content c-drawer-bottom">
-          <div className="c-drawer-handle" aria-hidden="true" />
-          <VStack gap={4}>
-            <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center'}}>
-              <Badge label={`STEP ${step + 1} OF ${STEPS.length}`} variant="info" />
-              <Button label="Skip" variant="ghost" onClick={finish} />
-            </HStack>
-            <div className="c-tour-dots" aria-hidden="true">
-              {STEPS.map((_, i) => <span key={i} data-on={i <= step} />)}
-            </div>
-            <Drawer.Title asChild><Heading level={2}>{cur.title}</Heading></Drawer.Title>
-            <Drawer.Description style={{margin: 0, lineHeight: 1.55}}>{cur.body}</Drawer.Description>
-            {cur.action ? (
-              <Button label={cur.action.label} variant="secondary" onClick={() => {
-                if (cur.action!.run === 'alerts') {
-                  void enableAlerts().then((ok) => setNote(ok ? 'Alerts are on.' : 'Alerts did not turn on. On iPhone, open the app from the Home Screen icon, then try again. You can skip this.'));
-                } else { finish(); goto('setup'); }
-              }} />
-            ) : null}
-            {note ? <p role="status" style={{margin: 0, fontSize: 14}}>{note}</p> : null}
-            <HStack gap={2} style={{justifyContent: 'space-between', marginTop: 8}}>
-              {step > 0 ? <Button label="Back" variant="ghost" onClick={() => move(step - 1)} /> : <span />}
-              <Button label={last ? 'Done' : 'Next'} variant="primary" onClick={() => (last ? finish() : move(step + 1))} />
-            </HStack>
-          </VStack>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="First-run setup"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 90,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+        background: 'rgba(7, 10, 18, 0.78)',
+      }}
+      onClick={(e) => { if (e.target === e.currentTarget) finish(); }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 520,
+          background: '#111622',
+          color: '#f8fafc',
+          border: '1px solid rgba(148, 163, 184, 0.35)',
+          borderRadius: 16,
+          padding: 28,
+          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.65)',
+        }}
+      >
+        <VStack gap={4}>
+          <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center'}}>
+            <Badge label={`STEP ${step + 1} OF ${STEPS.length}`} variant="info" />
+            <Button label="Skip" variant="ghost" onClick={finish} />
+          </HStack>
+          <div className="c-tour-dots" aria-hidden="true">
+            {STEPS.map((_, i) => <span key={i} data-on={i <= step} />)}
+          </div>
+          <Heading level={2}>{cur.title}</Heading>
+          <p style={{margin: 0, lineHeight: 1.6, fontSize: 15, color: '#e2e8f0'}}>{cur.body}</p>
+          {cur.action ? (
+            <Button label={cur.action.label} variant="secondary" onClick={() => {
+              if (cur.action!.run === 'alerts') {
+                void enableAlerts().then((ok) => setNote(ok ? 'Alerts are on.' : 'Alerts did not turn on. On iPhone, open the app from the Home Screen icon, then try again. You can skip this.'));
+              } else { finish(); goto('setup'); }
+            }} />
+          ) : null}
+          {note ? <p role="status" style={{margin: 0, fontSize: 14, color: '#93c5fd'}}>{note}</p> : null}
+          <HStack gap={2} style={{justifyContent: 'space-between', marginTop: 12}}>
+            {step > 0 ? <Button label="Back" variant="ghost" onClick={() => move(step - 1)} /> : <span />}
+            <Button label={last ? 'Done' : 'Next'} variant="primary" onClick={() => (last ? finish() : move(step + 1))} />
+          </HStack>
+        </VStack>
+      </div>
+    </div>
   );
 }
