@@ -90,6 +90,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 - **Hermes/T3: Antigravity is off.** Hermes main is `gemini-3-flash-preview`, the `agy` plugin
   is disabled, and T3's fallback moved from Antigravity to DeepSeek. Vision is Gemini. Proof:
   `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **Studio first screen:** Setup opens when a business needs it; Home leads with a server-checked
+  Start here checklist; the brand header no longer clips. Build `BmabN6nm`.
+  Proof: `QA/verification/2026-12-04-studio-first-screen-and-header.md`.
 - **`test-db.sh`** no longer fails when the test port is served:
   `QA/verification/2026-12-04-test-db-idempotent.md`.
 

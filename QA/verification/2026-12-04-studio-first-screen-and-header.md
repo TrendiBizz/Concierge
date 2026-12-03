@@ -48,5 +48,6 @@ $ pytest -q tests/test_phone_first.py tests/test_studio_shell.py tests/test_pwa_
 ```
 
 The phone-first test's exact `<Home … />` string was updated for the new `onNavigate` prop.
-Deployed with `scripts/vps/deploy-studio.sh`; the live build id and the header/checklist check
-are recorded in the deploy output below.
+Deployed with `scripts/vps/deploy-studio.sh`: build `BmabN6nm`, `/studio` 200. The live Home
+chunk `https://trendibizz.com/studio/assets/Home-CYgzUQdc.js` contains `Start here`,
+`Tell Concierge about your business` and `/owner/onboarding/progress`.
