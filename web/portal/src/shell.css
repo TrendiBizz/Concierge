@@ -609,3 +609,30 @@
 .c-tour-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(124, 92, 255, 0.2); transition: background 0.2s; }
 .c-tour-dots span[data-on="true"] { background: #7c5cff; }
 @media (prefers-reduced-motion: reduce) { .c-tour-dots span { transition: none; } }
+
+/* Setup assistant (2026-12-04): one question per screen over the whole Studio. */
+.c-setup { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--color-background, #0d0b14) 92%, transparent); overflow-y: auto; }
+.c-setup-card { width: min(560px, 100%); display: grid; gap: 16px; padding: 28px; border-radius: 20px;
+  background: var(--color-surface, #17141f); border: 1px solid var(--color-border, rgba(124, 92, 255, 0.25));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+.c-setup-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.c-setup-chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit;
+  border: 1px solid var(--color-border, rgba(124, 92, 255, 0.35)); background: transparent; color: inherit; }
+.c-setup-chip[data-on="true"] { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+.c-setup-chip:active { transform: scale(0.985); }
+.c-setup-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.c-setup-field { display: grid; gap: 4px; }
+.c-setup-field select { min-height: 44px; padding: 8px; border-radius: 10px; font: inherit;
+  border: 1px solid var(--color-border, rgba(124, 92, 255, 0.35)); background: transparent; color: inherit; }
+.c-setup-label { margin: 0; font-weight: 600; }
+.c-setup-small { margin: 0; font-size: 13px; opacity: 0.75; }
+.c-setup-problem { margin: 0; color: #e5484d; }
+.c-setup-sample { margin: 0; padding: 12px 16px; border-left: 3px solid #7c5cff; border-radius: 8px;
+  background: rgba(124, 92, 255, 0.1); }
+.c-setup-review { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.c-setup-review dt { font-weight: 600; }
+.c-setup-review dd { margin: 0; }
+.c-setup-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 12px; padding: 14px 18px; border-radius: 14px; border: 1px solid #7c5cff; background: rgba(124, 92, 255, 0.12); }
+@media (prefers-reduced-motion: reduce) { .c-setup-chip:active { transform: none; } }

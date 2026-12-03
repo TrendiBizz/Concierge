@@ -303,7 +303,7 @@ export function OnboardingHub({
     if (!noteTitle.trim() || !noteBody.trim()) { setStatus('Enter both a title and details for your knowledge note.'); return; }
     setBusy(true); setStatus('Saving knowledge note…');
     try {
-      await api('/owner/knowledge', 'POST', {title: noteTitle.trim(), content: noteBody.trim(), kind: 'policy'});
+      await api('/owner/knowledge', 'POST', {title: noteTitle.trim(), text: noteBody.trim()});
       setNoteTitle(''); setNoteBody('');
       setStatus('Saved to Concierge knowledge. Test it in the sandbox below.');
       await refresh();

@@ -526,7 +526,21 @@ async def owner_onboarding_progress(user: dict = Depends(owner_auth.current_user
         "current_stage": current_stage,
         "launched_at": launched_at,
         "auto_checks": auto_checks,
+        "needs_setup": needs_setup(completed, launched_at, auto_checks),
     }
+
+
+def needs_setup(completed: list, launched_at, auto_checks: dict) -> bool:
+    """Should the Studio open the Setup assistant? Asked of the business, not the browser.
+
+    It used to hang on a per-tab sessionStorage flag set only by a fresh link, so a new owner who
+    came back any other way landed on an empty dashboard (Jo, 2026-12-04). A business is set up
+    once the assistant (or the hub's first stage) is done, it has launched, or it already has a
+    name, a website and knowledge from that website.
+    """
+    if launched_at or "identity" in completed:
+        return False
+    return not (auto_checks.get("identity") and auto_checks.get("knowledge_docs"))
 
 
 @router.put("/owner/onboarding/progress")

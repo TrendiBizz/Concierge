@@ -49,6 +49,9 @@ class OwnerBusinessProfile(BaseModel):
     notify_phone: str | None = Field(default=None, max_length=32)
     notify_email: str | None = Field(default=None, max_length=254)
     timezone: str | None = Field(default=None, max_length=100)
+    persona: str | None = Field(default=None, max_length=1000)
+    min_notice_hours: int | None = Field(default=None, ge=0, le=336)
+    max_days_ahead: int | None = Field(default=None, ge=1, le=365)
 
     @field_validator("name")
     @classmethod
@@ -88,7 +91,7 @@ class OwnerBusinessProfile(BaseModel):
         # Saving a reference URL does not crawl it, allow an origin or activate chat.
         return value
 
-    @field_validator("greeting")
+    @field_validator("greeting", "persona")
     @classmethod
     def greeting_safe(cls, value: str | None) -> str | None:
         if value is None:

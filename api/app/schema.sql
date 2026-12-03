@@ -1118,6 +1118,17 @@ CREATE INDEX IF NOT EXISTS platform_invoices_email_idx ON platform_invoices(cust
 -- The invoice email must go out once, however many times Stripe retries the webhook.
 ALTER TABLE platform_invoices ADD COLUMN IF NOT EXISTS emailed_at timestamptz;
 
+-- What the buyer told us before paying (business, website). Stripe Payment Links carry only a
+-- client_reference_id back to the webhook, so the website is stored here under that reference.
+CREATE TABLE IF NOT EXISTS checkout_intents (
+    ref         text PRIMARY KEY,
+    business    text NOT NULL DEFAULT '',
+    website     text NOT NULL DEFAULT '',
+    email       text NOT NULL DEFAULT '',
+    plan        text NOT NULL DEFAULT '',
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
 -- "Put the chat on my site for me": a request a non-technical customer can file in one click.
 CREATE TABLE IF NOT EXISTS install_requests (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -33,7 +33,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from . import db, owner_auth, owner_invites, outbox, owner_notifications, subscription, tenants
+from . import db, flood_guard, owner_auth, owner_invites, outbox, owner_notifications, subscription, tenants
 from .config import get_settings
 from .security import require_admin
 
@@ -184,27 +184,80 @@ async def email_invoice(invoice: dict) -> None:
         dedupe_key=f"platform-invoice:{invoice['number']}:{invoice['customer_email']}")
 
 
-async def provision(invoice: dict) -> dict:
-    """Give the buyer a way in: a business and an owner sign-in link."""
-    slug = "client-" + invoice["number"].lower().replace("trb-", "")
-    business = invoice.get("business_name") or invoice.get("customer_name") or invoice["customer_email"]
+async def start_business(*, email: str, business: str, slug: str, website: str = "",
+                         send_invite: bool = True) -> dict:
+    """Create the business and its owner, then give the owner a way in.
+
+    `send_invite=False` is the test purchase: the link is returned instead of emailed.
+    """
     # tenants.create() is the one place that knows the required columns (public_key, report_token).
     # Inserting a tenant by hand here is how a verified purchase ended up with no business at all.
-    await tenants.create(business[:120], None, slug=slug)
-    tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE slug=$1", slug)
+    # create() picks `slug-2` when the slug is taken, so use the row it returns. Looking the slug
+    # up again would hand a second test purchase the first one's business.
+    tenant = await tenants.create(business[:120], website or None, slug=slug)
     if not tenant:
         raise RuntimeError("Business was not created")
     await db.pool().execute(
-        "UPDATE tenants SET notify_email=$2 WHERE id=$1", tenant["id"], invoice["customer_email"])
+        "UPDATE tenants SET notify_email=$2 WHERE id=$1", tenant["id"], email)
     await db.pool().execute(
         "INSERT INTO tenant_users(tenant_id,email,role,password_hash,active) "
         "VALUES($1,$2,'owner','',true) "
-        "ON CONFLICT (tenant_id,email) DO NOTHING", tenant["id"], invoice["customer_email"])
-    await owner_invites.send(slug, invoice["customer_email"])
+        "ON CONFLICT (tenant_id,email) DO NOTHING", tenant["id"], email)
+    if send_invite:
+        link = (await owner_invites.send(tenant["slug"], email))["invitation_url"]
+    else:
+        link = owner_auth.invitation_link((await owner_auth.owner_link(tenant["id"], email))["token"])
+    return {**dict(tenant), "invitation_url": link}
+
+
+async def provision(invoice: dict, website: str = "") -> dict:
+    """Give the buyer a way in: a business and an owner sign-in link."""
+    slug = "client-" + invoice["number"].lower().replace("trb-", "")
+    business = invoice.get("business_name") or invoice.get("customer_name") or invoice["customer_email"]
+    tenant = await start_business(email=invoice["customer_email"], business=business, slug=slug,
+                                  website=website)
     await db.pool().execute(
         "UPDATE platform_invoices SET tenant_id=$2 WHERE id=$1", invoice["id"], tenant["id"])
     invoice["tenant_id"] = tenant["id"]
-    return dict(tenant)
+    return tenant
+
+
+def clean_website(value: str) -> str:
+    """The same rule the Setup screen uses, so a checkout website always saves later too."""
+    from .owner_onboarding import OwnerBusinessProfile
+    return OwnerBusinessProfile(site_url=value).site_url or ""
+
+
+async def save_intent(*, business: str, website: str, email: str = "", plan: str = "") -> str:
+    ref = "ci_" + secrets.token_urlsafe(18)
+    await db.pool().execute(
+        "INSERT INTO checkout_intents(ref,business,website,email,plan) VALUES($1,$2,$3,$4,$5)",
+        ref, business.strip()[:160], clean_website(website), email.strip().lower()[:320], plan[:40])
+    return ref
+
+
+async def intent_for(session: dict) -> dict:
+    """Business and website the buyer gave before paying, if any.
+
+    From our pre-checkout form (client_reference_id), else from a Stripe custom field named
+    `website`/`business` should one be added to the Payment Link.
+    """
+    found = {"business": "", "website": ""}
+    ref = (session.get("client_reference_id") or "").strip()
+    if ref:
+        row = await db.pool().fetchrow(
+            "SELECT business, website FROM checkout_intents WHERE ref=$1", ref)
+        if row:
+            found = {"business": row["business"], "website": row["website"]}
+    for field in session.get("custom_fields") or []:
+        key = (field.get("key") or "").lower()
+        value = ((field.get("text") or {}).get("value") or "").strip()
+        if key in found and value and not found[key]:
+            try:
+                found[key] = clean_website(value) if key == "website" else value[:160]
+            except ValueError:
+                pass
+    return found
 
 
 async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
@@ -218,11 +271,12 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
     email = (details.get("email") or session.get("customer_email") or "").strip().lower()
     if "@" not in email:
         return None
+    intent = await intent_for(session)
     customer_country = ((details.get("address") or {}).get("country") or "").strip().upper()
     invoice = await issue(
         email=email,
         name=(details.get("name") or "").strip(),
-        business=(session.get("metadata") or {}).get("business", ""),
+        business=(session.get("metadata") or {}).get("business", "") or intent["business"],
         plan=(session.get("metadata") or {}).get("plan", "Concierge"),
         amount_cents=amount,
         currency=session.get("currency") or "NZD",
@@ -238,7 +292,7 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
     provision_error = None
     if not invoice.get("tenant_id"):
         try:
-            await provision(invoice)
+            await provision(invoice, intent["website"])
         except Exception as error:  # noqa: BLE001 - the sale stands; a person must fix the business
             provision_error = error
             await subscription.log_event(
@@ -311,8 +365,61 @@ async def manual_charge(body: ManualCharge):
         await db.pool().execute(
             "UPDATE platform_invoices SET emailed_at=now() WHERE id=$1", invoice["id"])
     if not invoice.get("tenant_id"):
-        await provision(invoice)
+        await provision(invoice, intent["website"])
     return invoice
+
+
+class CheckoutIntent(BaseModel):
+    business: str = Field(min_length=1, max_length=160)
+    website: str = Field(min_length=3, max_length=2048)
+    email: str = Field(default="", max_length=320)
+    plan: str = Field(default="monthly", max_length=40)
+    trap: str = Field(default="", max_length=200)
+
+
+@router.post("/api/checkout-intent", include_in_schema=False)
+async def checkout_intent(body: CheckoutIntent, request: Request):
+    """The pay button asks business and website first; Stripe brings the reference back."""
+    if body.trap:
+        return {"ref": ""}
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown")
+    if not flood_guard.memory_allow("checkout-intent:ip", ip, 20, 3600):
+        raise HTTPException(429, "Too many attempts. Email admin@trendibizz.com instead.")
+    try:
+        ref = await save_intent(business=body.business, website=body.website,
+                                email=body.email, plan=body.plan)
+    except ValueError:
+        raise HTTPException(400, "Enter your website address, such as https://example.com.") from None
+    return {"ref": ref}
+
+
+class TestPurchase(BaseModel):
+    business: str = Field(min_length=1, max_length=160)
+    website: str = Field(min_length=3, max_length=2048)
+    email: str = Field(min_length=3, max_length=320)
+
+
+@router.post("/admin/billing/test-purchase", dependencies=[Depends(require_admin)])
+async def test_purchase(body: TestPurchase):
+    """Act as if Stripe said "paid", without Stripe, an invoice number or any email.
+
+    Same steps a buyer takes: the pre-checkout form is saved, then the paid session is handled
+    with that reference. Only the money side is skipped: no TRB invoice (the tax-invoice sequence
+    stays clean), nothing emailed, no operator alert. The business slug starts with `test-` and the
+    sign-in link comes back in the response.
+    """
+    try:
+        email = owner_auth.clean_email(body.email)
+        ref = await save_intent(business=body.business, website=body.website, email=email)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    intent = await intent_for({"client_reference_id": ref})
+    slug = "test-" + tenants.slugify(intent["business"])[:60]
+    tenant = await start_business(email=email, business=intent["business"], slug=slug,
+                                  website=intent["website"], send_invite=False)
+    return {"slug": tenant["slug"], "site_url": tenant.get("site_url") or "",
+            "invitation_url": tenant["invitation_url"]}
 
 
 @public_router.get("/{token}", response_class=HTMLResponse)
