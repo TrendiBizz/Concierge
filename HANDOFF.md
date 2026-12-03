@@ -96,9 +96,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
   `local-89804080…` is poisoned — use a new session.
 - **Update had reverted two fixes** (`_aoutcome` sync tolerance, 128 MiB uploads); restored
   (`2b1fccc83c`), durable on branch `jo-local` (updater merges, not resets).
-- **Studio first screen:** Setup opens when a business needs it; Home leads with a server-checked
-  Start here checklist; the brand header no longer clips. Build `BmabN6nm`.
-  Proof: `QA/verification/2026-12-04-studio-first-screen-and-header.md`.
+- **Studio first screen:** Setup opens when needed; Home has a server-checked Start here
+  checklist; brand header no longer clips (`BmabN6nm`). Proof:
+  `QA/verification/2026-12-04-studio-first-screen-and-header.md`.
 - **`test-db.sh`** no longer fails when the test port is served:
   `QA/verification/2026-12-04-test-db-idempotent.md`.
 
@@ -116,7 +116,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 4. Next action
 
-Jo: open a **new** Chief chat (the old one is poisoned) and restart T3 Code once so it re-reads
-the disabled Antigravity provider. Then sign into LinkedIn and connect page 147051434 (item 3)
-and publish the Bordeaux draft. Still waiting on Pukeko (item 0) and the voice mic test + spend
-approval (item 5). If Jo is away, item 6 (hero/mobile) needs no accounts.
+Jo: open a **new** Chief chat (old one poisoned) and restart T3 Code (Antigravity provider).
+Then sign into LinkedIn, connect page 147051434 (item 3) and publish the Bordeaux draft. Waiting
+on Pukeko (item 0) and the voice mic test + spend approval (item 5). If Jo is away, item 6
+(hero/mobile) needs no accounts.
