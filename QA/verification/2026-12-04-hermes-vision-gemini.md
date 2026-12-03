@@ -136,6 +136,50 @@ $ ~/.hermes/hermes-agent/.hermes/bin/hermes config get fallback_providers
 `deepseek-v4-pro` is in the live `https://api.deepseek.com/models` list for the Keychain
 `deepseek-api-key` (the other id is `deepseek-flash`).
 
+## Antigravity switched off (Jo, 2026-12-04)
+
+Jo asked to turn Antigravity off entirely after the quota stops. Two places ran it:
+
+**Hermes** — main provider and the provider plugin:
+
+```yaml
+model:
+  default: "gemini-3-flash-preview"
+  provider: "gemini"
+fallback_providers:
+  - provider: "deepseek"
+    model: "deepseek-v4-pro"
+  - provider: "gemini"
+    model: "gemini-3.5-flash-lite"
+```
+
+`hermes plugins disable agy` → `⊘ Plugin model-providers/agy disabled.` and the running
+gateway unloaded it.
+
+**T3 Code** — `~/.t3/userdata/settings.json` had the provider enabled and as the fallback:
+
+```json
+"antigravity": {"driver": "antigravity", "displayName": "Antigravity", "enabled": true, ...}
+"fallbackModelSelection": {"instanceId": "antigravity", "model": "gemini-4-neon", ...}
+```
+
+Now `antigravity.enabled = false` and the fallback is `deepseekHarness` /
+`["deepseek-official","deepseek-flash"]` (this thread's own selection). Backup:
+`/tmp/t3-settings.json.bak-20261204-123858`. A T3 Code restart is needed for its process to
+re-read the file; the UI switch is Settings → Providers if it reverts.
+
+Proof:
+
+```
+$ hermes status
+  Model:        gemini-3-flash-preview
+  Provider:     Google AI Studio
+  Providers:    Google AI Studio, Anthropic, DeepSeek      # Antigravity gone
+
+$ hermes -z "Reply with exactly: HERMES GEMINI OK"
+HERMES GEMINI OK
+```
+
 ## Operating note
 
 - If a Hermes chat still shows the old message after this change, send one new human message

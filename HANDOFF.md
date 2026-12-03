@@ -24,11 +24,6 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
    (a) authorise the pen-test engagement `outputs/pentest-research-engine/engagements/pukeko`,
    (b) mint a portal sign-in link, or (c) a codebase elsewhere? Nothing further runs until Jo
    answers. The engagement stub has an empty authorization and no scope.
-0b. **Antigravity Pro quota (2026-12-04).** T3 Code's Antigravity provider hit "Individual quota
-   reached. Resets in 2h27m" at 12:22. Local Gemini/Antigravity auth has one active account,
-   `trenbizz@gmail.com` (`~/.gemini/google_accounts.json`). Jo must confirm that is the Gmail
-   holding Google AI Pro (5 TB), and decide whether Antigravity overages go from Never to
-   Always. Reset due ~14:49; no code change lifts it.
 1. **Prompts not visible in Bing** (fresh 2026-12-02 run): all five target prompts absent;
    `site:trendibizz.com` at position 10. Root cause is naming ("AI office" vs "AI receptionist"),
    not crawling. Compare Bing Webmaster's indexed count with the 58 sitemap URLs; re-measure after
@@ -87,15 +82,16 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ### 2026-12-04
 
-- **Studio is on the main site.** `trendibizz.com/studio` serves build `BjkFKab_`; action buttons
-  restyled and the Quick Setup "Next" CTA highlighted. `main` `e568a15`; `verify-deploy.sh`
-  exit 0, `/studio` 200. Detail: `outputs/SESSION_HANDOFF_2026-12-04g.md`,
-  `QA/verification/2026-12-04-studio-on-main-site.md`.
-- **Hermes vision moved to Gemini.** `auxiliary.vision` was pinned to Anthropic with no
-  credential, so vision hit `auth_permanent` and the bot loop guard froze the chat. Now
-  `gemini` / `gemini-3-flash-preview` via the Keychain `GEMINI_API_KEY`; `hermes doctor`
-  resolves `vision→gemini@generativelanguage.googleapis.com` and a live image call passed.
-  Proof: `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **Studio:** `trendibizz.com/studio` (build `BjkFKab_`, `e568a15`); `verify-deploy.sh`
+  exit 0, `/studio` 200. Detail: `outputs/SESSION_HANDOFF_2026-12-04g.md`.
+- **Quick Setup called three routes that do not exist** (both buttons were dead live). Now uses `brand-suggestion`, `PATCH /owner/onboarding/profile`, `media/brand`,
+  `knowledge/import-website`; the portal test checks method+path. Proof:
+  `QA/verification/2026-12-04-studio-quick-setup-real-endpoints.md`.
+- **Hermes/T3: Antigravity is off.** Hermes main is `gemini-3-flash-preview`, the `agy` plugin
+  is disabled, and T3's fallback moved from Antigravity to DeepSeek. Vision is Gemini. Proof:
+  `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **`test-db.sh`** no longer fails when the test port is served:
+  `QA/verification/2026-12-04-test-db-idempotent.md`.
 
 ### 2026-12-02
 
@@ -111,8 +107,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 4. Next action
 
-Jo: confirm the Antigravity account is the Pro Gmail (item 0b) and send one message in the stuck
-Hermes chat if it still shows the old turn (the loop guard clears on a human message). Then sign
-into LinkedIn and connect page 147051434 (item 3) and publish the Bordeaux draft. Still waiting
-on Pukeko (item 0) and the voice mic test + spend approval (item 5). If Jo is away, item 6
-(hero/mobile) needs no accounts.
+Jo: restart T3 Code once so it re-reads the disabled Antigravity provider, and send one message
+in the stuck Hermes chat if it still shows the old turn. Then sign into LinkedIn and connect page
+147051434 (item 3) and publish the Bordeaux draft. Still waiting on Pukeko (item 0) and the voice
+mic test + spend approval (item 5). If Jo is away, item 6 (hero/mobile) needs no accounts.
