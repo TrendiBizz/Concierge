@@ -29,3 +29,18 @@ no recorded reason.
 ## Proof
 - `api/tests/test_studio_on_main_site.py` (8 tests). Mutation-checked: building the receipt link from
   PUBLIC_BASE_URL again, and removing `log_skip @studioapp`, each fail it.
+- Full suite: 2046 passed, 19 skipped. `site_seo.py check` OK.
+
+## Deploy and live check (2026-12-04)
+- Order: sync-tooling (gateway, Caddyfile valid), set-studio-origin.sh, deploy-api, deploy-studio,
+  deploy-site (Cloudflare purged everything: the edge held the website's old 404 for /studio/).
+- `verify-deploy.sh` exit 0; `seo-gate.sh` GATE RESULT: PASS.
+- 200: trendibizz.com/studio/, /studio/install, /studio/manifest.webmanifest, /owner/version,
+  /owner-ui; concierge.trendibizz.com/studio/ and /webhooks/brevo still 200; trendibizz.com/webhooks/stripe
+  404 (webhooks deliberately not on the apex).
+- trendibizz.com/studio/ GET: `cache-control: no-store`, cf-cache-status BYPASS (edge does not cache it).
+- Box API reads owner_portal_url=https://trendibizz.com/owner-ui, onboarding_url=https://trendibizz.com/studio.
+- Website access log: no /studio or /owner lines after the probes (log_skip works).
+- Live Studio bundle on the old host contains the install-ticket carry-over.
+- NOT checked: a real browser signed in on the old host being carried across (needs an owner
+  session); an installed phone app updating; Stripe customer-portal return in a live session.
