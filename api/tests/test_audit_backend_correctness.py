@@ -54,7 +54,7 @@ def test_handle_checkout_mutates_invoice_so_link_checkout_runs(monkeypatch):
             "emailed_at": "2026-11-22T00:00:00Z",
         }
 
-    async def fake_provision(inv):
+    async def fake_provision(inv, website=""):
         inv["tenant_id"] = "tenant-uuid-99"
         return {"id": "tenant-uuid-99"}
 

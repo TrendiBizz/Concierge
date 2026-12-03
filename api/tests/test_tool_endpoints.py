@@ -69,7 +69,7 @@ def test_endpoints_cover_every_tool_the_pages_call():
     spec = importlib.util.spec_from_file_location("c", ROOT / "scripts" / "verify" / "check_page_api_contract.py")
     contract = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contract)
-    tools = {p for p in contract.page_calls(ROOT) if p != "/api/enquiry"}
+    tools = {p for p in contract.page_calls(ROOT) if p not in ("/api/enquiry", "/api/checkout-intent")}  # form posts store a row; not read-only tools
     assert tools == names, "a page calls a tool endpoint that tool_endpoints.py does not smoke-test (or the reverse)"
     assert called == set()
 
