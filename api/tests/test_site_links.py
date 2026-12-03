@@ -24,8 +24,8 @@ def test_no_page_sends_a_customer_to_the_old_sign_in():
 
 def test_the_sign_in_links_land_on_the_studio():
     redirects = (SITE / "_redirects").read_text()
-    assert "https://concierge.trendibizz.com/studio/" in redirects
-    assert "https://concierge.trendibizz.com/studio/" in (SITE / "contact.html").read_text()
+    assert "https://trendibizz.com/studio/" in redirects
+    assert "https://trendibizz.com/studio/" in (SITE / "contact.html").read_text()
 
 
 def test_outbound_links_use_the_final_address_not_a_redirect():

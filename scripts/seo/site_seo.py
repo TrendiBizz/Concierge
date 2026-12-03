@@ -142,12 +142,18 @@ def redirect_sources(root: Path = SITE_ROOT) -> set[str]:
     return sources
 
 
+APP_PATHS = {"/studio", "/studio/", "/studio/install"}
+
+
 def resolves(root: Path, url: str, redirects: set[str] | None = None) -> bool:
     """Does an absolute site path correspond to a file we publish (or a redirect we serve)?"""
     if redirects is None:
         redirects = redirect_sources(root)
     if url in ("", "/"):
         return (root / "index.html").exists()
+    # Studio is served by the app on this same host (scripts/vps/Caddyfile @studioapp), not from files.
+    if url in APP_PATHS:
+        return True
     if url in redirects or url.rstrip("/") + "/" in redirects:
         return True
     target = url.lstrip("/")

@@ -38,3 +38,10 @@ No questions, no setup.
 - Two pre-existing failures from d413f1a (news article missing from `tools/a2ui/pages.json` and the
   stale search index) fixed by regenerating both.
 - Live: see "Deploy and live check" below.
+
+## Follow-up: old welcome wizard deleted (Jo, 2026-12-04)
+- `LegacySetup` and the helpers only it used (FileInput import, Business, readRaw, Capability/
+  CAPABILITIES/Capabilities, Suggestion, ACCENT_PRESETS, TIMEZONES) removed from `web/portal/src/App.tsx`
+  (476 lines). Tests that only pinned its text removed:
+  `test_setup_detects_an_already_configured_business`,
+  `test_the_chat_page_is_still_offered_as_a_link_but_not_as_an_app`. Portal build clean.

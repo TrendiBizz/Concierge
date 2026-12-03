@@ -231,7 +231,7 @@ def test_uptime_workflow_does_not_probe_retired_crm_host():
     for expected in (
         "https://trendibizz.com/",
         "https://chat.trendibizz.com/widget.js",
-        "https://concierge.trendibizz.com/studio/",
-        "https://concierge.trendibizz.com/owner-ui",
+        "https://trendibizz.com/studio/",
+        "https://trendibizz.com/owner-ui",
     ):
         assert expected in workflow, f"active endpoint {expected} missing from uptime.yml"

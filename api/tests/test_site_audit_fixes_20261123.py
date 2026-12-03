@@ -55,7 +55,7 @@ def test_old_seo_stripe_links_and_portal_are_gone():
     assert "https://buy.stripe.com/14A3cw1mfdzv9he1Ms04806" in pricing and "https://buy.stripe.com/14A3cw1mfdzv9he1Ms04806" in seo
     assert "https://buy.stripe.com/14A8wQ4yr2UR2SQgHm04807" in pricing and "https://buy.stripe.com/14A8wQ4yr2UR2SQgHm04807" in seo
     assert "Manage SEO billing in Stripe" not in pricing
-    assert "https://concierge.trendibizz.com/studio/" in pricing
+    assert "https://trendibizz.com/studio/" in pricing
 
 
 def test_pricing_leads_with_concierge_not_the_seo_package():

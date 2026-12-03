@@ -322,7 +322,7 @@ def test_webclip_profile_is_valid_and_carries_the_icon_and_start_url():
     assert profile["PayloadType"] == "Configuration"
     clip = profile["PayloadContent"][0]
     assert clip["PayloadType"] == "com.apple.webClip.managed"
-    assert clip["URL"] == "https://concierge.trendibizz.com/studio/"
+    assert clip["URL"] == "https://trendibizz.com/studio/"
     assert clip["Icon"] == icon and clip["FullScreen"] is True and clip["IsRemovable"] is True
     assert clip["PayloadUUID"] != profile["PayloadUUID"]
     assert build_webclip_profile(icon) == build_webclip_profile(icon), "fixed UUIDs: reinstall replaces, not duplicates"
@@ -361,7 +361,7 @@ def test_webclip_profile_opens_signed_in_only_with_a_well_formed_ticket():
     icon = (PUBLIC / "apple-touch-icon.png").read_bytes()
     ticket = "A" * 43
     url = plistlib.loads(build_webclip_profile(icon, ticket))["PayloadContent"][0]["URL"]
-    assert url == f"https://concierge.trendibizz.com/studio/#invite={ticket}"
+    assert url == f"https://trendibizz.com/studio/#invite={ticket}"
     for bad in ("short", "x y" * 10, "<script>" * 5):
         assert "invite=" not in plistlib.loads(build_webclip_profile(icon, bad))["PayloadContent"][0]["URL"]
 
