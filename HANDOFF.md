@@ -84,12 +84,18 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 - **Studio:** `trendibizz.com/studio` (build `BjkFKab_`, `e568a15`); `verify-deploy.sh`
   exit 0, `/studio` 200. Detail: `outputs/SESSION_HANDOFF_2026-12-04g.md`.
-- **Quick Setup called three routes that do not exist** (both buttons were dead live). Now uses `brand-suggestion`, `PATCH /owner/onboarding/profile`, `media/brand`,
-  `knowledge/import-website`; the portal test checks method+path. Proof:
+- **Quick Setup called three missing routes** (buttons were dead live); now uses
+  `brand-suggestion`, `PATCH /owner/onboarding/profile`, `media/brand`,
+  `knowledge/import-website`, checked by method+path. Proof:
   `QA/verification/2026-12-04-studio-quick-setup-real-endpoints.md`.
-- **Hermes/T3: Antigravity is off.** Hermes main is `gemini-3-flash-preview`, the `agy` plugin
-  is disabled, and T3's fallback moved from Antigravity to DeepSeek. Vision is Gemini. Proof:
-  `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **Hermes/T3: Antigravity off** — main `gemini-3-flash-preview`, `agy` disabled, T3 fallback
+  DeepSeek, vision Gemini. Proof: `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **agy ACP image drop fixed:** `session/prompt` sends image blocks now; test 9 passed,
+  mutation red (`78e956963c`).
+- **Chief new chat verified** on `deepseek-flash` (text + image); the old 1057-message
+  `local-89804080…` is poisoned — use a new session.
+- **Update had reverted two fixes** (`_aoutcome` sync tolerance, 128 MiB uploads); restored
+  (`2b1fccc83c`), durable on branch `jo-local` (updater merges, not resets).
 - **Studio first screen:** Setup opens when a business needs it; Home leads with a server-checked
   Start here checklist; the brand header no longer clips. Build `BmabN6nm`.
   Proof: `QA/verification/2026-12-04-studio-first-screen-and-header.md`.
@@ -105,12 +111,12 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
   `QA/verification/2026-12-02-vendor-neutral-voice.md`, guide `docs/VOICE_PROVIDERS.md`.
 - OpenAI web voice barge-in fixed — `QA/verification/2026-12-02-openai-web-voice-barge-in.md`.
 - Box-only news/Caddy drift recovered — `QA/verification/2026-12-02-box-drift-news-caddy.md`.
-- Hermes/T3: completion-only notify dedupe live; ACP inline-image refusal diagnosed —
-  `QA/verification/2026-12-02-hermes-notify-dedupe.md`, `2026-12-02-t3-provider-start.md`.
+- Hermes/T3: completion-only notify dedupe live —
+  `QA/verification/2026-12-02-hermes-notify-dedupe.md`.
 
 ## 4. Next action
 
-Jo: restart T3 Code once so it re-reads the disabled Antigravity provider, and send one message
-in the stuck Hermes chat if it still shows the old turn. Then sign into LinkedIn and connect page
-147051434 (item 3) and publish the Bordeaux draft. Still waiting on Pukeko (item 0) and the voice
-mic test + spend approval (item 5). If Jo is away, item 6 (hero/mobile) needs no accounts.
+Jo: open a **new** Chief chat (the old one is poisoned) and restart T3 Code once so it re-reads
+the disabled Antigravity provider. Then sign into LinkedIn and connect page 147051434 (item 3)
+and publish the Bordeaux draft. Still waiting on Pukeko (item 0) and the voice mic test + spend
+approval (item 5). If Jo is away, item 6 (hero/mobile) needs no accounts.
