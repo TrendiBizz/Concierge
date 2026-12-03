@@ -180,10 +180,112 @@ $ hermes -z "Reply with exactly: HERMES GEMINI OK"
 HERMES GEMINI OK
 ```
 
+## ACP image blocks no longer dropped (fixed 2026-12-04 12:55)
+
+### Cause
+
+The workaround above routed vision around `agy`, but the underlying ACP bug stayed:
+`agent/acp_client.py` built every `session/prompt` from **text only**.
+
+- `_render_message_content()` kept only parts with a `text` key, so an
+  `image_url`/`input_image` part disappeared at rendering time.
+- `_run_prompt()` sent a single `{"type": "text", ...}` block.
+
+`agy` therefore never received a pasted screenshot; it answered as if the turn had no image.
+This is why the note below said not to route vision back to `agy`.
+
+### Fix
+
+`~/.hermes/hermes-agent/agent/acp_client.py` (commit `78e956963c`):
+
+- `_image_block_from_part()` converts OpenAI `image_url` (nested or string URL),
+  `input_image`, and Anthropic-style `image.source` parts into ACP content blocks
+  `{"type": "image", "data": "<base64>", "mimeType": "..."}`.
+- `_collect_image_blocks()` gathers them across the transcript, capped at 12 images /
+  10 MiB per prompt so a pasted album cannot blow the wire.
+- `_run_prompt()` now takes `image_blocks` and sends text first, then the images.
+- Remote (non-data) image URLs stay visible in the transcript as `[Image: <url>]`;
+  the transcript also names each attachment (`[Attached image 1: image/png]`).
+
+### Proof
+
+Regression test `tests/agent/test_acp_image_blocks.py` (9 tests). The wire test starts a
+fake ACP agent and asserts it receives `image:image/png`; a text-only turn still sends no
+image block.
+
+```
+$ python3 -m pytest tests/agent/test_acp_image_blocks.py -q
+9 passed
+
+# mutation: prompt_blocks.extend([]) instead of the collected images
+1 failed, 8 passed   # test_prompt_sent_over_the_wire_carries_the_image_block
+```
+
+Gateway restarted so the running process loads the commit: `hermes gateway restart`,
+supervised PID 26350, all 12 profiles served.
+
+Live image turn in a fresh **Chief** session after the restart:
+
+```
+$ hermes --profile chief chat --image /tmp/red.png \
+    -q "What is the single dominant colour of this image? Reply with one word." --oneshot -Q
+Red.
+session_id: local-cd86d20a9e32a7183d0c99db1be0efbe74ec0c18cbc593c9702b403fc27245d0
+```
+
 ## Operating note
 
 - If a Hermes chat still shows the old message after this change, send one new human message
   in that chat: the loop guard releases on the next human message, not on a config change.
-- Do not point `auxiliary.vision` back at `agy` (the ACP provider drops image blocks) or at
-  `anthropic` (no credential).
+- `agy` stays off for its quota, not for image support: the ACP image drop above is fixed,
+  so re-enabling it no longer loses attachments.
+- Don't point `auxiliary.vision` at `anthropic` (no credential).
+- The pre-fix ACP behaviour is pinned by the regression test; reverting `_run_prompt` to a
+  text-only prompt turns that test red.
 - Backup of the pre-change config: `/tmp/hermes-config.yaml.bak-20261204-122300` (temporary).
+
+## Two local fixes were lost by the 2026-12-04 Hermes update (restored 13:02)
+
+The update reset the checkout to upstream, silently reverting both local edits from earlier
+in the day. The surviving `tests/agent/test_aoutcome_sync_result.py` went red, which is how
+this was caught.
+
+1. **`agent/auxiliary_client.py`** — `_aoutcome` was back to `await awaitable`, so an "async"
+   aux client returning a finished response raised `TypeError` and the good response became a
+   failure. Restored `_maybe_await` (`inspect.isawaitable`) and used it in `_aoutcome`.
+2. **`hermes_constants.py`** — `WEBAPP_ATTACHMENT_MAX_BYTES` was back to 16 MiB, rejecting
+   larger picked screenshots/video. Restored 128 MiB.
+
+Proof:
+
+```
+$ python3 -m pytest tests/agent/test_aoutcome_sync_result.py -q
+3 passed            # both tests failed before the restore
+```
+
+**Made durable:** the checkout was on a detached HEAD, and `hermes update` hard-resets a
+detached/same-branch HEAD (local commits only parked behind an expiring rescue ref). It now
+sits on branch **`jo-local`** with commits `78e956963c` and `2b1fccc83c`; the updater merges
+`origin/main` into a custom branch instead of resetting, so the fixes survive. A future merge
+conflict stops the update without changing anything rather than dropping the fixes.
+
+Gateway restarted after the restore (supervised PID 40250); a fresh Chief turn still answers
+`CHIEF-CHAT-OK`.
+
+## Chief new chat confirmed (2026-12-04 12:55)
+
+The old Chief chat `local-89804080…` (1057 messages) is poisoned: it carries per-session
+model overrides (`grok`, `anthropic/claude-sonnet-4-6`) that 404/429 regardless of config.
+Do not reuse it.
+
+A fresh Chief session uses the profile default (`deepseek-flash`) and answers:
+
+```
+$ hermes --profile chief chat -q "Reply with exactly this token and nothing else: CHIEF-CHAT-OK" --oneshot -Q
+CHIEF-CHAT-OK
+session_id: local-f07cfc576e2b8527ae53feef77ab4c5a94e7812a74cb41972f2faf97d32fa0b7
+(profile_name=chief, model=deepseek-flash, billing=deepseek)
+```
+
+`hermes gateway list` reports all 12 profiles (including `chief`) served by the one gateway.
+So Bots tab → Chief → **+ new session** works; only the old session is unrecoverable.
