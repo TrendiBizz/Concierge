@@ -31,8 +31,6 @@ const Billing = lazy(() => import('./Billing').then((m) => ({default: m.Billing}
 const Invoices = lazy(() => import('./Invoices').then((m) => ({default: m.Invoices})));
 const Integrations = lazy(() => import('./Integrations').then((m) => ({default: m.Integrations})));
 const OnboardingHub = lazy(() => import('./OnboardingHub').then((m) => ({default: m.OnboardingHub})));
-const SetupAssistant = lazy(() => import('./SetupAssistant').then((m) => ({default: m.SetupAssistant})));
-const FirstRunTour = lazy(() => import('./FirstRunTour').then((m) => ({default: m.FirstRunTour})));
 const TabGuideDrawer = lazy(() => import('./TabGuideDrawer').then((m) => ({default: m.TabGuideDrawer})));
 import {celebrateOnce} from './celebrate';
 import {Icon} from './icons';
@@ -1422,7 +1420,6 @@ function Shell() {
   const [launched, setLaunched] = useState(false);
   const [phoneFirst, setPhoneFirst] = useState(false);
   const [appInstalled, setAppInstalled] = useState(false);
-  const [setupLater, setSetupLater] = useState(() => { try { return sessionStorage.getItem('concierge.setupLater') === '1'; } catch { return false; } });
   const [integrationNotice] = useState(() => {
     const params = new URLSearchParams(location.search);
     const provider = params.get('integration');
@@ -1453,10 +1450,6 @@ function Shell() {
       })
       .catch(() => setNeedsSetup(false));
   }, [token]);
-  function setupLaterNow() {
-    try { sessionStorage.setItem('concierge.setupLater', '1'); } catch { /* banner still shows */ }
-    setSetupLater(true); setTab('home');
-  }
   async function enableAlerts(): Promise<boolean> {
     try {
       if (!('Notification' in window) || !('serviceWorker' in navigator)) return false;
@@ -1670,9 +1663,8 @@ function Shell() {
   function phoneNext() {
     try { sessionStorage.setItem(PHONE_STEP, 'skipped'); } catch { /* shows again on reload */ }
     setPhoneFirst(false);
-    // The Setup assistant opens by itself when the business needs it; a business part-way through
-    // the setup stages goes straight to the stage it stopped at; a live one goes Home.
-    setTab(!needsSetup && !launched ? 'setup' : 'home');
+    // Go straight to the single-page Quick Setup if not launched yet; otherwise Home.
+    setTab(needsSetup || !launched ? 'setup' : 'home');
   }
 
   const content = phoneFirst ? (
@@ -1680,14 +1672,9 @@ function Shell() {
       nextLabel={needsSetup || !launched ? 'Next: set up your business' : 'Next: go to Home'} />
   ) : (
     <>
-      {needsSetup && !setupLater ? <Suspense fallback={null}><SetupAssistant token={token} onLater={setupLaterNow}
-        onDone={() => { setNeedsSetup(false); celebrateOnce(brand.name); setTab('home'); }} /></Suspense> : null}
-      {needsSetup && setupLater && tab === 'home' ? <div className="c-setup-banner" role="status">
+      {needsSetup && !launched && tab === 'home' ? <div className="c-setup-banner" role="status">
         <span>Setup is not finished, so Concierge cannot answer for your business yet.</span>
-        <Button label="Continue setup" variant="primary" onClick={() => {
-          try { sessionStorage.removeItem('concierge.setupLater'); } catch { /* ignore */ }
-          setSetupLater(false);
-        }} />
+        <Button label="Open Quick Setup" variant="primary" onClick={() => setTab('setup')} />
       </div> : null}
       {/* Pausing something that has never run is not a first step: keep it off the setup wizard. */}
       {tab !== 'setup' ? <PauseStrip token={token} /> : null}
@@ -1702,7 +1689,7 @@ function Shell() {
       {tab === 'crm' ? <ChannelAsk token={token} channels={['telephone', 'call_recording']} question="answer and record calls" /> : null}
       {tab === 'social' ? <ChannelAsk token={token} channels={['social']} question="publish your social posts" /> : null}
       {tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}
-      <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} onBackToSetup={() => setTab('setup')} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
+      <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { setNeedsSetup(false); setLaunched(true); celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} onBackToSetup={() => setTab('setup')} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
     </>
   );
 
@@ -1757,7 +1744,6 @@ function Shell() {
         <select aria-label="Navigation layout" value={layout} onChange={(e) => setLayout(e.target.value)} style={{padding: 8, borderRadius: 10, border: '1px solid var(--color-border)'}}><option value="tabs">Top tabs</option><option value="sidebar">Sidebar</option></select>
         <div className="c-topbar-spacer" />
         <Button label={tr('Jump')} variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent('concierge:cmdk'))} />
-        {token && !needsSetup && !phoneFirst && tab !== 'setup' ? <Suspense fallback={null}><FirstRunTour token={token} enableAlerts={enableAlerts} goto={setTab} /></Suspense> : null}
         <Suspense fallback={null}><TabGuideDrawer tab={tab} onOpenOnboarding={() => setTab('setup')} /></Suspense>
         <Button label={tr('Enable alerts')} variant="secondary" onClick={() => { void enableAlerts(); }} />
         {!isInstalled() ? <Button label={tr('Install app')} variant="secondary" onClick={installHere} /> : null}
