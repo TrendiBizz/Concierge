@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import NumberFlow from '@number-flow/react';
 import {describeFailure} from './api';
+import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {StatusLine} from './StatusLine';
@@ -12,6 +13,16 @@ type Lead = {id: string; name?: string; email?: string; channel: string; status:
 type Quote = {status: string; total_cents: number};
 type Post = {id: string};
 type Asset = {id: string};
+type AutoChecks = {
+  identity: boolean;
+  knowledge_docs: number;
+  alerts_configured: boolean;
+  booking_enabled: boolean;
+  calendar_connected: boolean;
+  phone_configured: boolean;
+  email_configured: boolean;
+  sms_configured: boolean;
+};
 
 function useApi(token: string) {
   return async function api(path: string) {
@@ -22,12 +33,13 @@ function useApi(token: string) {
   };
 }
 
-export default function Home({token, brand}: {token: string; brand: Brand}) {
+export default function Home({token, brand, onNavigate}: {token: string; brand: Brand; onNavigate: (tab: string) => void}) {
   const api = useApi(token);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [checks, setChecks] = useState<AutoChecks | null>(null);
   const [status, setStatus] = useState('');
 
   useEffect(() => {
@@ -36,6 +48,10 @@ export default function Home({token, brand}: {token: string; brand: Brand}) {
         setLeads(((crm as {leads?: Lead[]}).leads || []));
         setQuotes(q as Quote[]); setPosts(p as Post[]); setAssets(a as Asset[]);
       }).catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load the dashboard'));
+    // Server-verified facts, so the checklist below reflects reality rather than a browser flag.
+    api('/owner/onboarding/progress')
+      .then((d) => setChecks((d as {auto_checks?: AutoChecks}).auto_checks || null))
+      .catch(() => setChecks(null));
   }, [token]);
 
   const quoted = quotes.filter((quote) => ['reviewed', 'accepted'].includes(quote.status)).reduce((sum, quote) => sum + quote.total_cents, 0);
@@ -45,8 +61,87 @@ export default function Home({token, brand}: {token: string; brand: Brand}) {
   }, {} as Record<string, number>)).map(([name, count]) => ({name, count}));
   const quoteStates = ['draft', 'reviewed', 'accepted', 'declined'].map((state) => ({name: state, count: quotes.filter((quote) => quote.status === state).length}));
 
+  // The first screen used to be zeroed stats with no instruction (Jo, 2026-12-04). These are
+  // the four things that turn Concierge from installed to useful, checked against the server.
+  const steps = [
+    {
+      done: !!checks && checks.knowledge_docs > 0,
+      title: 'Tell Concierge about your business',
+      body: 'Your services, prices and rules. It only answers from what you give it — one page or the website import is enough to start.',
+      cta: 'Add business knowledge',
+      tab: 'knowledge',
+    },
+    {
+      done: !!checks?.alerts_configured,
+      title: 'Choose where alerts go',
+      body: 'The email or mobile that gets pinged when a customer needs a person.',
+      cta: 'Set alerts',
+      tab: 'setup',
+    },
+    {
+      done: !!(checks?.calendar_connected || checks?.booking_enabled),
+      title: 'Connect your calendar',
+      body: 'So Concierge offers real times instead of promising to call back.',
+      cta: 'Connect calendar',
+      tab: 'bookings',
+    },
+    {
+      done: !!(checks?.phone_configured || checks?.email_configured || checks?.sms_configured),
+      title: 'Turn on the channels you use',
+      body: 'Phone forwarding, email or texts — whichever your customers already contact you on.',
+      cta: 'Connect channels',
+      tab: 'integrations',
+    },
+  ];
+  const firstTodo = steps.findIndex((step) => !step.done);
+  const doneCount = steps.filter((step) => step.done).length;
+
   return (
     <div>
+      {checks && firstTodo >= 0 ? (
+        <Card>
+          <div style={{padding: 18}}>
+            <div style={{display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline'}}>
+              <Heading level={2}>Start here</Heading>
+              <span style={{fontSize: 13, color: 'var(--color-text-secondary)'}}>{doneCount} of {steps.length} done</span>
+            </div>
+            <p style={{margin: '6px 0 14px', fontSize: 14, color: 'var(--color-text-secondary)'}}>
+              These are the things that make Concierge useful. Do them in any order — each takes a few minutes.
+            </p>
+            <div style={{display: 'grid', gap: 10}}>
+              {steps.map((step, index) => {
+                const next = index === firstTodo;
+                return (
+                  <div
+                    key={step.title}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+                      padding: '12px 14px', borderRadius: 12,
+                      border: '1px solid ' + (next ? (brand.accent || 'var(--color-border)') : 'var(--color-border)'),
+                      background: next ? 'color-mix(in oklab, ' + (brand.accent || '#7142d6') + ' 12%, transparent)' : 'transparent',
+                      opacity: step.done ? 0.6 : 1,
+                    }}
+                  >
+                    <div style={{
+                      width: 28, height: 28, borderRadius: 999, flex: 'none',
+                      display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 700,
+                      background: step.done ? 'var(--color-border)' : (brand.accent || '#7142d6'),
+                      color: '#101014',
+                    }}>{step.done ? '✓' : index + 1}</div>
+                    <div style={{flex: '1 1 280px', minWidth: 0}}>
+                      <strong style={{fontSize: 15}}>{step.title}</strong>
+                      <div style={{fontSize: 13.5, color: 'var(--color-text-secondary)', marginTop: 2}}>{step.body}</div>
+                    </div>
+                    {step.done
+                      ? <span style={{fontSize: 13, color: 'var(--color-text-secondary)'}}>Done</span>
+                      : <Button label={step.cta} variant={next ? 'primary' : 'secondary'} onClick={() => onNavigate(step.tab)} />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </Card>
+      ) : null}
       <OwnerDesk token={token} />
       <div className="c-kpis">
         <div className="c-kpi">
