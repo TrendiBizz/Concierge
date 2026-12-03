@@ -90,6 +90,11 @@ if ! curl -fsS -o /dev/null --max-time 15 "${SITE_URL:-https://trendibizz.com}/"
   echo "WARNING: the site did not answer after the website restart; check the box before leaving" >&2
   exit 1
 fi
+# The Studio shares the apex with the site: a restart must not leave /owner/* answering from the website.
+if ! SITE_URL="${SITE_URL:-https://trendibizz.com}" "$REPO_ROOT/scripts/verify/studio-routes-smoke.sh"; then
+  echo "ERROR: Studio API routes are not reachable on the apex after the restart (Auto-configure would fail)" >&2
+  exit 1
+fi
 
 # 3c. HTML is cached at the Cloudflare edge (Cache-Control s-maxage in website/_headers plus the zone cache
 #     rule), so a deploy that does not purge would serve the old pages for up to an hour. Purge everything for
