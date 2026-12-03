@@ -21,6 +21,15 @@ export class ErrorBoundary extends Component<{children: ReactNode}, State> {
   componentDidCatch(error: unknown, info: ErrorInfo) {
     // Keep a trace in the console so support can see what happened without a repro.
     console.error('Studio page failed:', error, info.componentStack);
+    const msg = error instanceof Error ? error.message : String(error);
+    if (/dynamically imported module|module script failed|ChunkLoadError/i.test(msg)) {
+      try {
+        if (!sessionStorage.getItem('concierge.chunkReloaded')) {
+          sessionStorage.setItem('concierge.chunkReloaded', '1');
+          window.location.reload();
+        }
+      } catch { /* private mode: fall back to manual Reload button */ }
+    }
   }
 
   render() {
