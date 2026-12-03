@@ -635,3 +635,20 @@
 .c-setup-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   margin: 0 0 12px; padding: 14px 18px; border-radius: 14px; border: 1px solid #7c5cff; background: rgba(124, 92, 255, 0.12); }
 @media (prefers-reduced-motion: reduce) { .c-setup-chip:active { transform: none; } }
+
+/* Ensure every action button in Studio content is visibly styled and clearly clickable. */
+main button:not([style*="background"]),
+section button:not([style*="background"]) {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+main button:not([style*="background"]):hover,
+section button:not([style*="background"]):hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(148, 163, 184, 0.6);
+}

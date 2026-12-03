@@ -713,8 +713,23 @@ function PhoneFirst({token, nextLabel, onNext, onInstallHere}: {token: string; n
           about a minute.
         </p>
         <PhoneInstall token={token} />
-        <HStack gap={2} style={{flexWrap: 'wrap'}}>
-          <Button label={nextLabel} variant="primary" onClick={onNext} />
+        <HStack gap={2} style={{flexWrap: 'wrap', alignItems: 'center'}}>
+          <button
+            type="button"
+            onClick={onNext}
+            style={{
+              background: '#2563eb',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: 8,
+              padding: '10px 18px',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
+            }}
+          >
+            {nextLabel} →
+          </button>
           <Button label="I am on my phone: install it here" variant="secondary" onClick={onInstallHere} />
         </HStack>
         <p style={{margin: 0, fontSize: 13, opacity: 0.8}}>
