@@ -8,7 +8,7 @@ import pathlib
 import asyncpg
 import pytest
 
-from app import db, demo_data
+from app import dashboard, db, demo_data
 
 DSN = os.environ.get("TEST_DATABASE_URL")
 needs_db = pytest.mark.skipif(not DSN, reason="needs TEST_DATABASE_URL (a real Postgres)")
@@ -40,14 +40,29 @@ def test_seed_fills_every_crm_table_keeps_real_rows_and_is_repeatable():
             second = await demo_data.seed(t)
             assert first == second
             n = lambda q: pool.fetchval(q, t["id"])
-            assert await n("SELECT count(*) FROM leads WHERE tenant_id=$1") == 9   # 8 demo + 1 real
-            assert await n("SELECT count(*) FROM customer_cases WHERE tenant_id=$1") == 8
-            assert await n("SELECT count(*) FROM case_events WHERE tenant_id=$1") == 16
-            assert await n("SELECT count(*) FROM companies WHERE tenant_id=$1") == 4
-            assert await n("SELECT count(*) FROM appointments WHERE tenant_id=$1") == 4
-            assert await n("SELECT count(*) FROM quotations WHERE tenant_id=$1") == 3
-            assert await n("SELECT count(*) FROM invoices WHERE tenant_id=$1") == 1
-            assert await n("SELECT count(*) FROM tasks WHERE tenant_id=$1") == 3
+            for table, want in {"leads": 25, "customer_cases": 24, "companies": 6, "appointments": 12, "quotations": 10,
+                                "invoices": 5, "invoice_payments": 3, "tasks": 5, "products": 8, "gbp_reviews": 6,
+                                "csat_responses": 10, "phone_calls": 8, "missed_call_recoveries": 4, "call_insights": 4,
+                                "email_templates": 4, "contact_tags": 32}.items():
+                got = await n(f"SELECT count(*) FROM {table} WHERE tenant_id=$1")
+                assert got == want, (table, got, want)
+            assert await pool.fetchval("SELECT count(DISTINCT status) FROM appointments WHERE tenant_id=$1", t["id"]) == 4
+            assert await pool.fetchval("SELECT count(DISTINCT status) FROM leads WHERE tenant_id=$1", t["id"]) == 5
+            assert await pool.fetchval("SELECT count(*) FROM social_posts WHERE customer_slug='test-demo'") == 5
+            assert await demo_data.has_sample_data(t["id"])
+            d = await dashboard.build(t["id"], 30)
+            o = d["opportunities"]
+            assert o["total"] >= 20 and o["won"] > 0 and o["lost"] > 0 and o["conversion_rate"] > 0 and o["open_value_cents"] > 0
+            assert o["lost_reasons"] and o["sources"] and len(o["stages"]) == 5
+            assert set(d["appointments"]["by_status"]) == {"booked", "completed", "no_show", "cancelled"}
+            assert d["appointments"]["no_show_rate"] > 0 and d["calls"]["missed"] == 4 and d["calls"]["texted_back"] > 0
+            assert d["money"]["paid_cents"] > 0 and d["money"]["overdue_invoices"] > 0 and d["money"]["trend"]
+            assert d["reputation"]["reviews"] == 6 and d["tasks"]["open"] == 5 and d["conversations"]["unanswered"] > 0
+            await demo_data.clear(t)
+            assert not await demo_data.has_sample_data(t["id"])
+            assert await n("SELECT count(*) FROM leads WHERE tenant_id=$1") == 1
+            assert await n("SELECT count(*) FROM quotations WHERE tenant_id=$1") == 0
+            assert await pool.fetchval("SELECT count(*) FROM social_posts WHERE customer_slug='test-demo'") == 0
             assert await pool.fetchval("SELECT id FROM leads WHERE id=$1", real) == real
         finally:
             await pool.close()

@@ -6,6 +6,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {StatusLine} from './StatusLine';
 import OwnerDesk from './OwnerDesk';
+import Dashboard from './Dashboard';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid} from 'recharts';
 
 type Brand = {name: string; accent: string};
@@ -41,6 +42,7 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [checks, setChecks] = useState<AutoChecks | null>(null);
   const [status, setStatus] = useState('');
+  const [sample, setSample] = useState(false);
 
   useEffect(() => {
     Promise.all([api('/owner/crm'), api('/owner/crm/quotations'), api('/owner/social/posts'), api('/owner/media/assets')])
@@ -49,6 +51,7 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
         setQuotes(q as Quote[]); setPosts(p as Post[]); setAssets(a as Asset[]);
       }).catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load the dashboard'));
     // Server-verified facts, so the checklist below reflects reality rather than a browser flag.
+    api('/owner/sample-data').then((d) => setSample(!!(d as {present?: boolean}).present)).catch(() => setSample(false));
     api('/owner/onboarding/progress')
       .then((d) => setChecks((d as {auto_checks?: AutoChecks}).auto_checks || null))
       .catch(() => setChecks(null));
@@ -96,8 +99,21 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
   const firstTodo = steps.findIndex((step) => !step.done);
   const doneCount = steps.filter((step) => step.done).length;
 
+  async function clearSample() {
+    const r = await fetch('/owner/sample-data', {method: 'DELETE', headers: {Authorization: 'Bearer ' + token}});
+    if (r.ok) location.reload(); else setStatus('Could not clear the sample data');
+  }
+
   return (
     <div>
+      {sample ? (
+        <Card>
+          <div style={{padding: 14, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap'}}>
+            <span style={{flex: 1, minWidth: 220}}><strong>You are looking at sample data.</strong> The enquiries, quotes, calls, reviews and posts here are examples so you can see Concierge when it is busy. Your real ones will appear alongside.</span>
+            <Button label="Clear sample data" variant="secondary" onClick={clearSample} />
+          </div>
+        </Card>
+      ) : null}
       {firstTodo >= 0 ? (
         <Card>
           <div style={{padding: 18}}>
@@ -161,6 +177,7 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
           <span>Media</span>
         </div>
       </div>
+      <Dashboard token={token} accent={brand.accent} onNavigate={onNavigate} />
       <div style={{display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', marginTop: 20}}>
         <Card>
           <Heading level={2}>Enquiries by channel</Heading>

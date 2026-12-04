@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .. import (
-    automation, calendar_connection, casetimeline, db, demo_data, case_policy, ical, llm,
+    automation, calendar_connection, casetimeline, dashboard, db, demo_data, case_policy, ical, llm,
     owner_ask, owner_auth, portability, public_fetch, quotations, quote_payments, revenue, sales, scoring,
     sla, tasks, tenants, voice_records,
 )
@@ -171,6 +171,26 @@ async def admin_demo_data(slug: str):
     except ValueError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
     return await demo_data.seed(await _main()._require_tenant(slug))
+
+
+@router.get("/owner/dashboard")
+async def owner_dashboard(days: int = 30, user: dict = Depends(owner_auth.current_user)):
+    return await dashboard.build(user["tenant_id"], days)
+
+
+@router.get("/owner/sample-data")
+async def owner_sample_data(user: dict = Depends(owner_auth.current_user)):
+    """Whether this business is showing sample data (so the portal can label it and offer to clear it)."""
+    return {"present": await demo_data.has_sample_data(user["tenant_id"])}
+
+
+@router.delete("/owner/sample-data")
+async def owner_clear_sample_data(user: dict = Depends(owner_auth.current_user)):
+    """Remove the sample data only. Real enquiries, contacts and quotes are never matched."""
+    owner_auth.require_role(user, "owner")
+    row = await db.pool().fetchrow("SELECT id, slug, name FROM tenants WHERE id=$1", user["tenant_id"])
+    await demo_data.clear(dict(row))
+    return {"present": False}
 
 
 @router.get("/api/v1/calendar/{token}.ics")
