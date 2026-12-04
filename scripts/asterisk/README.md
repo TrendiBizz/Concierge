@@ -172,3 +172,13 @@ setting `VOICEMAIL_SPOOL_DIR` for the API, and installing a short generic `conci
 sound ("we can't take your call right now; leave your name, number and message after the tone; it will
 be recorded"). The API sweep (`app/voicemail_fallback.py`) turns each file into a CRM enquiry, stores the
 recording and alerts the owner through the paired phone. Not enabled in production: needs the mount and greeting recording.
+
+## Outbound voicemail drops (off by default)
+
+Drops run entirely on this PBX: no Twilio. Render with `--vmdrop-dir /var/spool/concierge-vmdrop --vmdrop-callback http://<api host>:<port>/api/v1/phone/asterisk/vmdrop`
+(both flags or neither; needs a registration trunk). That adds the `[concierge-vmdrop]` context. The API (`app/voicemail_drops.py`) stages
+`<id>.txt` (spoken text) or `<id>.src` (downloaded audio) in the shared spool dir, then originates through AMI
+(`asterisk_channel_dial`) straight into `concierge-vmdrop,s,1`. There Asterisk `AMD()` decides: MACHINE -> wait out the greeting, play the
+message (made by `vmdrop-prepare` with espeak-ng/ffmpeg, both in the image); human/unsure/hang-up -> hang up, nothing played. The dialplan reports
+back with a callback signed by HMAC of the drop id under the AMI secret. To enable: mount the spool dir into the PBX (compose.yml) and the API
+(not done in prod), set `VMDROP_SPOOL_DIR`, AMI settings and `VOICEMAIL_DROPS_ENABLED=true`. Never test with a real number.
