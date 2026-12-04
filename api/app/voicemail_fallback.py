@@ -17,9 +17,8 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import casetimeline, convo, db, enquiries, enquiry_alerts, tenants, voice_records, voicemail_text
+from . import caller_id, casetimeline, convo, db, enquiries, enquiry_alerts, tenants, voice_records, voicemail_text
 from .config import get_settings
-from .contact import normalize_phone
 
 log = logging.getLogger("concierge.voicemail")
 
@@ -38,9 +37,7 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     call_id = "vm:" + parts["call"]
     raw_num = parts["num"] or ""
     cc = casetimeline.tenant_country_code(tenant)
-    caller = normalize_phone(raw_num, cc) or (
-        ("+" + raw_num) if raw_num and not raw_num.startswith("0") and len(raw_num) >= 8 else raw_num
-    )
+    caller = caller_id.clean(raw_num, cc)
     body = path.read_bytes()
     async with db.pool().acquire() as c:
         existing = await c.fetchrow(

@@ -22,7 +22,7 @@ import uuid
 
 import websockets
 
-from . import (asterisk_ami, call_control, channel_authorization, convo, db, enquiries, enquiry_alerts, events, tenants, voice,
+from . import (asterisk_ami, call_control, caller_id, casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, events, tenants, voice,
                voice_openai, voice_records)
 from .config import get_settings, phone_voice_ready
 from .rag import build_system_prompt
@@ -750,7 +750,7 @@ class MediaBridge:
             await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def caller_number(call_id: str) -> str:
+async def caller_number(call_id: str, country_code: str = "") -> str:
     """The caller's number for a bridged call, or "" when Asterisk cannot tell us.
 
     AudioSocket hands the bridge a call UUID and nothing else -- no CallerID -- so the number has
@@ -772,11 +772,9 @@ async def caller_number(call_id: str) -> str:
             unique = event.get("Uniqueid") or ""
             channel = event.get("Channel") or ""
             if unique == uuid_part or uuid_part in channel:
-                number = re.sub(r"[\s\-()]", "", (event.get("CallerIDNum") or "").strip())
-                # Asterisk reports whatever the carrier sent: often a national number such as
-                # 0215551234, not E.164. Demanding a leading + threw away every real caller ID.
-                # Accept the digits and let the usual normaliser apply the business's country code.
-                return number if re.fullmatch(r'\+?\d{6,15}', number) else ""
+                # Asterisk reports whatever the carrier sent: a national number such as 0215551234,
+                # or "anonymous"/"private"/"unknown". caller_id.clean() drops the latter and returns "".
+                return caller_id.clean(event.get("CallerIDNum"), country_code)
     except Exception:
         log.warning("Could not read caller ID from Asterisk for %s", call_id, exc_info=True)
     return ""
@@ -804,7 +802,7 @@ async def register(route, call_id):
                 raise ValueError('Business call limit reached')
             # UNIQUE call_sid rejects replay, including cross-business reuse.
             await c.execute('INSERT INTO phone_calls(tenant_id,call_sid,session_id,from_number,to_number,status) VALUES($1,$2,$3,$4,$5,$6)',
-                            tenant['id'], call_id, call_id, await caller_number(call_id), route.number, 'in_progress')
+                            tenant['id'], call_id, call_id, await caller_number(call_id, casetimeline.tenant_country_code(tenant)), route.number, 'in_progress')
     return tenant
 
 

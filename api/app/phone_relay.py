@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import WebSocket, WebSocketDisconnect
 
-from . import call_tracking, channel_authorization, chat, convo, db, enquiries, sms, tenants
+from . import call_tracking, caller_id, casetimeline, channel_authorization, chat, convo, db, enquiries, sms, tenants
 from .config import get_settings
 
 log = logging.getLogger("concierge.phone")
@@ -106,6 +106,8 @@ async def register_inbound(params: dict[str, str]) -> dict:
     if not row:
         raise PhoneError("This number has no enabled receptionist")
     tenant = dict(row)
+    # Caller ID: E.164 when real, "" when withheld (Twilio's stand-in numbers look real, so clean() drops them).
+    from_number = caller_id.clean(from_number, casetimeline.tenant_country_code(tenant))
     if not await channel_authorization.is_authorized(tenant["id"], "telephone"):
         raise PhoneError("Business has not authorized telephone reception")
     tenant["_recording_offer"] = bool(
@@ -138,7 +140,7 @@ async def register_inbound(params: dict[str, str]) -> dict:
     conversation_id = await convo.get_or_create(tenant, call_sid, "phone", None, None)
     await enquiries.capture(tenant, "phone", call_sid, "Inbound telephone enquiry",
                             conversation_id=conversation_id,
-                            phone=from_number if NUMBER.fullmatch(from_number) else "",
+                            phone=from_number,
                             utm=await call_tracking.source_utm(tenant["id"], to_number))
     return tenant
 
@@ -306,7 +308,7 @@ async def relay(websocket: WebSocket) -> None:
             caller = (stored["from_number"] if stored else "") or ""
             await enquiries.capture(tenant, "phone", session, prompt,
                                     conversation_id=conversation_id,
-                                    phone=caller if NUMBER.fullmatch(caller) else "")
+                                    phone=caller)
             result = await chat.run_turn(
                 tenant, session, "phone", prompt, sender_phone=None
             )
