@@ -1780,3 +1780,39 @@ CREATE TABLE IF NOT EXISTS onboarding_progress (
 -- Set the first time the Studio runs as an app installed on a phone (Jo, 2026-12-04): until then the
 -- owner's first screen is "put Concierge on your phone". Asked of the business, not the browser.
 ALTER TABLE onboarding_progress ADD COLUMN IF NOT EXISTS app_installed_at timestamptz;
+
+-- Contacts: tags and saved views (smart lists), 2026-12-04.
+ALTER TABLE customer_cases ADD COLUMN IF NOT EXISTS tags text[] NOT NULL DEFAULT '{}';
+CREATE INDEX IF NOT EXISTS customer_cases_tags_idx ON customer_cases USING gin (tags);
+CREATE TABLE IF NOT EXISTS saved_views (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id  uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    scope      text NOT NULL DEFAULT 'contacts',
+    name       text NOT NULL,
+    filters    jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (tenant_id, scope, name)
+);
+
+-- Inbox: starred conversations (shared by the whole team), 2026-12-04.
+CREATE TABLE IF NOT EXISTS starred_items (
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    item_key  text NOT NULL,
+    starred_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, item_key)
+);
+
+-- Recurring invoices (repeat an issued invoice on a schedule), 2026-12-04.
+CREATE TABLE IF NOT EXISTS invoice_schedules (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id   uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    source_invoice_id uuid NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    every       text NOT NULL CHECK (every IN ('weekly','fortnightly','monthly','quarterly','yearly')),
+    next_on     date NOT NULL,
+    runs        integer NOT NULL DEFAULT 0,
+    max_runs    integer,
+    active      boolean NOT NULL DEFAULT true,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS invoice_schedules_due_idx ON invoice_schedules(next_on) WHERE active;
+ALTER TABLE invoices ADD COLUMN IF NOT EXISTS schedule_id uuid;

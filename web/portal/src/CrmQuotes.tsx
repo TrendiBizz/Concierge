@@ -303,7 +303,7 @@ export function Crm({token}: {token: string}) {
 
 type TimelineEvent = {channel: string; channel_label?: string; direction: string; body: string; occurred_at?: string | null};
 type Contact = {case_key: string; label: string; company?: string; primary_phone?: string; primary_email?: string;
-  channels: string[]; event_count: number; automation_paused: boolean; last_at?: string | null};
+  channels: string[]; event_count: number; automation_paused: boolean; last_at?: string | null; tags?: string[]};
 type ContactDetail = Contact & {event_count: number; channels: string[]; events: TimelineEvent[];
   enquiries: {id: string; status: string; channel: string; message: string; created_at?: string | null}[];
   appointments: {starts_at?: string | null; status: string; name: string}[]};
@@ -322,14 +322,48 @@ export function Contacts({token}: {token: string}) {
   const [companyList, setCompanyList] = useState<{id: string; name: string}[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [bulkOwner, setBulkOwner] = useState('');
+  const [tagFilter, setTagFilter] = useState('');
+  const [allTags, setAllTags] = useState<{tag: string; count: number}[]>([]);
+  const [views, setViews] = useState<{id: string; name: string; filters: {q?: string; tag?: string}}[]>([]);
+  const [bulkTag, setBulkTag] = useState('');
+
+  async function loadTagsAndViews() {
+    api('/owner/contacts/tags').then((d) => setAllTags((d as {tags: {tag: string; count: number}[]}).tags || [])).catch(() => setAllTags([]));
+    api('/owner/saved-views').then((d) => setViews((d as {views: typeof views}).views || [])).catch(() => setViews([]));
+  }
+  useEffect(() => { void loadTagsAndViews(); }, [token]);
+
+  async function bulkTagging(remove: boolean) {
+    const tag = bulkTag.trim();
+    if (!picked.length || !tag) { setStatus('Tick people and type a tag first.'); return; }
+    try {
+      const r = await api('/owner/contacts/bulk-tags', 'POST', {case_keys: picked, [remove ? 'remove' : 'add']: [tag]}) as {updated: number};
+      setStatus((remove ? 'Removed' : 'Added') + ' tag "' + tag + '" on ' + r.updated + '.');
+      setPicked([]); await load(query); await loadTagsAndViews();
+    } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not change tags'); }
+  }
+
+  async function saveView() {
+    const name = window.prompt('Name this list (for example: Hot leads)');
+    if (!name || !name.trim()) return;
+    try {
+      await api('/owner/saved-views', 'POST', {name: name.trim(), filters: {q: query, tag: tagFilter}});
+      setStatus('Saved list "' + name.trim() + '".'); await loadTagsAndViews();
+    } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not save the list'); }
+  }
+
+  async function deleteView(id: string) {
+    try { await api('/owner/saved-views/' + id, 'DELETE'); await loadTagsAndViews(); }
+    catch (e) { setStatus(e instanceof Error ? e.message : 'Could not delete the list'); }
+  }
 
   async function load(search: string) {
     try {
-      const data = await api('/owner/contacts?limit=100&q=' + encodeURIComponent(search)) as {contacts: Contact[]};
+      const data = await api('/owner/contacts?limit=100&q=' + encodeURIComponent(search) + '&tag=' + encodeURIComponent(tagFilter)) as {contacts: Contact[]};
       setContacts(data.contacts || []);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load contacts'); }
   }
-  useEffect(() => { load(query); }, [token, query]);
+  useEffect(() => { load(query); }, [token, query, tagFilter]);
   useEffect(() => {
     api('/owner/team').then((data) => setTeam(((data as {members?: {id: string; email: string}[]}).members || [])))
       .catch(() => setTeam([]));
@@ -422,6 +456,27 @@ export function Contacts({token}: {token: string}) {
         thread — so a returning customer is recognised instead of appearing as a new enquiry.
       </p>
       <TextInput label="Search people" value={query} onChange={setQuery} />
+      <HStack gap={2} vAlign="end" style={{flexWrap: 'wrap', margin: '8px 0'}}>
+        <label>Tag
+          <select aria-label="Filter by tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}
+                  style={{display: 'block', padding: 8, borderRadius: 6, minWidth: 160}}>
+            <option value="">All people</option>
+            {allTags.map((t) => <option key={t.tag} value={t.tag}>{t.tag} ({t.count})</option>)}
+          </select>
+        </label>
+        <Button label="Save this list" variant="secondary" onClick={() => void saveView()} />
+        {views.map((v) => (
+          <span key={v.id} style={{display: 'inline-flex', gap: 4}}>
+            <Button label={v.name} variant="secondary" onClick={() => { setQuery(v.filters.q || ''); setTagFilter(v.filters.tag || ''); }} />
+            <Button label={'Delete list ' + v.name} variant="secondary" onClick={() => void deleteView(v.id)} />
+          </span>
+        ))}
+      </HStack>
+      <HStack gap={2} vAlign="end" style={{flexWrap: 'wrap', margin: '8px 0'}}>
+        <TextInput label="Tag for selected" value={bulkTag} onChange={setBulkTag} />
+        <Button label="Add tag" variant="secondary" isDisabled={!picked.length} onClick={() => void bulkTagging(false)} />
+        <Button label="Remove tag" variant="secondary" isDisabled={!picked.length} onClick={() => void bulkTagging(true)} />
+      </HStack>
       <HStack gap={3} vAlign="end" style={{flexWrap: 'wrap'}}>
         <Text size="sm" color="secondary">
           {picked.length ? picked.length + ' selected' : 'Tick people to assign them in one go'}
@@ -453,6 +508,7 @@ export function Contacts({token}: {token: string}) {
           {key: 'label', header: 'Customer', width: proportional(2, {minWidth: 170}), renderCell: (row) => (
             <VStack gap={1}>
               <span><strong>{String(row.label || '')}</strong>{row.company ? <span style={{opacity: 0.75}}> · {String(row.company)}</span> : null}</span>
+              {Array.isArray(row.tags) && (row.tags as string[]).length ? <span>{(row.tags as string[]).map((t) => <Badge key={t} label={t} variant="info" />)}</span> : null}
               <span>
                 <Badge label={row.automation_paused ? 'assistant paused' : 'assistant replying'}
                        variant={row.automation_paused ? 'warning' : 'neutral'} />

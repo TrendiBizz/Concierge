@@ -220,3 +220,111 @@ async def list_invoices(user: dict = Depends(owner_auth.current_user)):
         "public_token FROM invoices WHERE tenant_id=$1 ORDER BY created_at DESC LIMIT 200",
         user["tenant_id"])
     return [dict(row) for row in rows]
+
+
+# ---- Recurring invoices (2026-12-04) ----
+EVERY = ("weekly", "fortnightly", "monthly", "quarterly", "yearly")
+
+
+def advance(on: date, every: str) -> date:
+    """The next repeat date. Month steps clamp to the month's last day (31 Jan -> 28 Feb)."""
+    if every == "weekly":
+        return on + timedelta(days=7)
+    if every == "fortnightly":
+        return on + timedelta(days=14)
+    months = {"monthly": 1, "quarterly": 3, "yearly": 12}[every]
+    month0 = on.month - 1 + months
+    year, month = on.year + month0 // 12, month0 % 12 + 1
+    last = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)).day
+    return date(year, month, min(on.day, last))
+
+
+class RepeatIn(BaseModel):
+    every: str
+    start_on: date | None = None
+    max_runs: int | None = Field(default=None, ge=1, le=120)
+
+
+async def run_due_schedules(today: date | None = None) -> int:
+    """Create the next copy of each due schedule exactly once (the date moves in the same transaction)."""
+    today = today or date.today()
+    made = 0
+    async with db.pool().acquire() as conn:
+        async with conn.transaction():
+            due = await conn.fetch(
+                "SELECT s.*, i.quotation_id, i.kind, i.subtotal_cents, i.discount_cents, i.tax_cents, i.total_cents, "
+                "i.due_cents, i.deposit_cents, i.balance_cents, i.currency, i.lines, i.notes, i.payment_url, "
+                "i.issued_on AS src_issued, i.due_on AS src_due "
+                "FROM invoice_schedules s JOIN invoices i ON i.id = s.source_invoice_id "
+                "WHERE s.active AND s.next_on <= $1 FOR UPDATE OF s SKIP LOCKED", today)
+            for s in due:
+                number = await next_number(s["tenant_id"])
+                gap = (s["src_due"] - s["src_issued"]).days if s["src_due"] and s["src_issued"] else 7
+                await conn.execute(
+                    "INSERT INTO invoices(tenant_id,quotation_id,number,kind,subtotal_cents,discount_cents,tax_cents,"
+                    "total_cents,due_cents,deposit_cents,balance_cents,currency,lines,notes,issued_on,due_on,"
+                    "public_token,payment_url,schedule_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17,$18,$19)",
+                    s["tenant_id"], s["quotation_id"], number, s["kind"], s["subtotal_cents"], s["discount_cents"],
+                    s["tax_cents"], s["total_cents"], s["total_cents"], 0, s["total_cents"], s["currency"],
+                    _json(s["lines"]), s["notes"], today, today + timedelta(days=gap), secrets.token_urlsafe(24),
+                    s["payment_url"] or "", s["id"])
+                runs = s["runs"] + 1
+                done = s["max_runs"] is not None and runs >= s["max_runs"]
+                nxt = advance(s["next_on"], s["every"])
+                while nxt <= today:           # missed weeks never produce a burst of back-dated copies
+                    nxt = advance(nxt, s["every"])
+                await conn.execute("UPDATE invoice_schedules SET runs=$2, next_on=$3, active=$4 WHERE id=$1",
+                                   s["id"], runs, nxt, not done)
+                made += 1
+    return made
+
+
+async def run_forever(stop, interval_seconds: int = 3600) -> None:
+    import asyncio
+    while not stop.is_set():
+        try:
+            await run_due_schedules()
+        except Exception:
+            import logging
+            logging.getLogger("concierge.invoices").exception("Recurring invoice sweep failed; will retry")
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=interval_seconds)
+        except asyncio.TimeoutError:
+            pass
+
+
+@router.post("/{invoice_id}/repeat")
+async def repeat_invoice(invoice_id: str, body: RepeatIn, user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "owner")
+    if body.every not in EVERY:
+        raise HTTPException(400, "Repeat must be one of: " + ", ".join(EVERY))
+    src = await db.pool().fetchrow("SELECT id, issued_on FROM invoices WHERE id=$1::uuid AND tenant_id=$2",
+                                   invoice_id, user["tenant_id"])
+    if not src:
+        raise HTTPException(404, "Invoice not found")
+    first = body.start_on or advance(date.today(), body.every)
+    if first <= date.today():
+        raise HTTPException(400, "The first repeat must be in the future")
+    row = await db.pool().fetchrow(
+        "INSERT INTO invoice_schedules(tenant_id,source_invoice_id,every,next_on,max_runs) VALUES($1,$2,$3,$4,$5) "
+        "RETURNING id::text, every, next_on, max_runs", user["tenant_id"], src["id"], body.every, first, body.max_runs)
+    return dict(row)
+
+
+@router.get("/schedules/all")
+async def list_schedules(user: dict = Depends(owner_auth.current_user)):
+    rows = await db.pool().fetch(
+        "SELECT s.id::text, s.every, s.next_on, s.runs, s.max_runs, s.active, i.number AS source_number "
+        "FROM invoice_schedules s JOIN invoices i ON i.id=s.source_invoice_id WHERE s.tenant_id=$1 ORDER BY s.created_at DESC",
+        user["tenant_id"])
+    return [dict(r) for r in rows]
+
+
+@router.delete("/schedules/{schedule_id}")
+async def stop_schedule(schedule_id: str, user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "owner")
+    row = await db.pool().fetchrow(
+        "UPDATE invoice_schedules SET active=false WHERE id=$1::uuid AND tenant_id=$2 RETURNING id", schedule_id, user["tenant_id"])
+    if not row:
+        raise HTTPException(404, "Schedule not found")
+    return {"ok": True}

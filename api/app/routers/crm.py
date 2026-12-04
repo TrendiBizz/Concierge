@@ -911,7 +911,8 @@ async def owner_quote_payment(
 
 @router.get("/owner/contacts")
 async def owner_contacts(
-    limit: int = 50, q: str = "", user: dict = Depends(owner_auth.current_user)
+    limit: int = 50, q: str = "", tag: str = "", assigned: str = "",
+    user: dict = Depends(owner_auth.current_user)
 ):
     """One row per customer, not per enquiry — the list behind the unified timeline.
 
@@ -921,7 +922,7 @@ async def owner_contacts(
     rows = await db.pool().fetch(
         """
         SELECT c.case_key, c.display_name, c.company, c.primary_phone, c.primary_email,
-               c.assigned_to, c.company_id,
+               c.assigned_to, c.company_id, c.tags,
                (SELECT u.email FROM tenant_users u WHERE u.id = c.assigned_to) AS assignee_email,
                (SELECT co.name FROM companies co WHERE co.id = c.company_id) AS company_name,
                c.automation_paused, c.takeover_at, c.updated_at,
@@ -934,6 +935,8 @@ async def owner_contacts(
           AND ($2 = '' OR c.display_name ILIKE '%' || $2 || '%'
                OR c.primary_phone LIKE '%' || $2 || '%'
                OR c.primary_email ILIKE '%' || $2 || '%')
+          AND ($4 = '' OR $4 = ANY(c.tags))
+          AND ($5 = '' OR ($5 = 'none' AND c.assigned_to IS NULL) OR c.assigned_to::text = $5)
         -- Postgres will not accept a select alias inside an expression here: ORDER BY last_at
         -- works, ORDER BY COALESCE(last_at, ...) does not, and it failed at prepare time with
         -- "column last_at does not exist". Repeat the subquery instead; it is one index hit.
@@ -941,7 +944,7 @@ async def owner_contacts(
                           c.updated_at) DESC
         LIMIT $3
         """,
-        user["tenant_id"], q.strip(), max(1, min(limit, 200)),
+        user["tenant_id"], q.strip(), max(1, min(limit, 200)), _clean_tag(tag), assigned.strip(),
     )
     contacts = []
     for row in rows:
@@ -954,6 +957,105 @@ async def owner_contacts(
         item["takeover_at"] = item["takeover_at"].isoformat() if item.get("takeover_at") else None
         contacts.append(item)
     return {"contacts": contacts, "count": len(contacts)}
+
+
+def _clean_tag(tag: str) -> str:
+    return " ".join((tag or "").strip().lower().split())[:40]
+
+
+class BulkTags(BaseModel):
+    case_keys: list[str] = Field(min_length=1, max_length=200)
+    add: list[str] = Field(default_factory=list, max_length=10)
+    remove: list[str] = Field(default_factory=list, max_length=10)
+
+
+@router.post("/owner/contacts/bulk-tags")
+async def owner_contacts_bulk_tags(body: BulkTags, user: dict = Depends(owner_auth.current_user)):
+    """Add and/or remove tags on a batch of people (GoHighLevel's bulk tag action)."""
+    owner_auth.require_role(user, "editor")
+    add = sorted({t for t in map(_clean_tag, body.add) if t})
+    remove = sorted({t for t in map(_clean_tag, body.remove) if t})
+    if not add and not remove:
+        raise HTTPException(400, "Give at least one tag to add or remove")
+    keys = [k.strip().lower()[:200] for k in body.case_keys if k.strip()]
+    rows = await db.pool().fetch(
+        """UPDATE customer_cases SET updated_at=now(),
+               tags = (SELECT COALESCE(array_agg(DISTINCT t ORDER BY t), '{}')
+                       FROM unnest(tags || $3::text[]) t WHERE NOT (t = ANY($4::text[])))
+           WHERE tenant_id=$1 AND case_key = ANY($2::text[]) RETURNING case_key""",
+        user["tenant_id"], keys, add, remove)
+    return {"updated": len(rows)}
+
+
+@router.get("/owner/contacts/tags")
+async def owner_contact_tags(user: dict = Depends(owner_auth.current_user)):
+    rows = await db.pool().fetch(
+        "SELECT t AS tag, count(*) AS n FROM customer_cases, unnest(tags) t WHERE tenant_id=$1 GROUP BY t ORDER BY t",
+        user["tenant_id"])
+    return {"tags": [{"tag": r["tag"], "count": r["n"]} for r in rows]}
+
+
+class StarIn(BaseModel):
+    item_key: str = Field(min_length=3, max_length=200)
+    starred: bool = True
+
+
+@router.get("/owner/starred")
+async def owner_starred(user: dict = Depends(owner_auth.current_user)):
+    rows = await db.pool().fetch("SELECT item_key FROM starred_items WHERE tenant_id=$1", user["tenant_id"])
+    return {"keys": [r["item_key"] for r in rows]}
+
+
+@router.put("/owner/starred")
+async def owner_star(body: StarIn, user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "editor")
+    if body.starred:
+        await db.pool().execute(
+            "INSERT INTO starred_items(tenant_id,item_key) VALUES($1,$2) ON CONFLICT DO NOTHING",
+            user["tenant_id"], body.item_key)
+    else:
+        await db.pool().execute("DELETE FROM starred_items WHERE tenant_id=$1 AND item_key=$2",
+                                user["tenant_id"], body.item_key)
+    return {"ok": True}
+
+
+class SavedViewIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    filters: dict = Field(default_factory=dict)
+
+
+@router.get("/owner/saved-views")
+async def owner_saved_views(scope: str = "contacts", user: dict = Depends(owner_auth.current_user)):
+    rows = await db.pool().fetch(
+        "SELECT id::text, name, filters FROM saved_views WHERE tenant_id=$1 AND scope=$2 ORDER BY name",
+        user["tenant_id"], scope)
+    import json as _json
+    return {"views": [{"id": r["id"], "name": r["name"],
+                       "filters": _json.loads(r["filters"]) if isinstance(r["filters"], str) else dict(r["filters"])} for r in rows]}
+
+
+@router.post("/owner/saved-views")
+async def owner_save_view(body: SavedViewIn, scope: str = "contacts", user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "editor")
+    if scope not in ("contacts", "inbox"):
+        raise HTTPException(400, "Unknown list")
+    import json as _json
+    allowed = {k: str(v)[:100] for k, v in body.filters.items() if k in ("q", "tag", "assigned", "channel", "starred", "unread") and v not in (None, "", False)}
+    await db.pool().execute(
+        """INSERT INTO saved_views(tenant_id, scope, name, filters) VALUES($1,$2,$3,$4::jsonb)
+           ON CONFLICT (tenant_id, scope, name) DO UPDATE SET filters=EXCLUDED.filters""",
+        user["tenant_id"], scope, body.name.strip(), _json.dumps(allowed))
+    return {"ok": True}
+
+
+@router.delete("/owner/saved-views/{view_id}")
+async def owner_delete_view(view_id: str, user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "editor")
+    try:
+        await db.pool().execute("DELETE FROM saved_views WHERE id=$1::uuid AND tenant_id=$2", view_id, user["tenant_id"])
+    except Exception:
+        raise HTTPException(404, "View not found")
+    return {"ok": True}
 
 
 class AddressIn(BaseModel):

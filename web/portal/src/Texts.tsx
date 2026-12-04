@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
+import {TextInput} from '@astryxdesign/core/TextInput';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -99,6 +100,17 @@ const AUTHOR_LABEL = {customer: 'Customer', ai: 'Concierge (AI)', owner: 'You'} 
 export function Texts({token}: {token: string}) {
   const api = createApi(token);
   const [channel, setChannel] = useState<Channel>('all');
+  const [search, setSearch] = useState('');
+  const [onlyStarred, setOnlyStarred] = useState(false);
+  const [needsReply, setNeedsReply] = useState(false);
+  const [starred, setStarred] = useState<string[]>([]);
+  useEffect(() => { api('/owner/starred').then((d) => setStarred((d as {keys?: string[]}).keys || [])).catch(() => setStarred([])); }, [token]);
+  async function toggleStar(key: string) {
+    const on = !starred.includes(key);
+    setStarred((cur) => on ? [...cur, key] : cur.filter((k) => k !== key));
+    try { await api('/owner/starred', 'PUT', {item_key: key, starred: on}); }
+    catch (e) { setStarred((cur) => on ? cur.filter((k) => k !== key) : [...cur, key]); setStatus(e instanceof Error ? e.message : 'Could not star that'); }
+  }
   const [phone, setPhone] = useState<Phone | null>(null);
   const [items, setItems] = useState<UnifiedItem[]>([]);
   const [selectedKey, setSelectedKey] = useState<string>('');
@@ -351,13 +363,23 @@ export function Texts({token}: {token: string}) {
       <StatusLine text={status} />
       <div style={{display: 'flex', flexWrap: 'wrap', gap: 16, minHeight: 520, alignItems: 'flex-start'}}>
         <VStack gap={1} role="list" aria-label="Unified inbox conversations" style={{overflowY: 'auto', maxHeight: 640, flex: '0 1 320px', minWidth: 230}}>
+          <TextInput label="Search conversations" value={search} onChange={setSearch} />
+          <HStack gap={2} style={{flexWrap: 'wrap'}}>
+            <Button label="Starred" variant={onlyStarred ? 'primary' : 'secondary'} onClick={() => setOnlyStarred(!onlyStarred)} />
+            <Button label="Needs reply" variant={needsReply ? 'primary' : 'secondary'} onClick={() => setNeedsReply(!needsReply)} />
+          </HStack>
           {items.length === 0 ? <Text>No conversations in this channel yet.</Text> : null}
-          {items.map((item) => (
+          {items.filter((i) => (!onlyStarred || starred.includes(i.key))
+            && (!needsReply || i.preview.startsWith('Customer:'))
+            && (!search.trim() || (i.title + ' ' + i.preview).toLowerCase().includes(search.trim().toLowerCase()))).map((item) => (
             <button key={item.key} type="button" role="listitem" className="c-nav-item" data-active={item.key === selectedKey}
                     aria-current={item.key === selectedKey ? 'true' : undefined} onClick={() => setSelectedKey(item.key)}
                     style={{textAlign: 'left', padding: 10, borderRadius: 8, display: 'block', width: '100%'}}>
               <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center'}}>
                 <strong>{item.title}</strong>
+                <span role="button" tabIndex={0} aria-label={starred.includes(item.key) ? 'Unstar conversation' : 'Star conversation'}
+                      onClick={(e) => { e.stopPropagation(); void toggleStar(item.key); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); void toggleStar(item.key); } }}>{starred.includes(item.key) ? '★' : '☆'}</span>
                 <Badge label={item.kind.toUpperCase()} variant={item.kind === 'phone' ? 'warning' : item.kind === 'email' ? 'purple' : 'info'} />
               </HStack>
               <div style={{opacity: .75, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>

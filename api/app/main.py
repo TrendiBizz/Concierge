@@ -193,6 +193,7 @@ async def lifespan(_: FastAPI):
         asyncio.create_task(subscription.run_forever(stop), name="billing_grace_worker"),
         asyncio.create_task(portability.run_forever(stop), name="webhook_retry_worker"),
         asyncio.create_task(crawl_scheduler.run_forever(stop), name="crawl_scheduler_worker"),
+        asyncio.create_task(invoices.run_forever(stop), name="recurring_invoice_worker"),
         asyncio.create_task(social_module.scheduler.run_forever(stop), name="social_scheduler_worker"),
     ]
     if settings.outbox_enabled:
