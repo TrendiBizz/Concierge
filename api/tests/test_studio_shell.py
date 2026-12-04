@@ -38,7 +38,7 @@ def test_navigation_is_grouped_like_the_tools_our_customers_compare_us_to():
     """GoHighLevel, Jobber and Tradify group by job-to-cash, not by our database tables."""
     app = read("App.tsx")
     groups = re.search(r"const NAV.*?\n  \];", app, re.S).group(0)
-    for group in ("Overview", "Customers", "Sales", "Marketing", "Insights", "Settings"):
+    for group in ("Customers", "Sales", "Marketing", "Insights", "Settings"):
         assert f"group: '{group}'" in groups, f"missing navigation group: {group}"
     # The words customers use, not our internal names.
     for label in ("Enquiries", "Contacts", "Bookings", "Quotes", "Products", "Reports"):

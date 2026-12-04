@@ -63,9 +63,10 @@ def test_next_goes_to_the_first_screen_the_business_needs():
     assert "setLaunched(Boolean(p.launched_at));" in APP_TSX
 
 
-def test_home_qr_is_at_the_top_and_no_tour_pops_up_over_setup():
+def test_home_leads_with_start_here_qr_is_below_and_no_tour_pops_up_over_setup():
     home_qr = APP_TSX.index("{tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}")
-    assert home_qr < APP_TSX.index("<Home token={token} brand={brand} onNavigate={setTab} />"), "QR comes before the dashboard"
+    # d3708c9 (2026-12-04): Home leads with Start here; the phone QR is demoted below the dashboard.
+    assert home_qr > APP_TSX.index("<Home token={token} brand={brand} onNavigate={setTab} />"), "Start here comes before the QR"
     # The auto-popup tour was removed on 2026-12-04: Quick Setup is the first screen and the
     # tour covered it. It must not be mounted automatically again.
     assert "<FirstRunTour" not in APP_TSX, "the first-run tour must not pop up over Quick Setup"
