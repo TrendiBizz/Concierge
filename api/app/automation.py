@@ -87,6 +87,8 @@ async def on_lead_created(tenant: dict, lead: dict, *, message_key: str | None =
                 contact={"name": lead["name"], "email": lead["email"], "phone": lead["phone"]})
 
     await lead_followup(tenant, lead)
+    from . import workflows
+    await workflows.run(tenant, "lead_created", lead)
 
 
 async def lead_followup(tenant: dict, lead: dict) -> None:
@@ -153,6 +155,10 @@ async def on_appointment_status(tenant: dict, appt: dict, status: str) -> None:
     if status in ("cancelled", "no_show"):
         await outbox.cancel_for_appointment(appt["id"])
         return
+
+    if status == "completed":
+        from . import workflows
+        await workflows.run(tenant, "appointment_completed", appt)
 
     if status == "completed" and tenant.get("review_url"):
         send_at = datetime.now(timezone.utc) + timedelta(hours=1)

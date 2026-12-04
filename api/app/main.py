@@ -27,7 +27,7 @@ from . import (
     phone_relay, owner_auth, owner_onboarding, owner_knowledge, channel_authorization, social_bridge, sms, tasks, tenants, tenant_pause, unsub, voice, cloudflare_inbound, device_sms, managed_phone, voice_records, inbound_policy, voice_internal, products, reply_address, media_studio,
 )
 from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations, calendar_connection, email_secretary, brand_from_site, releases, owner_ask
-from . import suppressions, reviews
+from . import suppressions, reviews, workflows
 from .social import recurring as social_recurring
 from . import engagement
 from . import chat_inbox, sms_inbox
@@ -259,6 +259,7 @@ app.include_router(products.router)
 app.include_router(invoices.router)
 app.include_router(invoices.public_router)
 app.include_router(reviews.router)
+app.include_router(workflows.router)
 app.include_router(social_recurring.router)
 app.include_router(reviews.public_router)
 app.include_router(tenant_payments.owner_router)

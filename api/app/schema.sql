@@ -1837,3 +1837,16 @@ CREATE TABLE IF NOT EXISTS social_series (
     created_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS social_series_due_idx ON social_series(next_on) WHERE active;
+
+-- Workflows: "when X happens (optionally if Y), after N minutes do Z". Sends go through the outbox only. 2026-12-04.
+CREATE TABLE IF NOT EXISTS workflows (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id  uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name       text NOT NULL,
+    trigger    text NOT NULL CHECK (trigger IN ('lead_created','appointment_completed')),
+    conditions jsonb NOT NULL DEFAULT '{}'::jsonb,
+    actions    jsonb NOT NULL DEFAULT '[]'::jsonb,
+    active     boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS workflows_tenant_idx ON workflows(tenant_id, trigger) WHERE active;
