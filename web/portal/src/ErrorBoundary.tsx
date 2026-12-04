@@ -8,6 +8,7 @@
  */
 import {Component, type ErrorInfo, type ReactNode} from 'react';
 import {celebrate} from './celebrate';
+import {isStaleChunkError, recoverFromStaleChunk} from './chunkReload';
 
 type State = {message: string | null};
 
@@ -21,14 +22,10 @@ export class ErrorBoundary extends Component<{children: ReactNode}, State> {
   componentDidCatch(error: unknown, info: ErrorInfo) {
     // Keep a trace in the console so support can see what happened without a repro.
     console.error('Studio page failed:', error, info.componentStack);
-    const msg = error instanceof Error ? error.message : String(error);
-    if (/dynamically imported module|module script failed|ChunkLoadError/i.test(msg)) {
-      try {
-        if (!sessionStorage.getItem('concierge.chunkReloaded')) {
-          sessionStorage.setItem('concierge.chunkReloaded', '1');
-          window.location.reload();
-        }
-      } catch { /* private mode: fall back to manual Reload button */ }
+    if (isStaleChunkError(error)) {
+      // Same guard as main.tsx: one automatic reload per short window. If it has just reloaded,
+      // this panel is the honest fallback and the button is the way out.
+      recoverFromStaleChunk();
     }
   }
 
