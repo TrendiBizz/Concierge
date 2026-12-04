@@ -5,6 +5,7 @@ Moved out of app/main.py unchanged; paths and behaviour are identical. main.py r
 handlers, helpers, and request models so existing imports (tests, tooling) keep working.
 """
 import asyncio
+import json
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -912,6 +913,7 @@ async def owner_quote_payment(
 @router.get("/owner/contacts")
 async def owner_contacts(
     limit: int = 50, q: str = "", tag: str = "", assigned: str = "",
+    cf_key: str = "", cf_value: str = "",
     user: dict = Depends(owner_auth.current_user)
 ):
     """One row per customer, not per enquiry — the list behind the unified timeline.
@@ -919,10 +921,14 @@ async def owner_contacts(
     Covers the competitor-gap item C: GoHighLevel's real moat is a single Conversations inbox, and
     Concierge already merges the channels at the case level (casetimeline). This exposes it.
     """
+    cf_val = ""
+    if cf_key.strip():
+        from .. import custom_fields
+        cf_val = await custom_fields.filter_value(user["tenant_id"], cf_key.strip(), cf_value)
     rows = await db.pool().fetch(
         """
         SELECT c.case_key, c.display_name, c.company, c.primary_phone, c.primary_email,
-               c.assigned_to, c.company_id, c.tags,
+               c.assigned_to, c.company_id, c.tags, c.custom,
                (SELECT u.email FROM tenant_users u WHERE u.id = c.assigned_to) AS assignee_email,
                (SELECT co.name FROM companies co WHERE co.id = c.company_id) AS company_name,
                c.automation_paused, c.takeover_at, c.updated_at,
@@ -937,6 +943,7 @@ async def owner_contacts(
                OR c.primary_email ILIKE '%' || $2 || '%')
           AND ($4 = '' OR $4 = ANY(c.tags))
           AND ($5 = '' OR ($5 = 'none' AND c.assigned_to IS NULL) OR c.assigned_to::text = $5)
+          AND ($6 = '' OR c.custom->>$6 = $7)
         -- Postgres will not accept a select alias inside an expression here: ORDER BY last_at
         -- works, ORDER BY COALESCE(last_at, ...) does not, and it failed at prepare time with
         -- "column last_at does not exist". Repeat the subquery instead; it is one index hit.
@@ -945,10 +952,13 @@ async def owner_contacts(
         LIMIT $3
         """,
         user["tenant_id"], q.strip(), max(1, min(limit, 200)), _clean_tag(tag), assigned.strip(),
+        cf_key.strip(), cf_val,
     )
     contacts = []
     for row in rows:
         item = dict(row)
+        if isinstance(item.get("custom"), str):
+            item["custom"] = json.loads(item["custom"])
         channels = [c for c in (item.pop("channels", "") or "").split(",") if c]
         item["channels"] = sorted(channels)
         item["label"] = casetimeline.contact_label(item)

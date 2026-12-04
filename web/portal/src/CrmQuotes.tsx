@@ -15,6 +15,7 @@ import {DateTimeInput} from '@astryxdesign/core/DateTimeInput';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {StatusLine} from './StatusLine';
+import {ContactCustom, CustomFieldDefs, type CField} from './CustomFields';
 
 type Lead = {id: string; name?: string; email?: string; phone?: string; channel: string; status: string;
   created_at: string; message?: string; value_cents?: number; lost_reason?: string; next_action_at?: string;
@@ -326,6 +327,9 @@ export function Contacts({token}: {token: string}) {
   const [allTags, setAllTags] = useState<{tag: string; count: number}[]>([]);
   const [views, setViews] = useState<{id: string; name: string; filters: {q?: string; tag?: string}}[]>([]);
   const [bulkTag, setBulkTag] = useState('');
+  const [cfFields, setCfFields] = useState<CField[]>([]);
+  const [cfKey, setCfKey] = useState('');
+  const [cfValue, setCfValue] = useState('');
 
   async function loadTagsAndViews() {
     api('/owner/contacts/tags').then((d) => setAllTags((d as {tags: {tag: string; count: number}[]}).tags || [])).catch(() => setAllTags([]));
@@ -359,11 +363,11 @@ export function Contacts({token}: {token: string}) {
 
   async function load(search: string) {
     try {
-      const data = await api('/owner/contacts?limit=100&q=' + encodeURIComponent(search) + '&tag=' + encodeURIComponent(tagFilter)) as {contacts: Contact[]};
+      const data = await api('/owner/contacts?limit=100&q=' + encodeURIComponent(search) + '&tag=' + encodeURIComponent(tagFilter) + (cfKey && cfValue ? '&cf_key=' + encodeURIComponent(cfKey) + '&cf_value=' + encodeURIComponent(cfValue) : '')) as {contacts: Contact[]};
       setContacts(data.contacts || []);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load contacts'); }
   }
-  useEffect(() => { load(query); }, [token, query, tagFilter]);
+  useEffect(() => { load(query); }, [token, query, tagFilter, cfKey, cfValue]);
   useEffect(() => {
     api('/owner/team').then((data) => setTeam(((data as {members?: {id: string; email: string}[]}).members || [])))
       .catch(() => setTeam([]));
@@ -456,6 +460,7 @@ export function Contacts({token}: {token: string}) {
         thread — so a returning customer is recognised instead of appearing as a new enquiry.
       </p>
       <TextInput label="Search people" value={query} onChange={setQuery} />
+      <CustomFieldDefs token={token} onChange={setCfFields} />
       <HStack gap={2} vAlign="end" style={{flexWrap: 'wrap', margin: '8px 0'}}>
         <label>Tag
           <select aria-label="Filter by tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}
@@ -464,6 +469,14 @@ export function Contacts({token}: {token: string}) {
             {allTags.map((t) => <option key={t.tag} value={t.tag}>{t.tag} ({t.count})</option>)}
           </select>
         </label>
+        <label>Custom field
+          <select aria-label="Filter by custom field" value={cfKey} onChange={(e) => setCfKey(e.target.value)}
+                  style={{display: 'block', padding: 8, borderRadius: 6, minWidth: 140}}>
+            <option value="">(none)</option>
+            {cfFields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+          </select>
+        </label>
+        {cfKey ? <TextInput label="equals" value={cfValue} onChange={setCfValue} /> : null}
         <Button label="Save this list" variant="secondary" onClick={() => void saveView()} />
         {views.map((v) => (
           <span key={v.id} style={{display: 'inline-flex', gap: 4}}>
@@ -545,6 +558,7 @@ export function Contacts({token}: {token: string}) {
             {selected.primary_email ? <a href={'mailto:' + selected.primary_email}>{selected.primary_email}</a> : 'no email'}
             {' · '}{selected.event_count} events across {(selected.channels || []).join(', ') || 'no channels yet'}
           </p>
+          <ContactCustom token={token} caseKey={selected.case_key} />
           <HStack gap={3} vAlign="end" style={{flexWrap: 'wrap', margin: '8px 0'}}>
             <label style={{display: 'block'}}>
               Who owns this account

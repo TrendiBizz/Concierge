@@ -67,6 +67,11 @@ async def on_lead_created(tenant: dict, lead: dict, *, message_key: str | None =
             )
     except Exception:
         log.exception("case planner failed for %s", lead.get("id"))
+    try:
+        from . import round_robin
+        await round_robin.assign(tenant, lead)
+    except Exception:  # assignment must never stop a lead from being handled
+        log.exception("round-robin assignment failed for %s", lead.get("id"))
     events.emit(tenant, "lead.created", lead_id=lead["id"], lead=events.lead_view(lead))
 
     contact = lead["phone"] or lead["email"] or "-"

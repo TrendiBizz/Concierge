@@ -1866,3 +1866,21 @@ CREATE INDEX IF NOT EXISTS forms_tenant_idx ON forms(tenant_id, created_at DESC)
 -- Call tracking: the owner labels each number they already own with the marketing source it is published under
 -- (Google Ads, flyer, van...). Calls and the enquiries they create are attributed to the number dialled. 2026-12-04.
 ALTER TABLE phone_numbers ADD COLUMN IF NOT EXISTS source_label text NOT NULL DEFAULT '';
+
+-- Custom fields on contacts (customer_cases): owner-defined typed fields; values live in customer_cases.custom. 2026-12-04.
+CREATE TABLE IF NOT EXISTS custom_field_defs (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id  uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    key        text NOT NULL,
+    label      text NOT NULL,
+    type       text NOT NULL CHECK (type IN ('text','number','date','select','checkbox')),
+    options    jsonb NOT NULL DEFAULT '[]'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (tenant_id, key)
+);
+ALTER TABLE customer_cases ADD COLUMN IF NOT EXISTS custom jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+-- Round-robin lead assignment: new leads rotate across active editors/owners who are in the rotation. 2026-12-04.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS lead_round_robin boolean NOT NULL DEFAULT false;
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS round_robin_last uuid;
+ALTER TABLE tenant_users ADD COLUMN IF NOT EXISTS in_rotation boolean NOT NULL DEFAULT true;

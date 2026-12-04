@@ -51,4 +51,14 @@ GHL is an agency OS (sub-accounts, white-label resale, funnels, e-commerce). Con
 | Support quality (GHL 3.6/5, slow humans) | n/a | advantage: keep human-reachable support as a selling point |
 | Learning curve / complex setup | guided onboarding + sample data | advantage: keep it simple |
 ## Build status (2026-12-04)
-1 contacts tags/bulk tags/saved views: built + tested. 2 inbox search/starred/needs-reply: built + tested. 3 recurring invoices: built + tested (coupons NOT built). 4 review reply AI/widget, 5 social recurring, 6 workflows/forms/call tracking/custom fields, lead round-robin: not started.
+Items 1-10 of Jo's order are built, tested (mutation-checked) and have QA notes in `QA/verification/2026-12-04-*.md`:
+1 contacts tags/bulk tags/saved views. 2 inbox search/starred/needs-reply. 3 recurring invoices (coupons NOT built).
+4 reviews: AI reply drafts + website widget. 5 social recurring posts (drafts only). 6 workflows v1 (lead/appointment triggers, sms/email/task/alert steps).
+7 form builder (public embed, honeypot + rate limit). 8 call tracking (attribution on numbers already owned; buying numbers/number pool NOT built, needs Jo's yes).
+9 custom fields on contacts (typed, filter, contact view). 10 round-robin lead assignment.
+Still not built: coupons, gift cards, e-sign contracts, surveys/quizzes, conditional form logic, voicemail drop, A2P registration flow, configurable dashboard widgets, snapshots, agency/sub-account mode.
+
+## What we still need to learn about GHL (UNK items above)
+Product pages were not readable, so UNK rows are unconfirmed. Any one of these closes them: (a) a GHL trial or a sub-account login (read-only is enough),
+(b) screen recordings of the Workflows builder, Calendars (round-robin, paid), Forms/Surveys, Email builder and Phone/Call tracking, (c) help-centre article URLs per feature
+(help.gohighlevel.com/support/solutions/articles/...), (d) the pricing page and plan comparison (what is gated to which plan).
