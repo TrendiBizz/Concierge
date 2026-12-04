@@ -86,8 +86,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
   `brand-suggestion`, `PATCH /owner/onboarding/profile`, `media/brand`,
   `knowledge/import-website`, checked by method+path. Proof:
   `QA/verification/2026-12-04-studio-quick-setup-real-endpoints.md`.
-- **Hermes/T3: Antigravity off** — main `gemini-3-flash-preview`, `agy` disabled, T3 fallback
-  DeepSeek, vision Gemini. Proof: `QA/verification/2026-12-04-hermes-vision-gemini.md`.
+- **Hermes/T3: Antigravity gone** — plugin removed, picker cache cleared, gemini cooldown
+  reset; main `gemini-3-flash-preview`, T3 fallback DeepSeek. Proof:
+  `QA/verification/2026-12-04-hermes-only-antigravity-picker.md`.
 - **agy ACP image drop fixed:** `session/prompt` sends image blocks now; test 9 passed,
   mutation red (`78e956963c`).
 - **Chief new chat verified** on `deepseek-flash` (text + image); the old 1057-message
