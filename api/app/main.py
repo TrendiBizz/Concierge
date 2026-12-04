@@ -30,6 +30,7 @@ from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations
 from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, whatsapp_outbound, addons, onboarding_explore, form_builder, call_tracking, custom_fields, round_robin, workflow_templates
 from .social import recurring as social_recurring
 from . import engagement
+from . import crm_sync, crm_detect, crm_hubspot  # noqa: F401  (crm_hubspot registers its adapter)
 from . import chat_inbox, sms_inbox
 from . import owner_invites
 from . import install_requests
@@ -193,6 +194,7 @@ async def lifespan(_: FastAPI):
         asyncio.create_task(calendar_connection.run_forever(stop), name="calendar_worker"),
         asyncio.create_task(subscription.run_forever(stop), name="billing_grace_worker"),
         asyncio.create_task(portability.run_forever(stop), name="webhook_retry_worker"),
+        asyncio.create_task(crm_sync.run_forever(stop), name="crm_pull_worker"),
         asyncio.create_task(crawl_scheduler.run_forever(stop), name="crawl_scheduler_worker"),
         asyncio.create_task(invoices.run_forever(stop), name="recurring_invoice_worker"),
         asyncio.create_task(voicemail_drops.run_forever(stop), name="voicemail_drop_worker"),
@@ -293,6 +295,8 @@ app.include_router(api_keys.owner_router)
 app.include_router(api_keys.api_router)
 app.include_router(integrations.owner_router)
 app.include_router(integrations.callback_router)
+app.include_router(crm_sync.router)
+app.include_router(crm_detect.router)
 app.include_router(booking_links.owner_router)
 app.include_router(booking_links.public_router)
 app.include_router(media_studio.router)

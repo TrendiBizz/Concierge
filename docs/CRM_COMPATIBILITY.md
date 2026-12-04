@@ -1,15 +1,26 @@
-# CRM compatibility (audited and built 2026-12-05)
+# CRM compatibility (audited 2026-12-05, HubSpot connector built 2026-12-05)
 
-What really exists, not what we would like to say.
+What really exists, not what we would like to say. "native" = our own connector exists AND was tested. Say what the test was.
 
-| CRM | Level | Out of Concierge | Into Concierge |
-|---|---|---|---|
-| Xero | **native connector** | new customers -> Xero contacts; accepted quotes -> draft invoices (needs our Xero app credentials) | CSV import, write API |
-| ServiceM8 | **native connector** | enquiries -> ServiceM8 clients + Quote jobs (customer's own API key) | CSV import, write API |
-| Microsoft 365 Calendar | native connector | bookings written to the calendar | busy times read back |
-| HubSpot, Salesforce, Pipedrive, Zoho, Jobber | **bridge only** | signed webhook (10 event types) into the CRM's webhook trigger, or via Zapier/Make | write API (`POST /api/v1/contacts`, key scope `write`), CSV import of their own export |
-| any other CRM | bridge only | same signed webhook | same |
+| CRM | Level | Out of Concierge | Into Concierge | Tested against |
+|---|---|---|---|---|
+| HubSpot | **native, two-way** | contacts, enquiries + chats (notes), calls, bookings (meetings), accepted quotes (closed-won deals), to-dos (tasks); idempotent via `integration_links` | contacts changed in HubSpot polled every 5 min, last write wins, loop guard; CSV import; write API | **a fake HubSpot only. No live portal used.** Needs our HubSpot public-app id/secret (`HUBSPOT_CLIENT_ID/SECRET`); disabled without them |
+| Xero | native connector | new customers -> Xero contacts; accepted quotes -> draft invoices (needs our Xero app credentials) | CSV import, write API | fake |
+| ServiceM8 | native connector | enquiries -> ServiceM8 clients + Quote jobs (customer's own API key) | CSV import, write API | fake |
+| Microsoft 365 Calendar | native connector | bookings written to the calendar | busy times read back | fake |
+| Salesforce, Pipedrive, Zoho, Jobber | **bridge only** (connectors being built one at a time, in that order after HubSpot: Pipedrive, Zoho, Salesforce, Jobber) | signed webhook (10 event types) into the CRM's webhook trigger, or via Zapier/Make | write API (`POST /api/v1/contacts`, key scope `write`), CSV import of their own export | n/a |
+| any other CRM | bridge only | same signed webhook | same | n/a |
 
-Built today: per-CRM CSV column recognition on import (HubSpot, Salesforce, Pipedrive, Zoho, Xero, Jobber, ServiceM8, Google/Outlook-style), per-CRM CSV export (`GET /owner/export/contacts?format=csv&crm=hubspot|salesforce|pipedrive|zoho|xero|jobber|servicem8`), write API with idempotent upsert and CRM id links (`integration_links`), honest matrix at `GET /owner/integrations/crm-compatibility`.
+## HubSpot connector (what it does and does not)
+- Connect: `POST /owner/integrations/hubspot/connect` returns the HubSpot authorize URL (scopes `crm.objects.contacts.read/write`, `crm.objects.deals.write`); tokens are encrypted (crypto_vault) and never returned or logged. 409 until our app credentials exist.
+- Push: a record is created once and linked (`integration_links` kinds contact, note, call, meeting, deal, task). Reschedule/cancel/no-show PATCH the same meeting. A contact edited in Concierge is PATCHed once, then a field hash stops re-sends.
+- Pull: `crm_sync.run_forever` every 5 minutes (also `POST /owner/integrations/hubspot/sync-now`). Polling, not HubSpot webhooks. Cursor on `hs_lastmodifieddate`; a CRM edit older than our copy is ignored (last write wins); a record whose fields hash matches what we last synced is skipped (so our own push never echoes back).
+- Field mapping: `GET/PUT /owner/integrations/hubspot/mapping` (our fields email, phone, company, first_name, last_name -> HubSpot property names). Default is HubSpot's standard names. API only; no Studio screen yet.
+- Auto-detect (shared by all connectors): `GET /owner/integrations/crm-detect` ranks guesses from connected integrations, CRM ids we already hold, scripts/forms on their website (SSRF-safe fetch) and DNS records of their email/site domain (DNS-over-HTTPS); `POST /owner/integrations/crm-detect/confirm` records the owner's choice as a hint only. It never connects or sends anything.
 
-NOT built: native OAuth connectors for HubSpot/Salesforce/Pipedrive/Zoho/Jobber; automatic two-way sync (CRM-side edits reach us only if the CRM or Zapier/Make pushes them to the write API); a field-mapping screen (custom fields ignored); Tradify and Fergus (named in an old comment, never built). Building a native connector needs each vendor's developer app and review, which is Jo's call (time, not money).
+## Not built / not verified
+- Not run against a live HubSpot portal. UNVERIFIED (from HubSpot docs, not from a live call): association type ids (note 202, call 194, meeting 200, task 204, deal 3), the scopes needed for engagement objects, `dealstage: closedwon` on the default pipeline (a custom pipeline will fail and show in `last_error`), and the 409 "Existing ID" message format.
+- HubSpot pull covers contacts only (not deals/companies/engagements); no HubSpot webhooks; custom properties beyond the five mapped fields are ignored.
+- Owner free-text notes are not a Concierge object; only enquiry/chat messages become notes. Chats become a note on the first identified message, not one per turn.
+- Salesforce, Pipedrive, Zoho, Jobber native connectors; Studio screens for mapping/detect/connect; Tradify and Fergus.
+- Phase 2 ("use my CRM as the source of truth") is not designed or built; Jo decides after all five connectors.

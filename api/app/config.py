@@ -244,6 +244,8 @@ class Settings(BaseSettings):
     ms_client_id: str = ""            # Microsoft 365 / Outlook Calendar (Entra app registration)
     ms_client_secret: str = ""
     ms_tenant: str = "common"
+    hubspot_client_id: str = ""       # HubSpot public app (developers.hubspot.com); connector stays disabled until both are set
+    hubspot_client_secret: str = ""
     # ServiceM8 uses customer API keys; Xero and Microsoft 365 use OAuth.
     # N10 remainder: Gmail send-as OAuth (disabled until credentials are supplied).
     gmail_oauth_client_id: str = ""

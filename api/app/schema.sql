@@ -997,6 +997,9 @@ CREATE TABLE IF NOT EXISTS integration_links (
     PRIMARY KEY (tenant_id, provider, kind, local_key)
 );
 
+-- Per-tenant connector settings: field mapping and the pull cursor (CRM connectors, 2026-12-05).
+ALTER TABLE tenant_integrations ADD COLUMN IF NOT EXISTS settings jsonb NOT NULL DEFAULT '{}'::jsonb;
+
 -- A B2B enquiry carries a company as well as a person. Storing only the person lost half of what
 -- the customer told us in their own signature.
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS company text NOT NULL DEFAULT '';

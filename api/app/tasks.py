@@ -54,6 +54,14 @@ async def create(
         tenant_id, lead_id, clean_title(title), (notes or "")[:2000], due_at, kind, source,
         case_id, message_key,
     )
+    try:  # a to-do goes to a connected CRM too; never lets that break creating it
+        from . import events as _events, integrations
+        _events.spawn(integrations.dispatch(tenant_id, "task.created", {
+            "task_id": str(row["id"]), "title": row["title"], "notes": row["notes"],
+            "due_at": row["due_at"].isoformat() if row["due_at"] else None,
+            "case_id": str(case_id) if case_id else ""}))
+    except Exception:
+        pass
     return dict(row)
 
 

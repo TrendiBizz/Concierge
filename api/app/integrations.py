@@ -33,8 +33,8 @@ log = logging.getLogger("concierge.integrations")
 owner_router = APIRouter(prefix="/owner/integrations", tags=["integrations"])
 callback_router = APIRouter(prefix="/integrations", tags=["integrations"])
 
-PROVIDERS = ("xero", "m365", "servicem8")
-LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8"}
+PROVIDERS = ("xero", "m365", "servicem8", "hubspot")
+LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot"}
 XERO_SCOPES = "offline_access accounting.contacts accounting.transactions"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
 SERVICEM8 = "https://api.servicem8.com/api_1.0"
@@ -47,6 +47,7 @@ def available() -> dict[str, dict]:
         "xero": (bool(s.xero_client_id and s.xero_client_secret), "oauth", "needs Xero app client id/secret"),
         "m365": (bool(s.ms_client_id and s.ms_client_secret), "oauth", "needs Microsoft Entra app client id/secret"),
         "servicem8": (True, "api_key", ""),  # the customer pastes their own ServiceM8 API key
+        "hubspot": (bool(s.hubspot_client_id and s.hubspot_client_secret), "oauth", "needs HubSpot app client id/secret"),
     }
     return {p: {"label": LABELS[p], "enabled": ok, "method": method,
                 "unavailable_reason": "" if ok else reason}
@@ -143,6 +144,10 @@ def _oauth_cfg(provider: str) -> dict:
         return {"auth": "https://login.xero.com/identity/connect/authorize",
                 "token": "https://identity.xero.com/connect/token", "scopes": XERO_SCOPES,
                 "id": s.xero_client_id, "secret": s.xero_client_secret}
+    if provider == "hubspot":
+        from .crm_hubspot import SCOPES as HS_SCOPES
+        return {"auth": "https://app.hubspot.com/oauth/authorize", "token": "https://api.hubapi.com/oauth/v1/token",
+                "scopes": HS_SCOPES, "id": s.hubspot_client_id, "secret": s.hubspot_client_secret}
     base = f"https://login.microsoftonline.com/{s.ms_tenant}/oauth2/v2.0"
     return {"auth": base + "/authorize", "token": base + "/token", "scopes": MS_SCOPES,
             "id": s.ms_client_id, "secret": s.ms_client_secret}
@@ -177,6 +182,11 @@ async def complete_oauth(tenant_id, provider: str, code: str) -> None:
             raise RuntimeError("No Xero organisation was authorised")
         creds["xero_tenant_id"] = conns[0]["tenantId"]
         account = conns[0].get("tenantName", "")
+    if provider == "hubspot":
+        resp = await http("GET", "https://api.hubapi.com/oauth/v1/access-tokens/" + creds["access_token"])
+        info = resp.json() if resp.status_code == 200 else {}
+        account = str(info.get("hub_domain") or info.get("hub_id") or "HubSpot")
+        creds["hub_id"] = str(info.get("hub_id", ""))
     await _save(tenant_id, provider, creds, account=account)
 
 
@@ -191,7 +201,7 @@ async def _fresh(tenant_id, provider: str) -> dict:
         if not row or row["status"] != "connected":
             raise RuntimeError("not connected")
         creds = _creds(row)
-        if provider in ("xero", "m365") and creds.get("expires_at", 0) <= time.time():
+        if provider in ("xero", "m365", "hubspot") and creds.get("expires_at", 0) <= time.time():
             new = await _token_call(provider, {"grant_type": "refresh_token", "refresh_token": creds["refresh_token"]})
             creds.update({k: v for k, v in new.items() if v})
             await _save(tenant_id, provider, creds)
@@ -349,7 +359,12 @@ async def _servicem8(tenant_id, event: str, p: dict) -> None:
         await _set_link(tenant_id, "servicem8", "job", lead, r.headers.get("x-record-uuid", ""))
 
 
-CONNECTORS = {"xero": _xero, "m365": _m365, "servicem8": _servicem8}
+async def _hubspot(tenant_id, event: str, p: dict) -> None:
+    from . import crm_hubspot  # lazy: crm_hubspot imports this module
+    await crm_hubspot.push(tenant_id, event, p)
+
+
+CONNECTORS = {"xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
 
 
 async def dispatch(tenant_id, event: str, payload: dict) -> None:
@@ -398,16 +413,18 @@ CRM_SUPPORT = {
     "servicem8": {"label": "ServiceM8", "level": "native", "out": "enquiries become ServiceM8 clients and Quote jobs (customer pastes their API key)",
                   "in": "CSV import; write API", "csv": True},
     "m365": {"label": "Microsoft 365 Calendar", "level": "native", "out": "bookings written to the calendar", "in": "calendar busy times read back", "csv": False},
-    "hubspot": {"label": "HubSpot", "level": "bridge", "out": "signed webhook to a HubSpot workflow/webhook trigger, or Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "hubspot": {"label": "HubSpot", "level": "native", "out": "contacts, enquiries and chats (notes), calls, bookings (meetings), accepted quotes (closed-won deals) and to-dos (tasks) pushed to HubSpot (needs our HubSpot app credentials; tested against a fake HubSpot only)",
+                "in": "contacts changed in HubSpot polled every 5 minutes into Concierge, last write wins; CSV import; write API", "csv": True, "two_way": True},
     "salesforce": {"label": "Salesforce", "level": "bridge", "out": "signed webhook via Zapier/Make/Flow", "in": "write API; CSV import", "csv": True},
     "pipedrive": {"label": "Pipedrive", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "zoho": {"label": "Zoho CRM", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "jobber": {"label": "Jobber", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "other": {"label": "Any other CRM", "level": "bridge", "out": "signed webhook (10 event types) or Zapier/Make", "in": "write API; CSV import", "csv": False},
 }
-CRM_NOT_BUILT = ["No native OAuth connector for HubSpot, Salesforce, Pipedrive, Zoho or Jobber (we have not built or tested one).",
-                 "No automatic two-way sync: a change made inside the CRM reaches us only if the CRM (or Zapier/Make) pushes it to the write API.",
-                 "No field-mapping screen: CSV import recognises each CRM's standard column names; custom fields are ignored."]
+CRM_NOT_BUILT = ["No native connector yet for Salesforce, Pipedrive, Zoho or Jobber (being built one at a time). HubSpot is built and tested against a fake HubSpot only, not a live portal.",
+                 "Two-way sync exists for HubSpot only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
+                 "HubSpot has a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
+                 "Owner free-text notes are not a separate Concierge object, so only enquiry/chat messages are written as notes."]
 
 
 @owner_router.get("/crm-compatibility")
@@ -436,7 +453,7 @@ async def list_integrations(user: dict = Depends(owner_auth.current_user)):
 async def connect(provider: str, user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "owner")
     _require(provider)
-    if provider not in ("xero", "m365"):
+    if provider not in ("xero", "m365", "hubspot"):
         raise HTTPException(400, "This integration connects with an API key, not a sign-in")
     return {"authorize_url": authorize_url(user["tenant_id"], provider)}
 
@@ -466,7 +483,7 @@ async def disconnect(provider: str, user: dict = Depends(owner_auth.current_user
 
 @callback_router.get("/{provider}/callback")
 async def oauth_callback(provider: str, code: str = Query(""), state: str = Query(""), error: str = Query("")):
-    if provider not in ("xero", "m365"):
+    if provider not in ("xero", "m365", "hubspot"):
         raise HTTPException(404, "Unknown integration")
     _require(provider)
     tenant_id = read_state(state, provider)
