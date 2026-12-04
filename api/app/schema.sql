@@ -1916,3 +1916,30 @@ CREATE TABLE IF NOT EXISTS contracts (
     created_at   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS contracts_tenant_idx ON contracts(tenant_id, created_at DESC);
+
+-- Voicemail drops (consent-gated, off unless VOICEMAIL_DROPS_ENABLED), 2026-12-05.
+CREATE TABLE IF NOT EXISTS voicemail_recordings (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id  uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name       text NOT NULL,
+    script     text NOT NULL DEFAULT '',
+    audio_url  text NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS voicemail_drops (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id     uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    lead_id       uuid REFERENCES leads(id) ON DELETE SET NULL,
+    recording_id  uuid NOT NULL REFERENCES voicemail_recordings(id) ON DELETE CASCADE,
+    to_number     text NOT NULL,
+    status        text NOT NULL DEFAULT 'queued',
+    reason        text NOT NULL DEFAULT '',
+    source        text NOT NULL DEFAULT 'owner',
+    call_sid      text NOT NULL DEFAULT '',
+    answered_by   text NOT NULL DEFAULT '',
+    scheduled_for timestamptz NOT NULL,
+    placed_at     timestamptz,
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS voicemail_drops_due_idx ON voicemail_drops(scheduled_for) WHERE status='queued';
+CREATE INDEX IF NOT EXISTS voicemail_drops_tenant_idx ON voicemail_drops(tenant_id, to_number, created_at DESC);

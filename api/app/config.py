@@ -260,6 +260,7 @@ class Settings(BaseSettings):
     # Tier 2 (H2/H10): disabled by default until explicitly enabled.
     gbp_reviews_enabled: bool = False
     outbound_ai_calls_enabled: bool = False
+    voicemail_drops_enabled: bool = False   # dials real phones; keep false until Jo says go (consent/legal review + Twilio spend)
     unsubscribe_secret: str = ""      # signs unsubscribe links; falls back to ADMIN_TOKEN
     campaign_max_recipients: int = 200
     campaign_cooldown_days: int = 30    # nobody is messaged by two campaigns inside this window

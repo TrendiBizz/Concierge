@@ -2,7 +2,7 @@
 
 Triggers: lead_created, appointment_booked, appointment_completed, appointment_cancelled, appointment_no_show,
 missed_call, quote_accepted, tag_added. Conditions (optional): score_labels (lead_created only), tag (tag_added only).
-Actions (max 5): sms, email, task, owner_alert, add_tag (immediate, never re-triggers workflows), each with delay_minutes (0..43200).
+Actions (max 5): sms, email, task, owner_alert, voicemail_drop (text = recording name; queued only, consent-gated), add_tag (immediate, never re-triggers workflows), each with delay_minutes (0..43200).
 `draft` turns a plain-English description into a workflow for the owner to review; it never saves or sends.
 Safety: customer messages only go to people with consent_contact, only through the outbox (so STOP,
 suppression and sms_enabled rules apply), and every send is deduped per (workflow, subject, step), so a
@@ -32,7 +32,7 @@ APPT_TRIGGERS = tuple(t for t in TRIGGERS if t.startswith("appointment_"))
 
 
 class Action(BaseModel):
-    type: Literal["sms", "email", "task", "owner_alert", "add_tag"]
+    type: Literal["sms", "email", "task", "owner_alert", "add_tag", "voicemail_drop"]
     text: str = Field(min_length=1, max_length=600)
     subject: str = Field(default="", max_length=150)
     delay_minutes: int = Field(default=0, ge=0, le=43200)
@@ -85,6 +85,8 @@ async def _do(tenant: dict, wf, i: int, a: dict, trigger: str, subject: dict) ->
     kind = "workflow"
     if a["type"] == "add_tag":
         return await _add_tag(tenant, subject, text)
+    if a["type"] == "voicemail_drop":
+        return await _voicemail_drop(tenant, lead_id, text, key)
     if a["type"] == "sms":
         to = _sms_target(tenant, subject.get("phone") or "", bool(subject.get("consent_contact")))
         return bool(to) and await outbox.enqueue(tenant["id"], kind, "sms", to, f"{text} Reply STOP to opt out.",
@@ -115,6 +117,21 @@ async def _add_tag(tenant: dict, subject: dict, tag: str) -> bool:
         return False
     return bool(await db.pool().fetchval(
         "INSERT INTO contact_tags(tenant_id,case_id,tag) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING 1", tenant["id"], case["id"], tag))
+
+
+async def _voicemail_drop(tenant: dict, lead_id, recording_name: str, key: str) -> bool:
+    """Queue a drop of the recording named in `text`. Same consent/opt-out/frequency gates as a manual drop; skips quietly if they fail."""
+    from . import voicemail_drops
+    if not lead_id or await db.pool().fetchval("SELECT 1 FROM voicemail_drops WHERE tenant_id=$1 AND source=$2", tenant["id"], key):
+        return False
+    rec = await db.pool().fetchval("SELECT id FROM voicemail_recordings WHERE tenant_id=$1 AND lower(name)=lower($2)", tenant["id"], recording_name.strip())
+    if not rec:
+        return False
+    try:
+        await voicemail_drops.queue(tenant, lead_id, rec, source=key)
+        return True
+    except HTTPException:
+        return False
 
 
 async def fire_tag_added(tenant_id, case_id, tag: str) -> int:

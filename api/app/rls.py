@@ -84,6 +84,8 @@ TENANT_RLS_TABLES: tuple[str, ...] = (
     "contact_tags",
     "outbound_ai_calls",
     "contracts",
+    "voicemail_recordings",
+    "voicemail_drops",
 )
 
 
