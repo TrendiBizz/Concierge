@@ -1999,3 +1999,6 @@ CREATE TABLE IF NOT EXISTS gift_card_ledger (
     created_by   text NOT NULL DEFAULT '',
     created_at   timestamptz NOT NULL DEFAULT now()
 );
+
+-- Newsletter builder: block content for an email campaign (NULL = ordinary text campaign), 2026-12-05.
+ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS blocks jsonb;

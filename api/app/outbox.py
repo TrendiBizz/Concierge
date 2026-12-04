@@ -281,6 +281,12 @@ async def _deliver(row: dict) -> None:
                 html_body = await engagement.render_html(row["id"], row["tenant_id"], body)
             except Exception:  # noqa: BLE001 - a tracking fault must never cost the email
                 log.warning("could not build tracked links for outbox row %s", row["id"])
+        if row["kind"] == "campaign" and row.get("campaign_id"):
+            try:   # newsletter built from blocks: send its HTML (links tracked when tracking is on) instead of the plain-text alternative
+                from . import newsletter
+                html_body = await newsletter.html_for_outbox_row(row, tenant) or html_body
+            except Exception:  # noqa: BLE001 - never cost the email
+                log.warning("could not build newsletter html for outbox row %s", row["id"])
         await mailer.send_email(
             row["to_addr"], row["subject"] or f"Message from {tenant['name']}", body, headers,
             from_name=tenant.get("name") or None, html=html_body, **extra,
