@@ -122,8 +122,11 @@ def test_a_stale_build_shows_a_message_not_a_blank_page():
     Reported on the Social tab: clicking it left an empty dark page with no explanation.
     """
     main = read("main.tsx")
+    guard = read("chunkReload.ts")
     assert "vite:preloadError" in main, "a stale chunk must trigger one reload"
-    assert "sessionStorage" in main, "and must not reload in a loop"
+    # The one-reload window moved into chunkReload.ts when the guard was shared with the
+    # ErrorBoundary (2026-12-04); main.tsx only wires the Vite hook to it.
+    assert "sessionStorage" in guard, "and must not reload in a loop"
     boundary = read("ErrorBoundary.tsx")
     assert "getDerivedStateFromError" in boundary
     assert "Reload the page" in boundary

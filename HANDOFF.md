@@ -99,7 +99,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
   `deepseek-flash`; handshake `image: true`. Relaunch T3 once. Proof:
   `QA/verification/2026-12-04-t3-image-prompt-capability.md`.
 - **Studio first screen:** Setup opens when needed; Home has a Start here checklist; header no
-  longer clips. Busy buttons spin and count seconds (`DNU-871g`). Proof:
+  longer clips. Busy buttons spin and count seconds (`reePiJYJ`). Proof:
   `QA/verification/2026-12-04-studio-first-screen-and-header.md`,
   `QA/verification/2026-12-04-studio-busy-spinner.md`.
 
