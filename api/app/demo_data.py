@@ -61,7 +61,7 @@ LEADS = [
     ("Nathan Reid", "", "chat", "new", 0, "Do you cover Hibiscus Coast and do you do roof inspections?", "We do cover the Coast. Inspections are $150, free if we do the work.", ["Residential"]),
 ]
 # spread over the last 30 days, newest first
-DAYS = [0, 1, 2, 6, 3, 0, 9, 0, 11, 5, 4, 14, 12, 1, 7, 16, 18, 10, 0, 20, 23, 15, 26, 0]
+DAYS = [0, 1, 2, 6, 3, 0, 9, 0, 11, 5, 4, 14, 12, 1, 7, 16, 18, 10, 0, 33, 38, 15, 44, 0]
 
 # appointments: (lead index, days from today (neg = past), hour, status, note)
 APPTS = [
@@ -180,7 +180,7 @@ async def seed(tenant: dict) -> dict:
                 "INSERT INTO leads(tenant_id,conversation_id,name,company,email,phone,message,channel,source_key,"
                 "status,value_cents,created_at,updated_at,consent_contact,notes,won_at,lost_at,lost_reason) "
                 "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::text,$11,$12::timestamptz,$12::timestamptz,true,'Sample data',"
-                "CASE WHEN $10::text='won' THEN $12::timestamptz END, CASE WHEN $10::text='lost' THEN $12::timestamptz END, "
+                "CASE WHEN $10::text='won' THEN LEAST(now(), $12::timestamptz + interval '4 days') END, CASE WHEN $10::text='lost' THEN $12::timestamptz END, "
                 "CASE WHEN $10::text='lost' THEN 'Chose another builder' ELSE '' END) RETURNING id",
                 tid, conv["id"], name, company, email, phone, inbound, channel, f"{MARK}{i}", status, value * 100, when)
             lead_ids.append(lead_id)
@@ -237,7 +237,7 @@ async def seed(tenant: dict) -> dict:
                                "VALUES($1,$2,$3,'+6498005500',$4,$5,$6)", sid, tid, who, cstatus, started, started + timedelta(minutes=mins))
             if cstatus == "no-answer":
                 await conn.execute("INSERT INTO missed_call_recoveries(call_sid,tenant_id,contact,status,reason,day,created_at) "
-                                   "VALUES($1,$2,$3,$4,$5,$6,$7)", sid, tid, who, "sent" if n % 2 == 0 else "queued",
+                                   "VALUES($1,$2,$3,$4,$5,$6,$7)", sid, tid, who, "queued" if n == 7 else "sent",
                                    "Sample missed-call text-back", started.date(), started)
             else:
                 await conn.execute("INSERT INTO call_insights(call_sid,tenant_id,summary,outcome,sentiment,next_step,model) "

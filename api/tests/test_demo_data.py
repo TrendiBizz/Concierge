@@ -52,7 +52,7 @@ def test_seed_fills_every_crm_table_keeps_real_rows_and_is_repeatable():
             assert await demo_data.has_sample_data(t["id"])
             d = await dashboard.build(t["id"], 30)
             o = d["opportunities"]
-            assert o["total"] >= 20 and o["won"] > 0 and o["lost"] > 0 and o["conversion_rate"] > 0 and o["open_value_cents"] > 0
+            assert o["total"] >= 20 and o["previous_total"] > 0 and o["avg_sales_days"] > 0 and o["won"] > 0 and o["lost"] > 0 and o["conversion_rate"] > 0 and o["open_value_cents"] > 0
             assert o["lost_reasons"] and o["sources"] and len(o["stages"]) == 5
             assert set(d["appointments"]["by_status"]) == {"booked", "completed", "no_show", "cancelled"}
             assert d["appointments"]["no_show_rate"] > 0 and d["calls"]["missed"] == 4 and d["calls"]["texted_back"] > 0
