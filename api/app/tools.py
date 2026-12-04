@@ -61,6 +61,16 @@ TOOL_SPECS: list[dict] = [
                     "type": "string",
                     "description": "What they want: product, quantity, question, or follow-up action",
                 },
+                "category": {
+                    "type": "string", "enum": ["question", "quote", "booking", "complaint", "callback", "other"],
+                    "description": "What this enquiry is. Use complaint for any unhappy customer or problem with past work.",
+                },
+                "contact_preference": {
+                    "type": "string", "enum": ["call", "sms", "email"],
+                    "description": "How the visitor asked to be contacted, if they said (call me, text me, email me)",
+                },
+                "callback_requested": {"type": "boolean", "description": "True if they asked for someone to call them back"},
+                "callback_when": {"type": "string", "description": "When they want the call or reply, in their words (e.g. tomorrow after 3pm)"},
                 "consent_to_contact": {
                     "type": "boolean",
                     "description": "True only if the visitor agreed to be texted or emailed by the business",
@@ -178,6 +188,15 @@ def voice_tools(tenant: dict, *, website=False) -> list[dict]:
     ]
 
 
+async def _record_request(tenant: dict, lead: dict, args: dict, message: str) -> None:
+    """Store what the visitor asked for (complaint, callback, text/email back) and make the owner work it implies."""
+    from . import intent
+    await intent.apply(
+        tenant, lead, text=message, category=str(args.get("category") or ""),
+        contact_preference=str(args.get("contact_preference") or ""),
+        callback_requested=bool(args.get("callback_requested")), callback_when=str(args.get("callback_when") or "").strip())
+
+
 async def _capture_lead(tenant: dict, args: dict, ctx: dict) -> dict:
     settings = get_settings()
     name = str(args.get("name") or "").strip()[:120]
@@ -255,6 +274,7 @@ async def _capture_lead(tenant: dict, args: dict, ctx: dict) -> dict:
             except Exception:
                 pass
             await automation.lead_followup(tenant, existing)
+            await _record_request(tenant, existing, args, message)
             ctx["lead_captured"] = True
             return {"ok": True, "note": "Enquiry updated in the CRM. The team can follow up."}
 
@@ -285,6 +305,7 @@ async def _capture_lead(tenant: dict, args: dict, ctx: dict) -> dict:
     if case_id and row:
         await db.pool().execute("UPDATE leads SET case_id=$2 WHERE id=$1", row["id"], case_id)
         row = dict(row, case_id=case_id)
+    await _record_request(tenant, dict(row), args, message)
     await automation.on_lead_created(tenant, dict(row))
     ctx["lead_captured"] = True
     return {"ok": True, "note": "Lead saved. Tell the visitor the team will be in touch."}

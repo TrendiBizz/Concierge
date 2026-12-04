@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from . import automation, casetimeline, db, email_signature, identity, enquiry_alerts, scoring, tasks
+from . import automation, casetimeline, db, email_signature, identity, enquiry_alerts, intent, scoring, tasks
 
 
 async def capture(tenant: dict, channel: str, source: str, message: str, *,
@@ -111,6 +111,8 @@ async def capture(tenant: dict, channel: str, source: str, message: str, *,
         )
 
     lead = dict(row)
+    # What they asked for (callback, text or email back, complaint) becomes data and owner work, on every channel.
+    await intent.apply(tenant, lead, text=message)
     message_key = f"{channel}:{original_key}"
     if created:
         from . import portability  # lazy: portability imports casetimeline, which imports us indirectly

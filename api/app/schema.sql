@@ -1887,3 +1887,9 @@ ALTER TABLE tenant_users ADD COLUMN IF NOT EXISTS in_rotation boolean NOT NULL D
 
 -- Voicemail delivery: how the owner wants a voicemail (as words) sent to them. auto = the usual alert route (email first). 2026-12-04.
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS voicemail_delivery text NOT NULL DEFAULT 'auto' CHECK (voicemail_delivery IN ('auto','email','sms'));
+
+-- What the customer actually asked for, kept as data (not only buried in the message text). 2026-12-04.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT '';            -- question|quote|booking|complaint|callback|other
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS contact_preference text NOT NULL DEFAULT '';  -- call|sms|email
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS callback_requested boolean NOT NULL DEFAULT false;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS callback_when text NOT NULL DEFAULT '';
