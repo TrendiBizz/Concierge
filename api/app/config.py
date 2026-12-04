@@ -246,6 +246,8 @@ class Settings(BaseSettings):
     ms_tenant: str = "common"
     hubspot_client_id: str = ""       # HubSpot public app (developers.hubspot.com); connector stays disabled until both are set
     hubspot_client_secret: str = ""
+    pipedrive_client_id: str = ""     # Pipedrive OAuth app (Developer Hub)
+    pipedrive_client_secret: str = ""
     # ServiceM8 uses customer API keys; Xero and Microsoft 365 use OAuth.
     # N10 remainder: Gmail send-as OAuth (disabled until credentials are supplied).
     gmail_oauth_client_id: str = ""

@@ -33,8 +33,8 @@ log = logging.getLogger("concierge.integrations")
 owner_router = APIRouter(prefix="/owner/integrations", tags=["integrations"])
 callback_router = APIRouter(prefix="/integrations", tags=["integrations"])
 
-PROVIDERS = ("xero", "m365", "servicem8", "hubspot")
-LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot"}
+PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive")
+LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot", "pipedrive": "Pipedrive"}
 XERO_SCOPES = "offline_access accounting.contacts accounting.transactions"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
 SERVICEM8 = "https://api.servicem8.com/api_1.0"
@@ -48,6 +48,7 @@ def available() -> dict[str, dict]:
         "m365": (bool(s.ms_client_id and s.ms_client_secret), "oauth", "needs Microsoft Entra app client id/secret"),
         "servicem8": (True, "api_key", ""),  # the customer pastes their own ServiceM8 API key
         "hubspot": (bool(s.hubspot_client_id and s.hubspot_client_secret), "oauth", "needs HubSpot app client id/secret"),
+        "pipedrive": (bool(s.pipedrive_client_id and s.pipedrive_client_secret), "oauth", "needs Pipedrive app client id/secret"),
     }
     return {p: {"label": LABELS[p], "enabled": ok, "method": method,
                 "unavailable_reason": "" if ok else reason}
@@ -144,6 +145,9 @@ def _oauth_cfg(provider: str) -> dict:
         return {"auth": "https://login.xero.com/identity/connect/authorize",
                 "token": "https://identity.xero.com/connect/token", "scopes": XERO_SCOPES,
                 "id": s.xero_client_id, "secret": s.xero_client_secret}
+    if provider == "pipedrive":
+        return {"auth": "https://oauth.pipedrive.com/oauth/authorize", "token": "https://oauth.pipedrive.com/oauth/token",
+                "scopes": "", "id": s.pipedrive_client_id, "secret": s.pipedrive_client_secret}
     if provider == "hubspot":
         from .crm_hubspot import SCOPES as HS_SCOPES
         return {"auth": "https://app.hubspot.com/oauth/authorize", "token": "https://api.hubapi.com/oauth/v1/token",
@@ -162,12 +166,18 @@ def authorize_url(tenant_id, provider: str) -> str:
 
 async def _token_call(provider: str, data: dict) -> dict:
     c = _oauth_cfg(provider)
-    resp = await http("POST", c["token"], data={**data, "client_id": c["id"], "client_secret": c["secret"]})
+    if provider == "pipedrive":   # Pipedrive wants HTTP Basic client auth, not credentials in the body
+        resp = await http("POST", c["token"], data=data, auth=(c["id"], c["secret"]))
+    else:
+        resp = await http("POST", c["token"], data={**data, "client_id": c["id"], "client_secret": c["secret"]})
     if resp.status_code >= 300:
         raise RuntimeError(f"{LABELS[provider]} token request failed (HTTP {resp.status_code})")
     tok = resp.json()
-    return {"access_token": tok["access_token"], "refresh_token": tok.get("refresh_token", ""),
-            "expires_at": int(time.time()) + int(tok.get("expires_in", 1800)) - 60}
+    out = {"access_token": tok["access_token"], "refresh_token": tok.get("refresh_token", ""),
+           "expires_at": int(time.time()) + int(tok.get("expires_in", 1800)) - 60}
+    if tok.get("api_domain"):
+        out["api_domain"] = tok["api_domain"]
+    return out
 
 
 async def complete_oauth(tenant_id, provider: str, code: str) -> None:
@@ -187,6 +197,11 @@ async def complete_oauth(tenant_id, provider: str, code: str) -> None:
         info = resp.json() if resp.status_code == 200 else {}
         account = str(info.get("hub_domain") or info.get("hub_id") or "HubSpot")
         creds["hub_id"] = str(info.get("hub_id", ""))
+    if provider == "pipedrive":
+        resp = await http("GET", creds.get("api_domain", "") + "/v1/users/me",
+                          headers={"Authorization": "Bearer " + creds["access_token"]})
+        me = (resp.json().get("data") or {}) if resp.status_code == 200 else {}
+        account = str(me.get("company_name") or me.get("company_domain") or "Pipedrive")
     await _save(tenant_id, provider, creds, account=account)
 
 
@@ -201,7 +216,7 @@ async def _fresh(tenant_id, provider: str) -> dict:
         if not row or row["status"] != "connected":
             raise RuntimeError("not connected")
         creds = _creds(row)
-        if provider in ("xero", "m365", "hubspot") and creds.get("expires_at", 0) <= time.time():
+        if provider in ("xero", "m365", "hubspot", "pipedrive") and creds.get("expires_at", 0) <= time.time():
             new = await _token_call(provider, {"grant_type": "refresh_token", "refresh_token": creds["refresh_token"]})
             creds.update({k: v for k, v in new.items() if v})
             await _save(tenant_id, provider, creds)
@@ -364,7 +379,12 @@ async def _hubspot(tenant_id, event: str, p: dict) -> None:
     await crm_hubspot.push(tenant_id, event, p)
 
 
-CONNECTORS = {"xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
+async def _pipedrive(tenant_id, event: str, p: dict) -> None:
+    from . import crm_pipedrive
+    await crm_pipedrive.push(tenant_id, event, p)
+
+
+CONNECTORS = {"pipedrive": _pipedrive, "xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
 
 
 async def dispatch(tenant_id, event: str, payload: dict) -> None:
@@ -416,14 +436,15 @@ CRM_SUPPORT = {
     "hubspot": {"label": "HubSpot", "level": "native", "out": "contacts, enquiries and chats (notes), calls, bookings (meetings), accepted quotes (closed-won deals) and to-dos (tasks) pushed to HubSpot (needs our HubSpot app credentials; tested against a fake HubSpot only)",
                 "in": "contacts changed in HubSpot polled every 5 minutes into Concierge, last write wins; CSV import; write API", "csv": True, "two_way": True},
     "salesforce": {"label": "Salesforce", "level": "bridge", "out": "signed webhook via Zapier/Make/Flow", "in": "write API; CSV import", "csv": True},
-    "pipedrive": {"label": "Pipedrive", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "pipedrive": {"label": "Pipedrive", "level": "native", "out": "contacts (company as organisation), enquiries as leads, chats as notes, calls/bookings/to-dos as activities, accepted quotes as won deals (needs our Pipedrive app credentials; tested against a fake Pipedrive only)",
+                  "in": "persons changed in Pipedrive polled every 5 minutes, last write wins; CSV import; write API", "csv": True, "two_way": True},
     "zoho": {"label": "Zoho CRM", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "jobber": {"label": "Jobber", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "other": {"label": "Any other CRM", "level": "bridge", "out": "signed webhook (10 event types) or Zapier/Make", "in": "write API; CSV import", "csv": False},
 }
-CRM_NOT_BUILT = ["No native connector yet for Salesforce, Pipedrive, Zoho or Jobber (being built one at a time). HubSpot is built and tested against a fake HubSpot only, not a live portal.",
-                 "Automatic two-way sync exists for HubSpot only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
-                 "HubSpot has a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
+CRM_NOT_BUILT = ["No native connector yet for Zoho, Salesforce or Jobber (being built one at a time). HubSpot and Pipedrive are built and tested against fakes only, not live accounts.",
+                 "Automatic two-way sync exists for HubSpot and Pipedrive only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
+                 "HubSpot and Pipedrive have a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
                  "Owner free-text notes are not a separate Concierge object, so only enquiry/chat messages are written as notes."]
 
 
@@ -453,7 +474,7 @@ async def list_integrations(user: dict = Depends(owner_auth.current_user)):
 async def connect(provider: str, user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "owner")
     _require(provider)
-    if provider not in ("xero", "m365", "hubspot"):
+    if provider not in ("xero", "m365", "hubspot", "pipedrive"):
         raise HTTPException(400, "This integration connects with an API key, not a sign-in")
     return {"authorize_url": authorize_url(user["tenant_id"], provider)}
 
@@ -483,7 +504,7 @@ async def disconnect(provider: str, user: dict = Depends(owner_auth.current_user
 
 @callback_router.get("/{provider}/callback")
 async def oauth_callback(provider: str, code: str = Query(""), state: str = Query(""), error: str = Query("")):
-    if provider not in ("xero", "m365", "hubspot"):
+    if provider not in ("xero", "m365", "hubspot", "pipedrive"):
         raise HTTPException(404, "Unknown integration")
     _require(provider)
     tenant_id = read_state(state, provider)

@@ -30,7 +30,7 @@ from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations
 from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, whatsapp_outbound, addons, onboarding_explore, form_builder, call_tracking, custom_fields, round_robin, workflow_templates
 from .social import recurring as social_recurring
 from . import engagement
-from . import crm_sync, crm_detect, crm_hubspot  # noqa: F401  (crm_hubspot registers its adapter)
+from . import crm_sync, crm_detect, crm_hubspot, crm_pipedrive  # noqa: F401  (crm_hubspot registers its adapter)
 from . import chat_inbox, sms_inbox
 from . import owner_invites
 from . import install_requests

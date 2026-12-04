@@ -33,6 +33,13 @@ OUR_FIELDS = ("email", "phone", "company", "first_name", "last_name")
 PROP_RE = re.compile(r"^[a-z][a-z0-9_]{0,99}$")
 PULL_PAGES_PER_TICK = 5
 ADAPTERS: dict[str, object] = {}
+_CONTACT_LOCKS: dict[tuple[str, str], asyncio.Lock] = {}
+
+
+def contact_lock(tenant_id, provider: str) -> asyncio.Lock:
+    """customer.created and customer.enquiry fire back to back for one person; without this both
+    search, find nothing, and create the contact twice in the CRM."""
+    return _CONTACT_LOCKS.setdefault((str(tenant_id), provider), asyncio.Lock())
 
 
 def register(adapter) -> None:

@@ -60,7 +60,12 @@ def _props(mapping: dict, name: str, email: str, phone: str, company: str) -> di
     return {mapping[k]: v for k, v in vals.items() if v}
 
 
-async def _ensure_contact(tenant_id, p: dict, *, create_stage: str = "") -> str | None:
+async def _ensure_contact(tenant_id, p: dict, **kw) -> str | None:
+    async with crm_sync.contact_lock(tenant_id, provider):
+        return await _ensure_contact_unlocked(tenant_id, p, **kw)
+
+
+async def _ensure_contact_unlocked(tenant_id, p: dict, *, create_stage: str = "") -> str | None:
     """The HubSpot contact for this person: linked, found by email/phone, or created. Idempotent; a
     changed record is PATCHed once, then the hash guard keeps it from being re-sent."""
     email, phone = (p.get("email") or "").strip(), (p.get("phone") or "").strip()
