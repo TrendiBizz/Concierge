@@ -1820,3 +1820,20 @@ ALTER TABLE invoices ADD COLUMN IF NOT EXISTS schedule_id uuid;
 -- Reviews: owner can log reviews by hand and choose which show on the website widget, 2026-12-04.
 ALTER TABLE gbp_reviews ADD COLUMN IF NOT EXISTS show_on_site boolean NOT NULL DEFAULT false;
 ALTER TABLE gbp_reviews ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'google';
+
+-- Recurring social posts: each due date makes ONE draft for the owner to approve; never publishes by itself. 2026-12-04.
+CREATE TABLE IF NOT EXISTS social_series (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_slug text NOT NULL REFERENCES social_customers(slug) ON DELETE CASCADE,
+    content       text NOT NULL,
+    link          text NOT NULL DEFAULT '',
+    hashtags      text NOT NULL DEFAULT '',
+    account_ids   jsonb NOT NULL DEFAULT '[]'::jsonb,
+    every         text NOT NULL CHECK (every IN ('weekly','fortnightly','monthly','quarterly','yearly')),
+    next_on       date NOT NULL,
+    runs          integer NOT NULL DEFAULT 0,
+    max_runs      integer,
+    active        boolean NOT NULL DEFAULT true,
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS social_series_due_idx ON social_series(next_on) WHERE active;

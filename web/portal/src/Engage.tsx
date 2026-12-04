@@ -17,6 +17,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Timestamp} from '@astryxdesign/core/Timestamp';
 import {StatusLine} from './StatusLine';
+import {SocialSeries} from './SocialSeries';
 import {SocialIcon, SOCIAL_NETWORKS, networkLabel} from './SocialIcon';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
@@ -1585,6 +1586,7 @@ export function Social({token, brand}: {token: string; brand: Brand}) {
           </div>
         </>
       ) : null}
+      {accounts.length ? <SocialSeries token={token} accounts={accounts} /> : null}
       {<StatusLine text={status} />}
     </div>
   );

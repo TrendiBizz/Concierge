@@ -237,6 +237,8 @@ async def run_forever(stop: asyncio.Event) -> None:
 
     while not stop.is_set():
         try:
+            from . import recurring
+            await recurring.run_due_series()      # drafts only: safe even with live publishing off
             if social_config.is_live_publishing_enabled():
                 await run_due()
         except Exception:

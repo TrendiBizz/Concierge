@@ -28,6 +28,7 @@ from . import (
 )
 from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations, calendar_connection, email_secretary, brand_from_site, releases, owner_ask
 from . import suppressions, reviews
+from .social import recurring as social_recurring
 from . import engagement
 from . import chat_inbox, sms_inbox
 from . import owner_invites
@@ -258,6 +259,7 @@ app.include_router(products.router)
 app.include_router(invoices.router)
 app.include_router(invoices.public_router)
 app.include_router(reviews.router)
+app.include_router(social_recurring.router)
 app.include_router(reviews.public_router)
 app.include_router(tenant_payments.owner_router)
 app.include_router(tenant_payments.invoice_router)
