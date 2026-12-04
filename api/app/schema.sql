@@ -1850,3 +1850,19 @@ CREATE TABLE IF NOT EXISTS workflows (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS workflows_tenant_idx ON workflows(tenant_id, trigger) WHERE active;
+
+-- Form builder: owner-defined public forms; each submission becomes a lead (channel 'form'). 2026-12-04.
+CREATE TABLE IF NOT EXISTS forms (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id       uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name            text NOT NULL,
+    fields          jsonb NOT NULL DEFAULT '[]'::jsonb,
+    success_message text NOT NULL DEFAULT 'Thanks, we got your message and will be in touch.',
+    active          boolean NOT NULL DEFAULT true,
+    created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS forms_tenant_idx ON forms(tenant_id, created_at DESC);
+
+-- Call tracking: the owner labels each number they already own with the marketing source it is published under
+-- (Google Ads, flyer, van...). Calls and the enquiries they create are attributed to the number dialled. 2026-12-04.
+ALTER TABLE phone_numbers ADD COLUMN IF NOT EXISTS source_label text NOT NULL DEFAULT '';

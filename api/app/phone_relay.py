@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import WebSocket, WebSocketDisconnect
 
-from . import channel_authorization, chat, convo, db, enquiries, sms, tenants
+from . import call_tracking, channel_authorization, chat, convo, db, enquiries, sms, tenants
 from .config import get_settings
 
 log = logging.getLogger("concierge.phone")
@@ -138,7 +138,8 @@ async def register_inbound(params: dict[str, str]) -> dict:
     conversation_id = await convo.get_or_create(tenant, call_sid, "phone", None, None)
     await enquiries.capture(tenant, "phone", call_sid, "Inbound telephone enquiry",
                             conversation_id=conversation_id,
-                            phone=from_number if NUMBER.fullmatch(from_number) else "")
+                            phone=from_number if NUMBER.fullmatch(from_number) else "",
+                            utm=await call_tracking.source_utm(tenant["id"], to_number))
     return tenant
 
 

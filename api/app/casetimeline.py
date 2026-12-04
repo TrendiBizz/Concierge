@@ -30,7 +30,7 @@ from . import db
 from .config import get_settings
 from .contact import is_email, normalize_phone
 
-CHANNELS = ("chat", "voice", "email", "sms", "phone", "social")
+CHANNELS = ("chat", "voice", "email", "sms", "phone", "social", "form")
 DIRECTIONS = ("inbound", "outbound")
 
 

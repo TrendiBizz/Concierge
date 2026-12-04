@@ -28,6 +28,7 @@ TEMPLATES = {
     "phone": ("Phone call", "A phone call (voicemail / call summary)", "Ring them back."),
     "chat": ("Web chat", "A conversation on your website chat", "Follow up using the contact details below, if any."),
 }
+TEMPLATES["form"] = ("Website form", "A form submitted on your website", "Reply using the contact details below.")
 TEMPLATES["voice"] = TEMPLATES["phone"]
 GENERIC = ("Enquiry", "A customer enquiry", "Follow up with them.")
 

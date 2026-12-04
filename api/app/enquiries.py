@@ -11,7 +11,7 @@ async def capture(tenant: dict, channel: str, source: str, message: str, *,
                   consent_contact: bool = False, automated: bool = False,
                   page_url: str | None = None, utm: dict | None = None,
                   hold_seconds: float | None = None) -> dict:
-    if channel not in ("email", "sms", "phone", "chat") or not source:
+    if channel not in ("email", "sms", "phone", "chat", "form") or not source:
         raise ValueError("Authenticated channel event required")
 
     # Whatever the person plainly told us is captured, on every channel. A chat visitor who writes
