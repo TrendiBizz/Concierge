@@ -149,3 +149,18 @@ def test_quick_setup_inputs_have_example_placeholders():
     assert not missing_placeholder, f"onboarding inputs without example placeholders: {missing_placeholder}"
     assert "Auto-configure my Concierge" in hub, "the one-click setup action is the page's purpose"
     assert "onContinue={() => undefined}" not in app, "dead Continue button in Stage 5 PhoneForwarding"
+
+
+def test_auto_configure_shows_a_spinner_and_a_live_counter_while_it_runs():
+    """Jo 2026-12-04: "Configuring…" sat still for minutes, so the page read as frozen.
+
+    A rotating ring plus an elapsed-seconds counter must be visible while the scan runs, and
+    the other buttons must not claim their own busy state at the same time.
+    """
+    hub = (REPO_ROOT / "web/portal/src/OnboardingHub.tsx").read_text(encoding="utf-8")
+    css = (REPO_ROOT / "web/portal/src/shell.css").read_text(encoding="utf-8")
+    assert hub.count('className="c-spinner"') == 3, "each busy button needs one spinner"
+    assert "busy === 'configure'" in hub and "busy === 'save'" in hub and "busy === 'verify'" in hub
+    assert "Configuring…{elapsed > 0 ? ` ${elapsed}s` : ''}" in hub, "no visible sign of progress"
+    assert "@keyframes c-spin" in css and "c-spinner" in css
+    assert "prefers-reduced-motion" in css, "the spinner must respect reduce-motion"

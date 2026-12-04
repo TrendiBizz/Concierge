@@ -87,7 +87,8 @@ export function OnboardingHub({
   const [showPhone, setShowPhone] = useState(false);
   const [installCheck, setInstallCheck] = useState<{found: boolean; detail: string} | null>(null);
   const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'configure' | 'save' | 'verify' | null>(null);
+  const [elapsed, setElapsed] = useState(0);
 
   async function loadAll() {
     try {
@@ -115,9 +116,16 @@ export function OnboardingHub({
 
   useEffect(() => { void loadAll(); }, [token]);
 
+  // A counter next to the spinner proves the page is alive while the scan runs, not frozen.
+  useEffect(() => {
+    if (busy !== 'configure') { setElapsed(0); return; }
+    const timer = setInterval(() => setElapsed((seconds) => seconds + 1), 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
+
   async function autoConfigure() {
     if (!website.trim()) { setStatus('Enter your website URL first.'); return; }
-    setBusy(true); setStatus('Scanning your website and configuring Concierge…');
+    setBusy('configure'); setStatus('Scanning your website and configuring Concierge… this can take up to a minute. Keep this tab open.');
     try {
       const found = await api('/owner/onboarding/brand-suggestion?website=' + encodeURIComponent(website.trim())) as Suggestion;
       const nextName = found.name || name;
@@ -159,12 +167,12 @@ export function OnboardingHub({
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not scan website');
     }
-    setBusy(false);
+    setBusy(null);
   }
 
   async function saveAndLaunch() {
     if (!name.trim()) { setStatus('Enter your business name first.'); return; }
-    setBusy(true); setStatus('');
+    setBusy('save'); setStatus('Saving your setup…');
     try {
       await api('/owner/onboarding/profile', 'PATCH', {
         name: name.trim(),
@@ -192,12 +200,12 @@ export function OnboardingHub({
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not save settings');
     }
-    setBusy(false);
+    setBusy(null);
   }
 
   async function verifyWidget() {
     if (!website.trim()) { setStatus('Enter your website URL above first.'); return; }
-    setBusy(true); setStatus('Checking your live website for the Concierge script…');
+    setBusy('verify'); setStatus('Checking your live website for the Concierge script…');
     try {
       const res = await api('/owner/onboarding/install-check?website=' + encodeURIComponent(website.trim())) as {found: boolean; detail: string};
       setInstallCheck(res);
@@ -205,7 +213,7 @@ export function OnboardingHub({
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not check your site');
     }
-    setBusy(false);
+    setBusy(null);
   }
 
   const snippet = publicKey ? `<script src="https://chat.trendibizz.com/widget.js" data-key="${publicKey}" defer></script>` : '';
@@ -256,8 +264,8 @@ export function OnboardingHub({
             <div style={{flex: 1, minWidth: 260}}>
               <TextInput label="1. Your website URL" value={website} onChange={setWebsite} placeholder="https://yourbusiness.co.nz" />
             </div>
-            <button type="button" disabled={busy} style={primaryBtn(configured ? '#334155' : '#2563eb')} onClick={() => void autoConfigure()}>
-              {busy ? 'Configuring…' : 'Auto-configure my Concierge →'}
+            <button type="button" disabled={busy !== null} aria-busy={busy === 'configure'} style={primaryBtn(configured ? '#334155' : '#2563eb')} onClick={() => void autoConfigure()}>
+              {busy === 'configure' ? <><span className="c-spinner" aria-hidden="true" />Configuring…{elapsed > 0 ? ` ${elapsed}s` : ''}</> : 'Auto-configure my Concierge →'}
             </button>
           </HStack>
 
@@ -268,8 +276,8 @@ export function OnboardingHub({
           </div>
 
           <HStack gap={2} style={{alignItems: 'center', flexWrap: 'wrap', marginTop: 4}}>
-            <button type="button" disabled={busy} style={primaryBtn(configured ? '#16a34a' : '#2563eb')} onClick={() => void saveAndLaunch()}>
-              {busy ? 'Saving…' : 'Save & Launch Concierge →'}
+            <button type="button" disabled={busy !== null} aria-busy={busy === 'save'} style={primaryBtn(configured ? '#16a34a' : '#2563eb')} onClick={() => void saveAndLaunch()}>
+              {busy === 'save' ? <><span className="c-spinner" aria-hidden="true" />Saving…</> : 'Save & Launch Concierge →'}
             </button>
             {slug ? <a href={`https://chat.trendibizz.com/demo/${slug}`} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', padding: '8px 12px', fontSize: 14, color: '#93c5fd'}}>Preview your live chat ↗</a> : null}
           </HStack>
@@ -312,8 +320,8 @@ export function OnboardingHub({
                 Copy instructions for your AI or developer
               </button>
             ) : null}
-            <button type="button" disabled={busy} style={secondaryBtn} onClick={() => void verifyWidget()}>
-              {busy ? 'Checking…' : 'Verify widget on my site'}
+            <button type="button" disabled={busy !== null} aria-busy={busy === 'verify'} style={secondaryBtn} onClick={() => void verifyWidget()}>
+              {busy === 'verify' ? <><span className="c-spinner" aria-hidden="true" />Checking…</> : 'Verify widget on my site'}
             </button>
             <button type="button" style={secondaryBtn} onClick={() => setShowManualSteps((v) => !v)}>
               {showManualSteps ? 'Hide step-by-step guide' : 'Edit my site myself (step by step)'}
