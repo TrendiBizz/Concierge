@@ -1065,12 +1065,15 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
           </p>
         </Card>
       ) : hoursFrom.source === 'none' ? (
-        <Card>
-          <p style={{margin: 0}}>
-            <strong>We could not read your opening hours from your website.</strong>{' '}
-            Set them once below and Concierge will remember them.
+        <div role="alert" style={{border: '2px solid #b45309', background: '#fffbeb', color: '#78350f', borderRadius: 8, padding: '12px 14px', margin: '0 0 12px'}}>
+          <p style={{margin: 0, fontSize: 16}}>
+            <strong>⚠ Action needed: fill in your opening hours below.</strong>
           </p>
-        </Card>
+          <p style={{margin: '4px 0 0'}}>
+            We could not find opening hours on your website, so Concierge cannot take bookings until you tick
+            the days you are open, check the times, and press <strong>Save</strong>. You only do this once.
+          </p>
+        </div>
       ) : null}
       <Card>
         <Heading level={2}>Booking rules</Heading>
