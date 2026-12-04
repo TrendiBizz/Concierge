@@ -174,7 +174,13 @@ def deploy_state() -> str:
     return "UNVERIFIED: " + ("; ".join(tail[-4:]) if tail else "verify-deploy failed")
 
 
-def concierge_health() -> str:
+def concierge_health() -> tuple[str, list[str]]:
+    """Return (summary, failing-check details).
+
+    healthcheck.py exits 1 whenever any check fails, so the JSON must be parsed
+    regardless of returncode; treating a non-zero exit as "could not run" hides
+    real failures behind an UNANSWERED line.
+    """
     cmd = (
         "cd /opt/trendi/releases/20261108-vps/product && "
         "python3 scripts/vps/healthcheck.py --no-alert"
@@ -183,16 +189,21 @@ def concierge_health() -> str:
         ["ssh", "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
          "-o", "ControlMaster=no", "-o", "ControlPath=none",
          "-i", str(VPS_KEY), VPS_HOST, cmd],
-        timeout=120,
+        timeout=170,
     )
-    if result.returncode != 0:
-        return "UNANSWERED (health check could not run)"
     try:
         data = json.loads(result.stdout)
-        counts = data.get("counts", {})
-        return f"{counts.get('ok', 0)} ok, {counts.get('warn', 0)} warn, {counts.get('fail', 0)} fail"
     except Exception:
-        return "UNANSWERED (health output was not JSON)"
+        if result.returncode != 0:
+            return "UNANSWERED (health check could not run)", []
+        return "UNANSWERED (health output was not JSON)", []
+    counts = data.get("counts", {})
+    fails = [c for c in data.get("failures", []) if c.get("status") == "fail"]
+    text = f"{counts.get('ok', 0)} ok, {counts.get('warn', 0)} warn, {counts.get('fail', 0)} fail"
+    if fails:
+        text += " — FAIL " + ", ".join(f"`{c.get('check', '')}`" for c in fails)
+    details = [f"Concierge health `{c.get('check', '')}` — {c.get('detail', '')}" for c in fails]
+    return text, details
 
 
 def lane_reports() -> list[dict]:
@@ -237,6 +248,7 @@ def money(value: float) -> str:
 def build_report(now: dt.datetime, hours: int, *, online: bool = True) -> str:
     omega_data = None
     omega_error = None
+    health_fails: list[str] = []
     last_live = None
     lines = [
         f"# Morning report — {now.strftime('%A %d %B %Y, %H:%M %Z')}",
@@ -303,8 +315,9 @@ def build_report(now: dt.datetime, hours: int, *, online: bool = True) -> str:
         commits = git_commits(hours, now)
         head = run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], env=GIT_ENV).stdout.strip()
         if online:
+            health_text, health_fails = concierge_health()
             lines.append(f"- Deploy: **{deploy_state()}**; HEAD `{head}`.")
-            lines.append(f"- Health: **{concierge_health()}**.")
+            lines.append(f"- Health: **{health_text}**.")
         else:
             lines.append(f"- Deploy/health: UNANSWERED (remote checks disabled); HEAD `{head}`.")
         code = [c for c in commits if not re.match(r"^(handoff|docs|qa)\b", c["subject"], re.I)]
@@ -354,6 +367,8 @@ def build_report(now: dt.datetime, hours: int, *, online: bool = True) -> str:
             )
     elif omega_error:
         needs.append(f"Omega could not be read: {omega_error}")
+    for detail in health_fails:
+        needs.append(detail + " — confirm this is test data or fix the capture path.")
     for i, item in enumerate(needs, 1):
         lines.append(f"{i}. {item}")
     return "\n".join(lines).rstrip() + "\n"
