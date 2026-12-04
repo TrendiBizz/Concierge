@@ -744,6 +744,15 @@ function money(cents: number, currency: string) {
   return new Intl.NumberFormat('en-NZ', {style: 'currency', currency: currency || 'NZD'}).format((cents || 0) / 100);
 }
 
+function defaultBookingHours(): Record<string, {start: string; end: string; open: boolean}> {
+  return {
+    mon: {start: '09:00', end: '17:00', open: true}, tue: {start: '09:00', end: '17:00', open: true},
+    wed: {start: '09:00', end: '17:00', open: true}, thu: {start: '09:00', end: '17:00', open: true},
+    fri: {start: '09:00', end: '17:00', open: true}, sat: {start: '09:00', end: '17:00', open: false},
+    sun: {start: '09:00', end: '17:00', open: false},
+  };
+}
+
 function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => void}) {
   const api = useApi(token);
   const notify = useNotify();
@@ -752,12 +761,8 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
   const [role, setRole] = useState('');
   const [enabled, setEnabled] = useState(false);
   const [slot, setSlot] = useState(30);
-  const [hours, setHours] = useState<Record<string, {start: string; end: string; open: boolean}>>({
-    mon: {start: '09:00', end: '17:00', open: true}, tue: {start: '09:00', end: '17:00', open: true},
-    wed: {start: '09:00', end: '17:00', open: true}, thu: {start: '09:00', end: '17:00', open: true},
-    fri: {start: '09:00', end: '17:00', open: true}, sat: {start: '09:00', end: '17:00', open: false},
-    sun: {start: '09:00', end: '17:00', open: false},
-  });
+  const [hours, setHours] = useState<Record<string, {start: string; end: string; open: boolean}>>(defaultBookingHours);
+  const [hoursFrom, setHoursFrom] = useState<{source: 'site' | 'none' | 'saved' | ''; host?: string}>({source: ''});
 
   const [textback, setTextback] = useState<{enabled?: boolean; count_30d?: number; recoveries?: Record<string, unknown>[]}>({});
   const [insights, setInsights] = useState<{insights?: Record<string, unknown>[]; counts_by_outcome?: Record<string, number>}>({});
@@ -785,21 +790,43 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
       setEnabled(Boolean(business.native_booking));
       setSlot(Number(business.slot_minutes) || 30);
       const saved = (business.business_hours || {}) as Record<string, string[][]>;
+      const hasSavedHours = Boolean(saved && Object.keys(saved).length);
       const extras: Record<string, string[][]> = {};
-      setHours((current) => {
-        const next = {...current};
-        for (const [key] of days) {
-          const windows = saved[key];
-          if (Array.isArray(windows) && windows[0]) {
-            next[key] = {start: windows[0][0], end: windows[0][1], open: true};
-            if (windows.length > 1) extras[key] = windows.slice(1);
-          } else if (saved && Object.keys(saved).length) {
-            next[key] = {...next[key], open: false};
-          }
+      const nextHours = defaultBookingHours();
+      for (const [key] of days) {
+        const windows = saved[key];
+        if (Array.isArray(windows) && windows[0]) {
+          nextHours[key] = {start: windows[0][0], end: windows[0][1], open: true};
+          if (windows.length > 1) extras[key] = windows.slice(1);
+        } else if (hasSavedHours) {
+          nextHours[key] = {...nextHours[key], open: false};
         }
-        return next;
-      });
+      }
+      setHours(nextHours);
       setExtraWindows(extras);
+      if (hasSavedHours) {
+        setHoursFrom({source: 'saved'});
+      } else {
+        // We already know the customer's website. Read their hours instead of making them type.
+        try {
+          const suggestion = await api('/owner/onboarding/booking-suggestion') as {
+            business_hours?: Record<string, string[][]>; host?: string};
+          const found = suggestion.business_hours || {};
+          if (Object.keys(found).length) {
+            const filled = defaultBookingHours();
+            for (const [key] of days) {
+              const windows = found[key];
+              filled[key] = Array.isArray(windows) && windows[0]
+                ? {start: windows[0][0], end: windows[0][1], open: true}
+                : {...filled[key], open: false};
+            }
+            setHours(filled);
+            setHoursFrom({source: 'site', host: suggestion.host || ''});
+          } else {
+            setHoursFrom({source: 'none'});
+          }
+        } catch { setHoursFrom({source: 'none'}); }
+      }
       setRole((me as {role: string}).role);
       const aud = await api('/owner/supervision?limit=10') as {sessions?: Record<string, unknown>[]};
       setAudit(aud.sessions || []);
@@ -890,6 +917,10 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
   }
 
   async function saveBooking() {
+    if (!days.some(([key]) => hours[key]?.open)) {
+      setStatus('Tick at least one day you take bookings.');
+      return;
+    }
     setBusy(true); setStatus('');
     try {
       const businessHours: Record<string, string[][]> = {};
@@ -899,11 +930,23 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
         }
       }
       await api('/owner/onboarding/profile', 'PATCH', {slot_minutes: Number(slot), business_hours: businessHours});
-      // Pressing Save is the acknowledgement; a separate tickbox on top of it was friction.
-      await api('/owner/onboarding/native-booking', 'POST', {enabled, acknowledgement: enabled});
-      setStatus(enabled ? 'Booking enabled with these hours.' : 'Booking disabled.'); notify(enabled ? 'Booking enabled.' : 'Booking disabled.');
+      // Saving the days is the acknowledgement; the old separate tickbox was the friction Jo named.
+      await api('/owner/onboarding/native-booking', 'POST', {enabled: true, acknowledgement: true});
+      setEnabled(true);
+      setStatus('Customer booking is on with these hours.'); notify('Customer booking is on.');
       await load();
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not save booking settings'); }
+    setBusy(false);
+  }
+
+  async function disableBooking() {
+    setBusy(true); setStatus('');
+    try {
+      await api('/owner/onboarding/native-booking', 'POST', {enabled: false, acknowledgement: false});
+      setEnabled(false);
+      setStatus('Customer booking is off.'); notify('Customer booking is off.');
+      await load();
+    } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not turn booking off'); }
     setBusy(false);
   }
 
@@ -997,15 +1040,32 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
         </Card>
       ) : null}
 
+      {hoursFrom.source === 'site' ? (
+        <Card>
+          <p style={{margin: 0}}>
+            <strong>We read these opening hours from {hoursFrom.host || 'your website'}.</strong>{' '}
+            Check them and change anything that is wrong — you only need to fix the exceptions.
+          </p>
+        </Card>
+      ) : hoursFrom.source === 'none' ? (
+        <Card>
+          <p style={{margin: 0}}>
+            <strong>We could not read your opening hours from your website.</strong>{' '}
+            Set them once below and Concierge will remember them.
+          </p>
+        </Card>
+      ) : null}
       <Card>
         <Heading level={2}>Booking rules</Heading>
-        <CheckboxInput label="Allow Concierge to book agreed appointments" value={enabled}
-                       onChange={setEnabled} />
+        <p style={{margin: '4px 0 10px'}}>
+          Customer booking is <strong>{enabled ? 'on' : 'off'}</strong>. Tick the days you take
+          bookings below and press Save — that turns it on.
+        </p>
         <label style={{display: 'block', margin: '8px 0'}}>
           Appointment length (minutes)
           <input type="number" min={5} max={240} value={slot} onChange={(e) => setSlot(Number(e.target.value) || 30)} style={{display: 'block', padding: 8}} />
         </label>
-        <p><strong>Opening hours</strong></p>
+        <p><strong>Opening hours <span style={{color: '#b91c1c'}}>*</span></strong> — tick each day you take bookings; untick the days you are closed.</p>
         {days.map(([key, label]) => (
           <div key={key} style={{display: 'flex', gap: 8, alignItems: 'center', margin: '6px 0', flexWrap: 'wrap'}}>
             <CheckboxInput label={label} value={hours[key].open}
@@ -1014,7 +1074,13 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
             <input aria-label={label + ' end'} type="time" value={hours[key].end} disabled={!hours[key].open} onChange={(e) => setHours({...hours, [key]: {...hours[key], end: e.target.value}})} />
           </div>
         ))}
-        <Button label={busy ? 'Saving…' : 'Save booking settings'} variant="primary" onClick={saveBooking} />
+        {!days.some(([key]) => hours[key]?.open) ? (
+          <p style={{color: '#b91c1c', margin: '6px 0'}}>Tick at least one day you take bookings.</p>
+        ) : null}
+        <HStack gap={2} style={{flexWrap: 'wrap'}}>
+          <Button label={busy ? 'Saving…' : 'Save booking settings'} variant="primary" onClick={() => void saveBooking()} />
+          {enabled ? <Button label="Turn customer booking off" variant="ghost" isDisabled={busy} onClick={() => void disableBooking()} /> : null}
+        </HStack>
       </Card>
 
       {live.length ? (

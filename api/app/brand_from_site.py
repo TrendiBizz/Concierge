@@ -991,3 +991,16 @@ def normalise_site(website: str) -> str:
     if "." not in parts.hostname:
         raise ValueError("Enter your website address, for example yourbusiness.co.nz")
     return "https://" + parts.hostname.lower().removeprefix("www.") + (parts.path or "/")
+
+
+async def suggest_hours(website: str) -> dict:
+    """Opening hours read from the business's own public site.
+
+    Same read-only public path as :func:`suggest`. Returns ``{}`` for hours when the site does not
+    state them clearly: the Bookings screen then asks rather than inventing a wrong open time.
+    """
+    from .site_hours import extract
+
+    url = normalise_site(website)
+    html, site_host, _ = await _read_site(url)
+    return {"site_url": url, "host": site_host, "business_hours": extract(html)}

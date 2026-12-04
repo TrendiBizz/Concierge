@@ -286,6 +286,25 @@ async def owner_brand_suggestion(website: str = "",
         raise HTTPException(503, "We could not read that website just now. Enter your details yourself; nothing was saved.") from None
 
 
+@router.get("/owner/onboarding/booking-suggestion")
+async def owner_booking_suggestion(user: dict = Depends(owner_auth.current_user)):
+    """Hours read from the business's own website, so the owner confirms instead of typing.
+
+    Read-only and never fatal: an unreadable or hour-less site returns empty hours and the
+    Bookings screen asks the owner directly. No tenant field is written here.
+    """
+    tenant = await tenants.get_by_id(user["tenant_id"])
+    site = (tenant or {}).get("site_url") or ""
+    if not site:
+        return {"site_url": "", "host": "", "business_hours": {}}
+    try:
+        async with asyncio.timeout(25):
+            return await brand_from_site.suggest_hours(site)
+    except Exception:
+        log.info("booking hours suggestion unavailable for %s", user["tenant_id"], exc_info=True)
+        return {"site_url": site, "host": "", "business_hours": {}}
+
+
 @router.get("/owner/onboarding/install-check")
 async def owner_install_check(website: str = "",
                               user: dict = Depends(owner_auth.current_user)):
