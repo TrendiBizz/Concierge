@@ -1943,3 +1943,27 @@ CREATE TABLE IF NOT EXISTS voicemail_drops (
 );
 CREATE INDEX IF NOT EXISTS voicemail_drops_due_idx ON voicemail_drops(scheduled_for) WHERE status='queued';
 CREATE INDEX IF NOT EXISTS voicemail_drops_tenant_idx ON voicemail_drops(tenant_id, to_number, created_at DESC);
+
+-- A2P 10DLC registration answers and status (we hold and check them; the owner submits to the provider), 2026-12-05.
+CREATE TABLE IF NOT EXISTS a2p_registrations (
+    tenant_id            uuid PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
+    legal_name           text NOT NULL DEFAULT '',
+    business_type        text NOT NULL DEFAULT '',
+    tax_id               text NOT NULL DEFAULT '',
+    website              text NOT NULL DEFAULT '',
+    address              text NOT NULL DEFAULT '',
+    contact_name         text NOT NULL DEFAULT '',
+    contact_email        text NOT NULL DEFAULT '',
+    contact_phone        text NOT NULL DEFAULT '',
+    use_case             text NOT NULL DEFAULT '',
+    campaign_description text NOT NULL DEFAULT '',
+    sample_messages      jsonb NOT NULL DEFAULT '[]'::jsonb,
+    opt_in_description   text NOT NULL DEFAULT '',
+    opt_in_url           text NOT NULL DEFAULT '',
+    privacy_url          text NOT NULL DEFAULT '',
+    terms_url            text NOT NULL DEFAULT '',
+    status               text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved')),
+    provider_ref         text NOT NULL DEFAULT '',
+    rejection_reason     text NOT NULL DEFAULT '',
+    updated_at           timestamptz NOT NULL DEFAULT now()
+);
