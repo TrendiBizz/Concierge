@@ -248,6 +248,8 @@ class Settings(BaseSettings):
     hubspot_client_secret: str = ""
     pipedrive_client_id: str = ""     # Pipedrive OAuth app (Developer Hub)
     pipedrive_client_secret: str = ""
+    zoho_client_id: str = ""          # Zoho API Console server-based app
+    zoho_client_secret: str = ""
     # ServiceM8 uses customer API keys; Xero and Microsoft 365 use OAuth.
     # N10 remainder: Gmail send-as OAuth (disabled until credentials are supplied).
     gmail_oauth_client_id: str = ""

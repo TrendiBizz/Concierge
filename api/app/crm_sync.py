@@ -30,7 +30,7 @@ log = logging.getLogger("concierge.crm_sync")
 router = APIRouter(prefix="/owner/integrations", tags=["crm-sync"])
 
 OUR_FIELDS = ("email", "phone", "company", "first_name", "last_name")
-PROP_RE = re.compile(r"^[a-z][a-z0-9_]{0,99}$")
+PROP_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,99}$")   # Zoho/Salesforce field names are mixed case (Last_Name, Foo__c)
 PULL_PAGES_PER_TICK = 5
 ADAPTERS: dict[str, object] = {}
 _CONTACT_LOCKS: dict[tuple[str, str], asyncio.Lock] = {}
@@ -146,7 +146,7 @@ async def write_mapping(provider: str, body: MappingIn, user: dict = Depends(own
         raise HTTPException(400, f"Unknown field(s): {', '.join(bad)}. Allowed: {', '.join(OUR_FIELDS)}")
     for k, v in body.mapping.items():
         if not PROP_RE.match(v):
-            raise HTTPException(400, f"Property name for {k} must be lowercase letters, digits and underscores")
+            raise HTTPException(400, f"Property name for {k} must be letters, digits and underscores")
     if not await db.pool().fetchval(
             "SELECT 1 FROM tenant_integrations WHERE tenant_id=$1 AND provider=$2 AND status='connected'",
             user["tenant_id"], provider):
