@@ -98,13 +98,13 @@ export function OnboardingHub({
       ]);
       const b = ob.business || {};
       const br = ob.brand || {};
-      setWebsite(String(b.website || ''));
+      setWebsite(String(b.site_url || b.website || ''));
       setName(String(br.name || b.name || ''));
       setContact(String(br.contact || ''));
       setAccent(String(br.accent || brand.accent || '#7142d6'));
       setTimezone(String(b.timezone || 'Pacific/Auckland'));
-      setNotifyEmail(String(b.owner_notify_email || ''));
-      setNotifyPhone(String(b.owner_notify_phone || ''));
+      setNotifyEmail(String(b.notify_email || b.owner_notify_email || ''));
+      setNotifyPhone(String(b.notify_phone || b.owner_notify_phone || ''));
       setPublicKey(String(b.public_key || ''));
       setSlug(String(b.slug || ''));
       setLogoData(typeof br.logo === 'string' ? br.logo : null);
@@ -176,7 +176,8 @@ export function OnboardingHub({
     try {
       await api('/owner/onboarding/profile', 'PATCH', {
         name: name.trim(),
-        site_url: website.trim(),
+        // Never blank a stored website: an empty box means "not typed here", not "remove it".
+        ...(website.trim() ? {site_url: website.trim()} : {}),
         timezone,
         ...(notifyEmail.trim() ? {notify_email: notifyEmail.trim()} : {}),
         ...(notifyPhone.trim() ? {notify_phone: notifyPhone.trim()} : {}),
@@ -187,11 +188,20 @@ export function OnboardingHub({
         contact: contact.trim(),
         ...(logoData ? {logo: logoData} : {}),
       });
-      await api('/owner/onboarding/progress', 'PUT', {
-        completed_steps: ['identity', 'alerts', 'widget', 'bookings', 'phone', 'channels', 'launch'],
-        current_stage: 7,
-        launch: true,
-      });
+      try {
+        await api('/owner/onboarding/progress', 'PUT', {
+          completed_steps: ['identity', 'alerts', 'widget', 'bookings', 'phone', 'channels', 'launch'],
+          current_stage: 7,
+          launched: true,
+        });
+      } catch (e) {
+        // The server refuses to go live until it has something to answer from (409 names what is missing).
+        // Everything else is already saved, so say what is left instead of showing a failure.
+        const why = e instanceof Error ? e.message : '';
+        if (!/^Before you launch/.test(why)) throw e;
+        setBusy(null); setStatus('Saved. ' + why + ' Then come back and press Save & Launch.');
+        return;
+      }
       setBrand({name: name.trim() || brand.name, accent, contact: contact.trim(), logo: logoData});
       setLaunchedAt(new Date().toISOString());
       setStatus('Saved and launched! You can adjust any setting anytime from the menu.');
