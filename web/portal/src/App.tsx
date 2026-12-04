@@ -766,6 +766,40 @@ function isDefaultBookingHours(saved: Record<string, string[][]>): boolean {
   });
 }
 
+const NEXT: Record<string, {tab: string; label: string; why: string}> = {
+  setup: {tab: 'knowledge', label: 'What Concierge knows', why: 'Give it your services, prices and rules so it can answer customers.'},
+  knowledge: {tab: 'bookings', label: 'Bookings', why: 'Set your opening hours and connect your calendar so customers can book.'},
+  permissions: {tab: 'integrations', label: 'Integrations & API', why: 'Connect email, accounting or your CRM.'},
+  integrations: {tab: 'texts', label: 'Inbox', why: 'See the first conversations arrive and how Concierge answers them.'},
+  texts: {tab: 'crm', label: 'Enquiries', why: 'Each enquiry with its conversation and the next step.'},
+  crm: {tab: 'quotes', label: 'Quotes', why: 'Turn an enquiry into a quote.'},
+  quotes: {tab: 'invoices', label: 'Invoices', why: 'Accepted quotes become invoices with a payment link.'},
+  invoices: {tab: 'reports', label: 'Reports', why: 'See what you earned, quoted and have still open.'},
+  pipeline: {tab: 'quotes', label: 'Quotes', why: 'Send a quote for the deals you are working.'},
+  contacts: {tab: 'companies', label: 'Companies', why: 'Group your people by the business they work for.'},
+  companies: {tab: 'pipeline', label: 'Pipeline', why: 'See the deals open with them.'},
+  products: {tab: 'quotes', label: 'Quotes', why: 'Use these prices in your first quote.'},
+  social: {tab: 'media', label: 'Marketing media', why: 'Add photos and clips to post.'},
+  media: {tab: 'social', label: 'Social', why: 'Draft a post with them.'},
+  replies: {tab: 'texts', label: 'Inbox', why: 'Use a saved reply in a conversation.'},
+  team: {tab: 'permissions', label: 'Channels and permissions', why: 'Decide what Concierge is allowed to do.'},
+  yourcrm: {tab: 'home', label: 'Home', why: 'Back to your to-do list.'},
+  reports: {tab: 'home', label: 'Home', why: 'Back to your to-do list.'},
+  privacy: {tab: 'billing', label: 'Billing and invoices', why: 'Your plan and tax invoices.'},
+  billing: {tab: 'home', label: 'Home', why: 'Back to your to-do list.'},
+};
+
+function NextStep({to, onGo}: {to: {tab: string; label: string; why: string}; onGo: (tab: string) => void}) {
+  return (
+    <Card>
+      <div style={{padding: 16, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between'}}>
+        <div style={{flex: '1 1 260px'}}><strong>Next: {to.label}</strong><div style={{fontSize: 14, opacity: 0.8}}>{to.why}</div></div>
+        <Button label={'Go to ' + to.label + ' →'} variant="primary" onClick={() => onGo(to.tab)} />
+      </div>
+    </Card>
+  );
+}
+
 function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?: () => void; onNext?: () => void}) {
   const api = useApi(token);
   const notify = useNotify();
@@ -1030,7 +1064,7 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
           <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.9, listStyle: 'none'}}>
             <li>{calendar.connected ? '✅' : '⬜'} <strong>1. Connect your calendar</strong>{calendar.connected ? ' — done.' : ' — click Connect Google Calendar below (or copy the private feed link into Apple Calendar / Outlook).'}</li>
             <li>{enabled && hoursFrom.source === 'saved' ? '✅' : '👉'} <strong>2. Check your opening hours</strong>{enabled && hoursFrom.source === 'saved' ? ' — saved.' : ' — the hours below are only suggestions until you press Save. Fix any day that is wrong, then press the green Save button.'}</li>
-            <li>{enabled && hoursFrom.source === 'saved' ? '👉' : '⬜'} <strong>3. Next: tell Concierge what your business offers</strong>{enabled && hoursFrom.source === 'saved' ? ' — press “Next: What Concierge knows” under your hours.' : ' — this unlocks after step 2.'}</li>
+            <li>{enabled && hoursFrom.source === 'saved' ? '👉' : '⬜'} <strong>3. Next: choose which channels Concierge may answer on</strong>{enabled && hoursFrom.source === 'saved' ? ' — press “Next: Channels and permissions” under your hours.' : ' — this unlocks after step 2.'}</li>
           </ol>
         </VStack>
       </Card>
@@ -1108,8 +1142,8 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
         ) : null}
         {enabled && hoursFrom.source === 'saved' && onNext ? (
           <div style={{margin: '12px 0 0'}}>
-            <p style={{margin: '0 0 6px'}}><strong>Your hours are saved. Next step:</strong> teach Concierge about your services and prices so it can answer customers.</p>
-            <Button label="Next: What Concierge knows →" variant="primary" onClick={onNext} />
+            <p style={{margin: '0 0 6px'}}><strong>Your hours are saved. Next step:</strong> choose whether Concierge may answer calls, texts and email for you.</p>
+            <Button label="Next: Channels and permissions →" variant="primary" onClick={onNext} />
           </div>
         ) : null}
       </Card>
@@ -1790,7 +1824,7 @@ function Shell() {
         <Button label="Open Quick Setup" variant="primary" onClick={() => setTab('setup')} />
       </div> : null}
       {/* Pausing something that has never run is not a first step: keep it off the setup wizard. */}
-      {tab !== 'setup' && tab !== 'home' ? <PauseStrip token={token} /> : null}
+      
       {integrationNotice ? <StatusLine text={integrationNotice} /> : null}
       <TranslationNote locale={locale} />
       {/* The hero belongs on every tab, setup included: it is the page's only heading there. */}
@@ -1801,8 +1835,9 @@ function Shell() {
       {tab === 'texts' ? <ChannelAsk token={token} channels={['sms_read', 'sms_send']} question="handle your texts" /> : null}
       {tab === 'crm' ? <ChannelAsk token={token} channels={['telephone', 'call_recording']} question="answer and record calls" /> : null}
       {tab === 'social' ? <ChannelAsk token={token} channels={['social']} question="publish your social posts" /> : null}
-      <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} onNavigate={setTab} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { setNeedsSetup(false); setLaunched(true); celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} onBackToSetup={() => setTab('setup')} onNext={() => setTab('knowledge')} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
-      {tab === 'home' ? <PauseStrip token={token} /> : null}
+      <Suspense fallback={<p style={{padding: 24}}>Loading…</p>}>{tab === 'home' ? <Suspense fallback={<p style={{padding: 24}}>Loading dashboard…</p>}><Home token={token} brand={brand} onNavigate={setTab} /></Suspense> : tab === 'pipeline' ? <Suspense fallback={<p style={{padding: 24}}>Loading the sales board…</p>}><Pipeline token={token} /></Suspense> : tab === 'setup' ? <OnboardingHub token={token} brand={brand} setBrand={setBrand} onNavigate={setTab} onDone={() => { setNeedsSetup(false); setLaunched(true); celebrateOnce(brand.name); setTab('home'); }} phoneStep={<PhoneForwarding token={token} consent={<ChannelAsk token={token} channels={['telephone']} question="answer your calls" />} />} /> : tab === 'products' ? <Suspense fallback={<p style={{padding: 24}}>Loading products…</p>}><ProductsPage token={token} /></Suspense> : tab === 'bookings' ? <Bookings token={token} onBackToSetup={() => setTab('setup')} onNext={() => setTab('permissions')} /> : tab === 'reports' ? <Reports token={token} /> : tab === 'quotes' ? <Suspense fallback={<p style={{padding: 24}}>Loading quotes…</p>}><Quotes token={token} brand={brand} /></Suspense> : tab === 'invoices' ? <Invoices token={token} /> : tab === 'texts' ? <Suspense fallback={<p style={{padding: 24}}>Loading texts…</p>}><Texts token={token} /></Suspense> : tab === 'crm' ? <Suspense fallback={<p style={{padding: 24}}>Loading enquiries…</p>}><Crm token={token} /></Suspense> : tab === 'contacts' ? <Suspense fallback={<p style={{padding: 24}}>Loading contacts…</p>}><Contacts token={token} /></Suspense> : tab === 'companies' ? <Suspense fallback={<p style={{padding: 24}}>Loading companies…</p>}><Companies token={token} /></Suspense> : tab === 'permissions' ? <Suspense fallback={<p style={{padding: 24}}>Loading permissions…</p>}><PermissionsPage token={token} onDone={() => setTab('home')} /></Suspense> : tab === 'team' ? <Team token={token} /> : tab === 'yourcrm' ? <YourCrm token={token} /> : tab === 'integrations' ? <Integrations token={token} /> : tab === 'knowledge' ? <Knowledge token={token} /> : tab === 'privacy' ? <Privacy token={token} /> : tab === 'billing' ? <Billing token={token} /> : tab === 'replies' ? <Suspense fallback={<p style={{padding: 24}}>Loading saved replies…</p>}><SavedReplies token={token} /></Suspense> : tab === 'social' ? <Suspense fallback={<p style={{padding: 24}}>Loading social…</p>}><Social token={token} brand={brand} /></Suspense> : <Suspense fallback={<p style={{padding: 24}}>Loading media…</p>}><Media token={token} /></Suspense>}</Suspense>
+      {tab !== 'bookings' && tab !== 'home' && NEXT[tab] ? <NextStep to={NEXT[tab]} onGo={setTab} /> : null}
+      {tab !== 'setup' ? <PauseStrip token={token} /> : null}
       {tab === 'home' && !needsSetup && !isInstalled() && !appInstalled ? <PhoneInstall token={token} /> : null}
     </>
   );
