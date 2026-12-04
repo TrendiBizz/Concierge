@@ -188,13 +188,10 @@ async def draft_review_reply(review_id: str, user: dict = Depends(owner_auth.cur
     )
     if not row:
         raise HTTPException(404, "Review not found")
-    who = (row["reviewer_name"] or "there").strip()
-    if int(row["rating"]) >= 4:
-        draft = f"Thank you so much for the {row['rating']}-star review, {who}! We really appreciate your feedback and look forward to helping you again."
-    else:
-        draft = f"Thank you for letting us know, {who}. We take feedback seriously and would love to make this right — please reach out to our team directly."
+    from . import reviews
+    draft = await reviews.ai_draft(user["tenant_id"], row)
     await db.pool().execute(
-        "UPDATE gbp_reviews SET ai_draft_reply=$2 WHERE id=$1", row["id"], draft
+        "UPDATE gbp_reviews SET ai_draft_reply=$2, reply_status='pending' WHERE id=$1", row["id"], draft
     )
     return {"id": str(row["id"]), "ai_draft_reply": draft}
 

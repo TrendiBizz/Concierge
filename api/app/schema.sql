@@ -1817,17 +1817,6 @@ CREATE TABLE IF NOT EXISTS invoice_schedules (
 CREATE INDEX IF NOT EXISTS invoice_schedules_due_idx ON invoice_schedules(next_on) WHERE active;
 ALTER TABLE invoices ADD COLUMN IF NOT EXISTS schedule_id uuid;
 
--- Reviews received (owner-curated; AI reply drafts are never auto-posted), 2026-12-04.
-CREATE TABLE IF NOT EXISTS reviews (
-    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id   uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
-    author      text NOT NULL,
-    rating      integer NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    body        text NOT NULL DEFAULT '',
-    source      text NOT NULL DEFAULT 'manual',
-    show_on_site boolean NOT NULL DEFAULT false,
-    reply       text,
-    replied_at  timestamptz,
-    created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS reviews_tenant_idx ON reviews(tenant_id, created_at DESC);
+-- Reviews: owner can log reviews by hand and choose which show on the website widget, 2026-12-04.
+ALTER TABLE gbp_reviews ADD COLUMN IF NOT EXISTS show_on_site boolean NOT NULL DEFAULT false;
+ALTER TABLE gbp_reviews ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'google';
