@@ -72,6 +72,15 @@ async def widget_js():
     )
 
 
+@router.get("/reviews-widget.js")
+async def reviews_widget_js():
+    return FileResponse(
+        _main().STATIC_DIR / "reviews-widget.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
 @router.get("/a2ui-renderer.js")
 async def a2ui_renderer_js():
     return FileResponse(_main().STATIC_DIR / "a2ui-renderer.js", media_type="application/javascript",
