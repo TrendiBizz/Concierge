@@ -98,7 +98,7 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
 
   return (
     <div>
-      {checks && firstTodo >= 0 ? (
+      {firstTodo >= 0 ? (
         <Card>
           <div style={{padding: 18}}>
             <div style={{display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline'}}>
