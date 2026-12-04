@@ -2,7 +2,7 @@
 
 Triggers: lead_created, appointment_booked, appointment_completed, appointment_cancelled, appointment_no_show,
 missed_call, quote_accepted, tag_added. Conditions (optional): score_labels (lead_created only), tag (tag_added only).
-Actions (max 5): sms, email, task, owner_alert, voicemail_drop (text = recording name; queued only, consent-gated), add_tag (immediate, never re-triggers workflows), each with delay_minutes (0..43200).
+Actions (max 5): sms, email, task, owner_alert, whatsapp (text = template|variable|variable; opted-in people only), voicemail_drop (text = recording name; queued only, consent-gated), add_tag (immediate, never re-triggers workflows), each with delay_minutes (0..43200).
 `draft` turns a plain-English description into a workflow for the owner to review; it never saves or sends.
 Safety: customer messages only go to people with consent_contact, only through the outbox (so STOP,
 suppression and sms_enabled rules apply), and every send is deduped per (workflow, subject, step), so a
@@ -32,7 +32,7 @@ APPT_TRIGGERS = tuple(t for t in TRIGGERS if t.startswith("appointment_"))
 
 
 class Action(BaseModel):
-    type: Literal["sms", "email", "task", "owner_alert", "add_tag", "voicemail_drop"]
+    type: Literal["sms", "email", "task", "owner_alert", "add_tag", "voicemail_drop", "whatsapp"]
     text: str = Field(min_length=1, max_length=600)
     subject: str = Field(default="", max_length=150)
     delay_minutes: int = Field(default=0, ge=0, le=43200)
@@ -85,6 +85,8 @@ async def _do(tenant: dict, wf, i: int, a: dict, trigger: str, subject: dict) ->
     kind = "workflow"
     if a["type"] == "add_tag":
         return await _add_tag(tenant, subject, text)
+    if a["type"] == "whatsapp":
+        return await _whatsapp(tenant, lead_id, text, key)
     if a["type"] == "voicemail_drop":
         return await _voicemail_drop(tenant, lead_id, text, key)
     if a["type"] == "sms":
@@ -130,6 +132,19 @@ async def _voicemail_drop(tenant: dict, lead_id, recording_name: str, key: str) 
     try:
         await voicemail_drops.queue(tenant, lead_id, rec, source=key)
         return True
+    except HTTPException:
+        return False
+
+
+async def _whatsapp(tenant: dict, lead_id, spec: str, key: str) -> bool:
+    """text = "template_name|variable1|variable2". Queued through the same opt-in/opt-out/frequency gates; skipped quietly if they fail."""
+    from . import whatsapp_outbound
+    name, *variables = [p.strip() for p in spec.split("|")]
+    if not lead_id or not name:
+        return False
+    try:
+        r = await whatsapp_outbound.queue(tenant, lead_id, name, "en", variables, source=key)
+        return bool(r.get("queued"))
     except HTTPException:
         return False
 

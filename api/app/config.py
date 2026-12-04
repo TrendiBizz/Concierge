@@ -260,6 +260,7 @@ class Settings(BaseSettings):
     # Tier 2 (H2/H10): disabled by default until explicitly enabled.
     gbp_reviews_enabled: bool = False
     outbound_ai_calls_enabled: bool = False
+    addons_enforced: bool = False   # when true, built paid features (WhatsApp) need the add-on switched on; off = nothing changes for anyone
     voicemail_drops_enabled: bool = False   # dials real phones; keep false until Jo says go (consent/legal review + Twilio spend)
     unsubscribe_secret: str = ""      # signs unsubscribe links; falls back to ADMIN_TOKEN
     campaign_max_recipients: int = 200

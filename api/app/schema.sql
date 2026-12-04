@@ -2002,3 +2002,39 @@ CREATE TABLE IF NOT EXISTS gift_card_ledger (
 
 -- Newsletter builder: block content for an email campaign (NULL = ordinary text campaign), 2026-12-05.
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS blocks jsonb;
+
+-- WhatsApp business-initiated template messages to leads who opted in to WhatsApp, 2026-12-05.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_whatsapp boolean NOT NULL DEFAULT false;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_whatsapp_basis text NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_whatsapp_at timestamptz;
+CREATE TABLE IF NOT EXISTS whatsapp_outbound (
+    id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id           uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    lead_id             uuid REFERENCES leads(id) ON DELETE SET NULL,
+    to_number           text NOT NULL,
+    template_name       text NOT NULL,
+    language            text NOT NULL DEFAULT 'en',
+    variables           jsonb NOT NULL DEFAULT '[]'::jsonb,
+    status              text NOT NULL DEFAULT 'queued',
+    reason              text NOT NULL DEFAULT '',
+    source              text NOT NULL DEFAULT 'owner',
+    dedupe_key          text,
+    external_message_id text NOT NULL DEFAULT '',
+    send_at             timestamptz NOT NULL,
+    sent_at             timestamptz,
+    created_at          timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS whatsapp_outbound_dedupe_idx ON whatsapp_outbound(dedupe_key) WHERE dedupe_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS whatsapp_outbound_due_idx ON whatsapp_outbound(send_at) WHERE status='queued';
+
+-- Add-ons catalogue entitlements (a switch, not a purchase; see app/addons.py), 2026-12-05.
+CREATE TABLE IF NOT EXISTS tenant_addons (
+    tenant_id    uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    addon_key    text NOT NULL,
+    status       text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','enabled','disabled')),
+    requested_at timestamptz NOT NULL DEFAULT now(),
+    enabled_at   timestamptz,
+    approved_by  text NOT NULL DEFAULT '',
+    enabled_by   text NOT NULL DEFAULT '',
+    PRIMARY KEY (tenant_id, addon_key)
+);

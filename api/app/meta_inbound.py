@@ -37,6 +37,7 @@ webhook_router = APIRouter(prefix="/webhooks/meta", tags=["meta-messaging"])
 META_CHANNELS = ("whatsapp", "messenger", "instagram")
 META_WEBHOOK_FIELDS = "messages,messaging_postbacks"
 WINDOW_HOURS = 24
+_STOP_WORDS = {"stop", "unsubscribe", "cancel", "end", "quit", "stop all"}   # same set as whatsapp_outbound.STOP_WORDS
 _DIGITS_RE = re.compile(r"^[0-9]{5,40}$")
 _TEMPLATE_NAME_RE = re.compile(r"^[a-z0-9_]{1,512}$")
 _LANG_CODE_RE = re.compile(r"^[a-zA-Z]{2,3}(?:_[A-Za-z0-9]{2,4})?$")
@@ -369,6 +370,12 @@ async def meta_webhook_inbound(request: Request):
         )
         if res.endswith(" 1"):
             stored += 1
+            if ev["channel"] == "whatsapp" and ev["text"].strip().lower().rstrip(".!") in _STOP_WORDS:
+                try:   # a WhatsApp STOP withdraws WhatsApp consent and blocks further sends straight away
+                    from . import whatsapp_outbound
+                    await whatsapp_outbound.handle_stop(ch_row["tenant_id"], re.sub(r"\D", "", ev["sender_id"]))
+                except Exception:
+                    log.exception("whatsapp STOP handling failed for %s", ext_mid)
             try:
                 from . import convo, enquiries, tenants
                 tenant = await tenants.get_by_id(ch_row["tenant_id"])

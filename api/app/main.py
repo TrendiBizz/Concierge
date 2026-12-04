@@ -27,7 +27,7 @@ from . import (
     phone_relay, owner_auth, owner_onboarding, owner_knowledge, channel_authorization, social_bridge, sms, tasks, tenants, tenant_pause, unsub, voice, cloudflare_inbound, device_sms, managed_phone, voice_records, inbound_policy, voice_internal, products, reply_address, media_studio,
 )
 from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations, calendar_connection, email_secretary, brand_from_site, releases, owner_ask
-from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, form_builder, call_tracking, custom_fields, round_robin, workflow_templates
+from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, whatsapp_outbound, addons, form_builder, call_tracking, custom_fields, round_robin, workflow_templates
 from .social import recurring as social_recurring
 from . import engagement
 from . import chat_inbox, sms_inbox
@@ -196,6 +196,7 @@ async def lifespan(_: FastAPI):
         asyncio.create_task(crawl_scheduler.run_forever(stop), name="crawl_scheduler_worker"),
         asyncio.create_task(invoices.run_forever(stop), name="recurring_invoice_worker"),
         asyncio.create_task(voicemail_drops.run_forever(stop), name="voicemail_drop_worker"),
+        asyncio.create_task(whatsapp_outbound.run_forever(stop), name="whatsapp_outbound_worker"),
         asyncio.create_task(social_module.scheduler.run_forever(stop), name="social_scheduler_worker"),
     ]
     if settings.outbox_enabled:
@@ -267,6 +268,9 @@ app.include_router(voicemail_drops.router)
 app.include_router(a2p_registration.router)
 app.include_router(gift_cards.router)
 app.include_router(newsletter.router)
+app.include_router(whatsapp_outbound.router)
+app.include_router(addons.router)
+app.include_router(addons.admin_router)
 app.include_router(voicemail_drops.public_router)
 app.include_router(call_tracking.router)
 app.include_router(custom_fields.router)
