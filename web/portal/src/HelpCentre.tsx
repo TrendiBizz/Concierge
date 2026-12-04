@@ -8,6 +8,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/VStack';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {createApi} from './api';
+import {ExploreMore} from './ExploreMore';
 import {ARTICLES, forTab, search, type Article} from './helpContent';
 
 type Checks = {identity?: boolean; knowledge_docs?: number; alerts_configured?: boolean; calendar_connected?: boolean; booking_enabled?: boolean;
@@ -111,6 +112,7 @@ export function HelpCentre({token, tab, onNavigate}: {token: string; tab: string
                         ))}
                       </VStack></Card>
                     ) : null}
+                    <ExploreMore token={token} onOpen={go} />
                     {here ? <Button label={`Guide for this screen: ${here.title}`} variant="primary" onClick={() => setArticle(here)} /> : null}
                     {groups.map((grp) => (
                       <VStack key={grp} gap={1}>

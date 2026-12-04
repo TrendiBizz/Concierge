@@ -9,6 +9,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {createApi} from './api';
 import {copyText} from './clipboard';
 import {useNotify} from './Notify';
+import {ExploreMore} from './ExploreMore';
 
 type Brand = {name: string; accent: string; contact: string; logo?: string | null};
 type Suggestion = {
@@ -293,6 +294,8 @@ export function OnboardingHub({
           </HStack>
         </VStack>
       </Card>
+
+      <ExploreMore token={token} onOpen={onNavigate} />
 
       <Card>
         <VStack gap={3} style={{padding: 18}}>
