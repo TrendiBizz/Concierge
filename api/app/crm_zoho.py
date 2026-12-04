@@ -97,7 +97,7 @@ def _contact_body(mapping: dict, name: str, email: str, phone: str, account) -> 
     if phone:
         body[mapping["phone"]] = phone
     if account:
-        body["Account_Name"] = {"id": account}
+        body[mapping["company"]] = {"id": account}
     return body
 
 
