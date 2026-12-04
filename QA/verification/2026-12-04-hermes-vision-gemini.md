@@ -289,3 +289,74 @@ session_id: local-f07cfc576e2b8527ae53feef77ab4c5a94e7812a74cb41972f2faf97d32fa0
 
 `hermes gateway list` reports all 12 profiles (including `chief`) served by the one gateway.
 So Bots tab → Chief → **+ new session** works; only the old session is unrecoverable.
+
+## Video routing and the video-drop bug (2026-12-04 13:15)
+
+### Routing
+
+`video_analyze` resolved its provider from `auxiliary.vision` and could take only a model
+override, so a profile could not send video somewhere else than still images. It now routes
+through the `auxiliary.video` block (provider, model, timeout), and the tool gate
+(`check_video_requirements`) resolves the same task.
+
+Config applied to all 12 profiles (`~/.hermes/config.yaml`, `profiles/*/config.yaml`):
+
+```yaml
+auxiliary:
+  video:
+    provider: "gemini"
+    model: "gemini-3-flash-preview"   # video + audio capable
+    timeout: 180
+```
+
+Eight profiles (`dr-eggbot`, `omega-harness`, `pukeko`, `seo-engine`, `spam-shield`,
+`the-brain`, `trendi-desk`, `usage-saver`, `workwatch`) still pointed `auxiliary.vision` at
+`anthropic` with no credential; those now resolve Gemini. Chief and omega-boss keep their
+cheaper `gemini-3.1-flash-lite` vision model, while their video goes to 3-flash-preview.
+
+```
+$ hermes --profile chief doctor
+  ✓ auxiliary task routing resolves: video→gemini@generativelanguage.googleapis.com, vision→gemini@...
+  ✓ video
+```
+
+### The bug: Gemini never received the video
+
+On the Interactions wire (used for Gemini 3+), `image_url` data URLs were only accepted when
+the MIME was an image type. A `video/mp4` data URL was silently dropped, so a video question
+reached the model as text only and the model **invented** a video (observed: a Ferrero Rocher
+unboxing for a test pattern). Fixed in
+`plugins/model-providers/google/interactions.py`: `video/*` now becomes
+`{"type": "video", "mime_type": ..., "data": ...}`, the shape Google accepts.
+
+Live API proof (native `/v1beta/interactions`, 2 s testsrc clip): the response usage reports
+`input_tokens_by_modality: [{"modality": "video", "tokens": 176}, ...]`, and the text describes
+the test pattern. A regression test pins the video step; removing the branch turns it red
+(56-test file green, 1 failure on mutation).
+
+`vision_tools` also sends Gemini video bytes in an `image_url` part: Gemini's OpenAI-compatible
+endpoint rejects `video_url` ("Invalid content part type") and the OpenAI SDK drops the part
+before sending.
+
+Commits: `02a1784fc1` (task routing), `a0ddada99e` (Interactions video + test).
+
+### Subscription vs API (answer to Jo, 2026-12-04)
+
+A Gemini app subscription (Google AI Pro/Ultra) covers the app and Antigravity/CLI usage; it
+does **not** include Gemini API calls. API usage is billed separately in AI Studio, and the
+current key is on the free tier:
+
+```
+Gemini HTTP 429 (too_many_requests): Rate limit exceeded for model gemini-3-flash
+(limit: 20 requests per day on Free Tier). Please retry in 7h50m or upgrade your tier.
+```
+
+The old "Google account in Gemini CLI = API quota" route is gone: the installed CLI answers
+"This client is no longer supported for Gemini Code Assist for individuals. To continue using
+Gemini, please migrate to the Antigravity suite." Hermes's subscription-backed route is
+Antigravity (`agy`), which is off for its 5-hour quota and has no video content block in ACP.
+
+So `video_analyze` needs billing enabled on the AI Studio key
+(https://aistudio.google.com/apikey). Otherwise video review is manual in the Gemini app /
+Antigravity. The video fix stays valid either way; it is the API quota, not the code, that
+blocks a live Hermes run today.
