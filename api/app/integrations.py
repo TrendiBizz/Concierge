@@ -422,7 +422,7 @@ CRM_SUPPORT = {
     "other": {"label": "Any other CRM", "level": "bridge", "out": "signed webhook (10 event types) or Zapier/Make", "in": "write API; CSV import", "csv": False},
 }
 CRM_NOT_BUILT = ["No native connector yet for Salesforce, Pipedrive, Zoho or Jobber (being built one at a time). HubSpot is built and tested against a fake HubSpot only, not a live portal.",
-                 "Two-way sync exists for HubSpot only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
+                 "Automatic two-way sync exists for HubSpot only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
                  "HubSpot has a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
                  "Owner free-text notes are not a separate Concierge object, so only enquiry/chat messages are written as notes."]
 
