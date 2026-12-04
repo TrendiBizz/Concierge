@@ -33,18 +33,6 @@ CATALOGUE: dict[str, dict] = {
             "what": "Site checks and SEO reporting for the owner's website.", "missing": "No rank tracking or content tools inside Studio."},
     "premium_support": {"name": "Premium support", "provisioning": "operator", "build": "built", "tab": "",
                         "what": "Priority help from a person.", "missing": "Staffing decision: who answers and how fast is Jo's call."},
-    "dedicated_email_ip": {"name": "Dedicated email IP", "provisioning": "purchase", "build": "not_built", "tab": "",
-                           "what": "A sending IP used only by this business, for better email delivery at high volume.", "missing": "Needs a paid dedicated IP from the email provider and a warm-up plan."},
-    "hipaa": {"name": "HIPAA compliance", "provisioning": "purchase", "build": "not_built", "tab": "",
-              "what": "Health-data handling with a signed Business Associate Agreement.", "missing": "Needs legal agreements, audited hosting and provider BAAs. Do not promise this to anyone yet."},
-    "premium_prospecting": {"name": "Premium prospecting", "provisioning": "purchase", "build": "not_built", "tab": "",
-                            "what": "Find and enrich new business leads from a data source.", "missing": "Needs a paid data provider and a lawful-basis review before any cold contact."},
-    "white_label_app": {"name": "White-label mobile app", "provisioning": "purchase", "build": "not_built", "tab": "",
-                        "what": "The owner's own branded phone app.", "missing": "Needs app-store developer accounts, review and per-business builds."},
-    "hosting": {"name": "Website hosting", "provisioning": "purchase", "build": "not_built", "tab": "",
-                "what": "Host the owner's website for them.", "missing": "Needs hosting capacity and a support/uptime promise."},
-    "domain_purchasing": {"name": "Domain purchasing", "provisioning": "purchase", "build": "not_built", "tab": "",
-                          "what": "Buy and manage a domain name inside Studio.", "missing": "Needs a registrar account and payment. Connecting an EXISTING domain for email already works."},
 }
 
 

@@ -12,13 +12,14 @@ ADMIN = {"X-Admin-Token": "adm"}
 
 def test_catalogue_is_complete_and_honest():
     names = {c["name"] for c in addons.CATALOGUE.values()}
-    for want in ("AI Employee", "Branded client portal", "Dedicated email IP", "HIPAA compliance", "Online listings", "Premium prospecting",
-                 "Premium support", "SEO", "WhatsApp", "White-label mobile app", "Website hosting", "Domain purchasing"):
+    for want in ("AI Employee", "Branded client portal", "Online listings", "Premium support", "SEO", "WhatsApp"):
         assert want in names
+    assert len(names) == 6                                               # the six not-built add-ons were removed (Jo, 2026-12-05)
     for k, c in addons.CATALOGUE.items():
         assert c["provisioning"] in ("included", "operator", "purchase") and c["build"] in ("built", "partial", "not_built")
         if c["provisioning"] == "purchase":
             assert c["build"] == "not_built" and c["missing"]            # nothing that costs money is claimed as available
+        assert c["build"] != "not_built"                                 # unbuilt things are not listed at all
 
 
 def test_lifecycle_and_enforcement(monkeypatch):
@@ -34,9 +35,10 @@ def test_lifecycle_and_enforcement(monkeypatch):
             slug = await pool.fetchval("SELECT slug FROM tenants WHERE id=$1", a)
             async with _client(a) as c:
                 items = {i["key"]: i for i in (await c.get("/owner/addons")).json()["addons"]}
-                assert len(items) == 12 and items["ai_employee"]["status"] == "included" and items["whatsapp"]["status"] == "off"
-                assert items["hipaa"]["can_request"] is False and items["whatsapp"]["can_request"] is True
-                assert (await c.post("/owner/addons/hipaa/request")).status_code == 409           # not built: honest refusal
+                assert len(items) == 6 and not {"hipaa","hosting","dedicated_email_ip","premium_prospecting","white_label_app","domain_purchasing"} & set(items) and items["ai_employee"]["status"] == "included" and items["whatsapp"]["status"] == "off"
+                monkeypatch.setitem(addons.CATALOGUE["premium_support"], "build", "not_built")     # no catalogue item is unbuilt now; fake one to keep the guard tested
+                assert (await c.get("/owner/addons")).json()["addons"][5]["can_request"] is False and items["whatsapp"]["can_request"] is True
+                assert (await c.post("/owner/addons/premium_support/request")).status_code == 409   # not built: honest refusal
                 assert (await c.post("/owner/addons/ai_employee/request")).status_code == 409     # already included
                 assert (await c.post("/owner/addons/nope/request")).status_code == 404
                 assert (await c.post("/owner/addons/whatsapp/request")).json()["status"] == "requested"
@@ -49,7 +51,7 @@ def test_lifecycle_and_enforcement(monkeypatch):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app_main.app), base_url="http://test") as adm:
                 assert (await adm.get("/admin/addons/requests")).status_code == 401
                 assert [r["slug"] for r in (await adm.get("/admin/addons/requests", headers=ADMIN)).json()] == [slug]
-                assert (await adm.post(f"/admin/tenants/{slug}/addons/hipaa/enable", headers=ADMIN, json={})).status_code == 409   # not built
+                assert (await adm.post(f"/admin/tenants/{slug}/addons/premium_support/enable", headers=ADMIN, json={})).status_code == 409   # not built
                 en = (await adm.post(f"/admin/tenants/{slug}/addons/whatsapp/enable", headers=ADMIN, json={})).json()
                 assert en["status"] == "enabled" and en["charged"] is False
                 # a built add-on that costs money cannot be enabled without naming who approved the spend
