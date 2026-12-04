@@ -85,6 +85,22 @@ async def _run_llm(messages: list[dict], tenant: dict, ctx: dict) -> str:
     return ""
 
 
+async def _log_reply(tenant: dict, conversation_id, channel: str, message: str, reply: str) -> None:
+    """Put Concierge's answer on the customer's timeline next to their question, so the CRM shows the whole conversation."""
+    if channel not in ("chat", "sms") or not reply:
+        return
+    try:
+        case_key = await db.pool().fetchval(
+            "SELECT c.case_key FROM leads l JOIN customer_cases c ON c.id=l.case_id "
+            "WHERE l.tenant_id=$1 AND l.conversation_id=$2 ORDER BY l.created_at LIMIT 1", tenant["id"], conversation_id)
+        if case_key:
+            await casetimeline.record(
+                tenant["id"], case_key=case_key, channel=channel, direction="outbound",
+                source_key="reply:" + hashlib.sha256((str(conversation_id) + message + reply).encode()).hexdigest(), body=reply)
+    except Exception:
+        log.warning("could not log the reply on the timeline", exc_info=True)
+
+
 def suppressed(reason: str, conversation_id=None, reply: str = "") -> dict:
     """The one shape for "we produce no answer".
 
@@ -214,6 +230,8 @@ async def run_turn(
         reply = GENERIC_FAILURE
 
     await convo.save_message(conversation_id, "assistant", reply, flag)
+    if not dry_run:
+        await _log_reply(tenant, conversation_id, channel, message, reply)
     # Email is only a generated draft here; outbox marks it answered after a successful send.
     # Direct chat/SMS responses are returned to their channel caller in this turn.
     if not dry_run and channel != "email":
@@ -372,6 +390,7 @@ async def run_turn_stream(
         yield {"type": "replace", "text": reply}
 
     await convo.save_message(conversation_id, "assistant", reply, flag)
+    await _log_reply(tenant, conversation_id, channel, message, reply)
     lead_row = await db.pool().fetchrow(
         "SELECT id, phone, email FROM leads WHERE tenant_id=$1 AND conversation_id=$2 ORDER BY created_at LIMIT 1",
         tenant["id"], conversation_id)

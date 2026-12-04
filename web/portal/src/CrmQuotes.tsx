@@ -19,7 +19,8 @@ import {ContactCustom, CustomFieldDefs, type CField} from './CustomFields';
 
 type Lead = {id: string; name?: string; email?: string; phone?: string; channel: string; status: string;
   created_at: string; message?: string; value_cents?: number; lost_reason?: string; next_action_at?: string;
-  score?: number; score_label?: string; score_reasons?: string[]; notes?: string};
+  score?: number; score_label?: string; score_reasons?: string[]; notes?: string;
+  category?: string; contact_preference?: string; callback_requested?: boolean; callback_when?: string};
 type Todo = {id: number; title: string; notes?: string; due_at?: string; status: string; kind?: string; lead_id?: string};
 type LeadEvent = {id: number; kind: string; from_status?: string; to_status?: string; body?: string; actor?: string; created_at: string};
 
@@ -174,6 +175,9 @@ export function Crm({token}: {token: string}) {
                     variant={row.score_label === 'hot' ? 'error' : row.score_label === 'warm' ? 'warning' : 'neutral'}
                   />
                 ) : null}
+                {row.category ? <Badge label={String(row.category)} variant={row.category === 'complaint' ? 'error' : 'info'} /> : null}
+                {row.callback_requested ? <Badge label={'call back' + (row.callback_when ? ': ' + String(row.callback_when) : '')} variant="warning" /> : null}
+                {row.contact_preference && !row.callback_requested ? <Badge label={'prefers ' + String(row.contact_preference)} variant="neutral" /> : null}
               </HStack>
               <span style={{fontSize: 12}}>
                 {row.phone ? <a href={'tel:' + String(row.phone)} style={{marginRight: 8}}>{String(row.phone)}</a> : null}
