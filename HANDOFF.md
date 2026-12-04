@@ -95,18 +95,18 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 - **Update had reverted two fixes** (`_aoutcome` sync tolerance, 128 MiB uploads); restored
   (`2b1fccc83c`), durable on branch `jo-local` (updater merges, not resets).
 - **T3 screenshots fixed:** the DeepSeek ACP profile pinned a non-catalog model, so it
-  advertised no image support and screenshot turns died as "Provider error". Now
+  so screenshot turns died as "Provider error". Now
   `deepseek-flash`; handshake `image: true`. Relaunch T3 once. Proof:
   `QA/verification/2026-12-04-t3-image-prompt-capability.md`.
-- **Studio first screen:** Setup opens when needed; Home has a Start here checklist; header
-  no longer clips (`BmabN6nm`). Proof:
-  `QA/verification/2026-12-04-studio-first-screen-and-header.md`.
+- **Studio first screen:** Setup opens when needed; Home has a Start here checklist; header no
+  longer clips. Busy buttons spin and count seconds (`DNU-871g`). Proof:
+  `QA/verification/2026-12-04-studio-first-screen-and-header.md`,
+  `QA/verification/2026-12-04-studio-busy-spinner.md`.
 
 ### 2026-12-02
 
 - Ten `trendi-nz` posts re-published on Trendi Limited, exact-match verified —
   `QA/verification/2026-12-02-trendi-nz-posts-moved.md`.
-- DNS/GEO cleared: 57 URLs, 0 failing, IndexNow 200, Bing `site:` position 10, five prompts absent.
 - Voice vendor-neutral (`WEB_VOICE_PROVIDER=auto`), live OpenAI + Gemini handshakes —
   `QA/verification/2026-12-02-vendor-neutral-voice.md`, guide `docs/VOICE_PROVIDERS.md`.
 - OpenAI web voice barge-in fixed — `QA/verification/2026-12-02-openai-web-voice-barge-in.md`.

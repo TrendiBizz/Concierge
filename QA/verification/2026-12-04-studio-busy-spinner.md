@@ -48,4 +48,6 @@ $ cd web/portal && npx tsc -b      # exit 0
 $ npm run build                    # ✓ built in 506ms
 ```
 
-Deployed with `scripts/vps/deploy-studio.sh`; live build id recorded in the handoff.
+Deployed with `scripts/vps/deploy-studio.sh`: build `DNU-871g`, `/studio` 200. The live chunk
+`https://trendibizz.com/studio/assets/OnboardingHub-k6C9_4pj.js` contains `c-spinner` three
+times, with `Configuring…`, `Saving…` and `Checking…`. Full suite: **2058 passed, 19 skipped**.
