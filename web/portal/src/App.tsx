@@ -753,6 +753,19 @@ function defaultBookingHours(): Record<string, {start: string; end: string; open
   };
 }
 
+function isDefaultBookingHours(saved: Record<string, string[][]>): boolean {
+  // Tenants are created with Mon-Fri 09:00-17:00 as a database default. That is a placeholder,
+  // not an owner's decision, so it must not stop us reading the real hours from their site.
+  const standard = defaultBookingHours();
+  return Object.keys(standard).every((key) => {
+    const windows = saved[key];
+    const day = standard[key];
+    if (!day.open) return !Array.isArray(windows) || windows.length === 0;
+    return Array.isArray(windows) && windows.length === 1
+      && windows[0][0] === day.start && windows[0][1] === day.end;
+  });
+}
+
 function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => void}) {
   const api = useApi(token);
   const notify = useNotify();
@@ -790,7 +803,11 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
       setEnabled(Boolean(business.native_booking));
       setSlot(Number(business.slot_minutes) || 30);
       const saved = (business.business_hours || {}) as Record<string, string[][]>;
-      const hasSavedHours = Boolean(saved && Object.keys(saved).length);
+      // The database fills new tenants with Mon-Fri 09:00-17:00. Treat that placeholder (while
+      // booking is still off) as "not set" so the site read actually runs; once the owner saves
+      // and booking is on, the stored hours are authoritative.
+      const hasSavedHours = Boolean(saved && Object.keys(saved).length)
+        && !(isDefaultBookingHours(saved) && !business.native_booking);
       const extras: Record<string, string[][]> = {};
       const nextHours = defaultBookingHours();
       for (const [key] of days) {
