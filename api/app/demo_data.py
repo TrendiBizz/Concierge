@@ -149,8 +149,15 @@ async def has_sample_data(tenant_id) -> bool:
         "SELECT EXISTS (SELECT 1 FROM leads WHERE tenant_id=$1 AND source_key LIKE $2)", tenant_id, MARK + "%"))
 
 
-async def seed(tenant: dict) -> dict:
-    check_slug(tenant["slug"])
+async def seed(tenant: dict, *, own_empty_business: bool = False) -> dict:
+    """Admin path: test-* businesses only. Owner path (own_empty_business): only a business with no real enquiries yet."""
+    if own_empty_business:
+        real = await db.pool().fetchval(
+            "SELECT EXISTS (SELECT 1 FROM leads WHERE tenant_id=$1 AND source_key NOT LIKE $2)", tenant["id"], MARK + "%")
+        if real:
+            raise ValueError("Sample data can only be added before your first real enquiry")
+    else:
+        check_slug(tenant["slug"])
     tid, slug = tenant["id"], tenant["slug"]
     now = datetime.now(timezone.utc)
     await clear(tenant)

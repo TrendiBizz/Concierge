@@ -23,6 +23,7 @@ import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {NotifyProvider, useNotify} from './Notify';
 import {CmdK} from './CmdK';
+const Dashboard = lazy(() => import('./Dashboard'));
 const Companies = lazy(() => import('./Companies').then((m) => ({default: m.Companies})));
 const SavedReplies = lazy(() => import('./SavedReplies').then((m) => ({default: m.SavedReplies})));
 const Knowledge = lazy(() => import('./Knowledge').then((m) => ({default: m.Knowledge})));
@@ -701,7 +702,7 @@ function phoneStepSkipped(): boolean {
 function forgetFirstRun() {
   try { localStorage.removeItem('concierge.tour'); sessionStorage.removeItem(PHONE_STEP); } catch { /* nothing stored */ }
 }
-function PhoneFirst({token, nextLabel, onNext, onInstallHere}: {token: string; nextLabel: string; onNext: () => void; onInstallHere: () => void}) {
+function PhoneFirst({token, accent, onNavigate, nextLabel, onNext, onInstallHere}: {token: string; accent: string; onNavigate: (tab: string) => void; nextLabel: string; onNext: () => void; onInstallHere: () => void}) {
   return (
     <Section>
       <VStack gap={4}>
@@ -732,9 +733,54 @@ function PhoneFirst({token, nextLabel, onNext, onInstallHere}: {token: string; n
           </button>
           <Button label="I am on my phone: install it here" variant="secondary" onClick={onInstallHere} />
         </HStack>
+        <SampleDataPanel token={token} accent={accent} onNavigate={onNavigate} />
         <p style={{margin: 0, fontSize: 13, opacity: 0.8}}>
           No phone to hand? Press Next. The code stays at the top of Home, and Install app is at the top of every page.
         </p>
+      </VStack>
+    </Section>
+  );
+}
+
+// First-run sample data (Jo, 2026-12-04): an empty app shows nothing of what Concierge does, so a new
+// owner can load clearly labelled examples, look around, and clear them in one click.
+function SampleDataPanel({token, accent, onNavigate}: {token: string; accent: string; onNavigate: (tab: string) => void}) {
+  const [present, setPresent] = useState<boolean | null>(null);
+  const [note, setNote] = useState('');
+  const auth = {Authorization: 'Bearer ' + token};
+  useEffect(() => {
+    fetch('/owner/sample-data', {headers: auth}).then((r) => r.json()).then((d) => setPresent(!!d.present)).catch(() => setPresent(false));
+  }, [token]);
+  async function load() {
+    setNote('');
+    const r = await fetch('/owner/sample-data', {method: 'POST', headers: auth});
+    if (r.ok) setPresent(true); else setNote(((await r.json().catch(() => ({}))) as {detail?: string}).detail || 'Could not load sample data');
+  }
+  async function clear() {
+    const r = await fetch('/owner/sample-data', {method: 'DELETE', headers: auth});
+    if (r.ok) setPresent(false); else setNote('Could not clear the sample data');
+  }
+  if (present === null) return null;
+  return (
+    <Section>
+      <VStack gap={3}>
+        <Heading level={2}>Want to see it busy first?</Heading>
+        {present ? (
+          <>
+            <div role="status" style={{border: '2px dashed #b45309', borderRadius: 8, padding: 12, background: 'rgba(180,83,9,0.08)'}}>
+              <strong>SAMPLE DATA. These are examples, not your customers.</strong> Nothing here is real and nothing is sent to anyone.
+              Clear it any time; your own enquiries are never touched.
+            </div>
+            <HStack gap={2}><Button label="Clear sample data" variant="secondary" onClick={() => void clear()} /></HStack>
+            <Suspense fallback={<p>Loading sample dashboard…</p>}><Dashboard token={token} accent={accent} onNavigate={onNavigate} /></Suspense>
+          </>
+        ) : (
+          <>
+            <p style={{margin: 0}}>Load example enquiries, a calendar, quotes, calls and reviews so you can see what Concierge looks like in a working business. Everything is marked as sample data and clears in one click.</p>
+            <HStack gap={2}><Button label="Show me with sample data" variant="secondary" onClick={() => void load()} /></HStack>
+          </>
+        )}
+        {note ? <p role="alert" style={{margin: 0}}>{note}</p> : null}
       </VStack>
     </Section>
   );
@@ -1815,7 +1861,7 @@ function Shell() {
   }
 
   const content = phoneFirst ? (
-    <PhoneFirst token={token} onNext={phoneNext} onInstallHere={installHere}
+    <PhoneFirst token={token} accent={brand.accent} onNavigate={setTab} onNext={phoneNext} onInstallHere={installHere}
       nextLabel={needsSetup || !launched ? 'Next: set up your business' : 'Next: go to Home'} />
   ) : (
     <>

@@ -484,6 +484,7 @@ export function Social({token, brand}: {token: string; brand: Brand}) {
     'instagram_content_publish',
   ]);
   const [livePublishing, setLivePublishing] = useState(false);
+  const [blockedReason, setBlockedReason] = useState<string | null>(null);
   const [autoPublish, setAutoPublish] = useState(false);
   const [role, setRole] = useState('');
 
@@ -549,9 +550,10 @@ export function Social({token, brand}: {token: string; brand: Brand}) {
       setPosts(p as Post[]);
       // Anything uploaded on the Media page is offered here in the composer.
       setLibrary((media as Asset[]) || []);
-      const s = statusRes as {providers?: Record<string, boolean>; live_publishing?: boolean; meta_scopes?: string[]};
+      const s = statusRes as {providers?: Record<string, boolean>; live_publishing?: boolean; publish_blocked_reason?: string | null; meta_scopes?: string[]};
       setProviders(s.providers || {});
       setLivePublishing(Boolean(s.live_publishing));
+      setBlockedReason(s.publish_blocked_reason || null);
       if (Array.isArray(s.meta_scopes) && s.meta_scopes.length) {
         setMetaScopes(s.meta_scopes);
       }
@@ -894,7 +896,19 @@ export function Social({token, brand}: {token: string; brand: Brand}) {
     <div>
       <HStack gap={2} vAlign="center" style={{flexWrap: 'wrap', marginBottom: 8}}>
         <p style={{margin: 0}}>Connect Facebook Pages and Instagram accounts, manage Business Portfolio links, review Page activity, and publish approved posts for {brand.name || 'your business'}.</p>
-        <Badge label={livePublishing ? 'Live publishing enabled' : 'Drafts & approvals only'} variant={livePublishing ? 'success' : 'neutral'} />
+        <Badge label={blockedReason ? 'Posting blocked' : livePublishing ? 'Live publishing enabled' : 'Drafts & approvals only'} variant={blockedReason ? 'warning' : livePublishing ? 'success' : 'neutral'} />
+        {livePublishing && role === 'owner' ? (
+          <Button
+            label={blockedReason && blockedReason.includes('paused') ? 'Resume posting' : 'Pause all posting'}
+            variant="secondary"
+            onClick={async () => {
+              const pause = !(blockedReason && blockedReason.includes('paused'));
+              await api('/owner/social/pause', 'POST', {paused: pause});
+              await load();
+            }}
+          />
+        ) : null}
+        {blockedReason ? <p role="status" style={{margin: 0, fontSize: 13}}>{blockedReason}. Posts due now will fail visibly instead of going out.</p> : null}
       </HStack>
 
       <Card>

@@ -107,13 +107,35 @@ async def owner_social_status(user: dict = Depends(owner_auth.current_user)):
         except HTTPException:
             pass
     live_pub = social_mod.config.is_live_publishing_enabled()
+    blocked = None
+    if enabled:
+        try:
+            slug = await social_bridge.ensure_tenant(user)
+            blocked = await social_mod.store.publish_block_reason(slug)
+        except Exception:  # informational only; never break the status call
+            pass
     return {"enabled": enabled,
+            "publish_blocked_reason": blocked,
             "customer": user["slug"],
             "providers": providers,
             "publish_enabled": publish_enabled,
             "callback_path": "/owner/social/oauth/callback",
             "live_publishing": live_pub,
             "meta_scopes": social_mod.oauth.meta_review_scopes()}
+
+
+class OwnerSocialPause(BaseModel):
+    paused: bool
+
+
+@router.post("/owner/social/pause")
+async def owner_social_pause(body: OwnerSocialPause, user: dict = Depends(owner_auth.current_user)):
+    """Per-business kill switch: while paused, nothing posts live (scheduled posts fail visibly)."""
+    owner_auth.require_role(user, "owner")
+    from .. import social as social_mod
+
+    slug = await social_bridge.ensure_tenant(user)
+    return await social_mod.store.set_paused(slug, body.paused)
 
 
 @router.post("/owner/social/oauth/renew/{account_id}")

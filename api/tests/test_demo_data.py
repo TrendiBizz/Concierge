@@ -67,3 +67,30 @@ def test_seed_fills_every_crm_table_keeps_real_rows_and_is_repeatable():
         finally:
             await pool.close()
     asyncio.run(run())
+
+
+@needs_db
+def test_owner_can_load_sample_data_only_before_first_real_enquiry():
+    async def run():
+        pool = await asyncpg.create_pool(DSN, min_size=1, max_size=4)
+        async with pool.acquire() as c:
+            await c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+            await c.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            await c.execute(SCHEMA.replace("__DIM__", "1536"))
+        db._pool = pool
+        try:
+            t = dict(await pool.fetchrow(
+                "INSERT INTO tenants(slug,name,public_key) VALUES('real-plumbing','Real Plumbing','pk-r') RETURNING *"))
+            with pytest.raises(ValueError):
+                await demo_data.seed(t)  # admin path still refuses a real business
+            await demo_data.seed(t, own_empty_business=True)
+            assert await demo_data.has_sample_data(t["id"])
+            await demo_data.clear(t)
+            await pool.execute("INSERT INTO leads(tenant_id,name,message,source_key) VALUES($1,'Real','hi','real:1')", t["id"])
+            with pytest.raises(ValueError):
+                await demo_data.seed(t, own_empty_business=True)
+            assert not await demo_data.has_sample_data(t["id"])
+        finally:
+            await pool.close()
+            db._pool = None
+    asyncio.run(run())

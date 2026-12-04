@@ -184,6 +184,18 @@ async def owner_sample_data(user: dict = Depends(owner_auth.current_user)):
     return {"present": await demo_data.has_sample_data(user["tenant_id"])}
 
 
+@router.post("/owner/sample-data")
+async def owner_load_sample_data(user: dict = Depends(owner_auth.current_user)):
+    """Let a brand-new owner look around a populated Concierge. Marked sample rows, one-click clear, refused once real enquiries exist."""
+    owner_auth.require_role(user, "owner")
+    row = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", user["tenant_id"])
+    try:
+        await demo_data.seed(dict(row), own_empty_business=True)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    return {"present": True}
+
+
 @router.delete("/owner/sample-data")
 async def owner_clear_sample_data(user: dict = Depends(owner_auth.current_user)):
     """Remove the sample data only. Real enquiries, contacts and quotes are never matched."""

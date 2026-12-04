@@ -517,6 +517,7 @@ async def approve_and_claim_now(customer_slug: str, post_id: str) -> dict:
                updated_at=now()
            WHERE id=$1 AND customer_slug=$2
              AND status IN ('draft', 'pending_approval', 'approved', 'scheduled', 'failed')
+             AND id NOT LIKE 'demo-%'
            RETURNING *""",
         post_id,
         customer_slug,
@@ -754,6 +755,7 @@ async def claim_due_posts(now: datetime | None = None, limit: int = 10) -> list[
            WHERE id IN (
                SELECT id FROM social_posts
                WHERE status='scheduled'
+                 AND id NOT LIKE 'demo-%'
                  AND approved_revision = revision
                  AND scheduled_at IS NOT NULL
                  AND scheduled_at <= $1
@@ -847,3 +849,67 @@ async def record_event(customer_slug: str, post_id: str | None, kind: str, detai
         kind[:80],
         detail[:500],
     )
+
+
+# ---- Failsafes (2026-12-04): per-business pause, test-tenant block, daily cap, stale-post sweeps ----
+NEVER_LIVE_PREFIXES = ("test-", "demo-")   # test and sample-data businesses never post to a real network
+DEFAULT_DAILY_LIMIT = 20                   # live posts per business per rolling 24 hours (rules["daily_limit"])
+MISSED_WINDOW_HOURS = 24                   # a scheduled post this late is NOT published; owner must re-approve
+STUCK_PUBLISHING_MINUTES = 10              # `publishing` this long = worker died mid-post; park it for review
+
+
+async def publish_block_reason(customer_slug: str) -> str | None:
+    """Why this business must not post live right now, or None. Dry runs skip this check."""
+    if customer_slug.startswith(NEVER_LIVE_PREFIXES):
+        return "Test business: live posting is disabled"
+    rules = await get_rules(customer_slug)
+    if rules.get("paused"):
+        return "Posting is paused for this business"
+    try:
+        limit = int(rules.get("daily_limit") or DEFAULT_DAILY_LIMIT)
+    except (TypeError, ValueError):
+        limit = DEFAULT_DAILY_LIMIT
+    sent = await db.pool().fetchval(
+        """SELECT count(*) FROM social_post_results r JOIN social_posts p ON p.id = r.post_id
+           WHERE p.customer_slug=$1 AND r.ok AND r.at > now() - interval '24 hours'""",
+        customer_slug,
+    )
+    if int(sent or 0) >= max(1, limit):
+        return f"Daily posting limit reached ({limit} per 24 hours)"
+    return None
+
+
+async def set_paused(customer_slug: str, paused: bool) -> dict:
+    rules = await get_rules(customer_slug)
+    rules["paused"] = bool(paused)
+    await update_rules(customer_slug, rules)
+    await record_event(customer_slug, None, "social.paused" if paused else "social.resumed", "")
+    return {"paused": bool(paused)}
+
+
+async def expire_missed_posts() -> int:
+    """Scheduled posts that are far overdue (server down, publishing was off) are failed, never sent late."""
+    rows = await db.pool().fetch(
+        """UPDATE social_posts
+           SET status='failed', updated_at=now(),
+               last_error='Missed its scheduled time by more than %d hours; review and re-approve to post it'
+           WHERE status='scheduled' AND scheduled_at < now() - make_interval(hours => %d)
+           RETURNING id, customer_slug""" % (MISSED_WINDOW_HOURS, MISSED_WINDOW_HOURS)
+    )
+    for r in rows:
+        await record_event(r["customer_slug"], r["id"], "post.missed_window", "not published")
+    return len(rows)
+
+
+async def park_stuck_publishing() -> int:
+    """`publishing` for too long means the worker died mid-post. Park it; a human checks the network first."""
+    rows = await db.pool().fetch(
+        """UPDATE social_posts
+           SET status='failed', updated_at=now(),
+               last_error='Stopped mid-publish; check the network before retrying to avoid a double post'
+           WHERE status='publishing' AND updated_at < now() - make_interval(mins => %d)
+           RETURNING id, customer_slug""" % STUCK_PUBLISHING_MINUTES
+    )
+    for r in rows:
+        await record_event(r["customer_slug"], r["id"], "post.stuck_parked", "")
+    return len(rows)
