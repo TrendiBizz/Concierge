@@ -243,22 +243,26 @@ class RepeatIn(BaseModel):
     every: str
     start_on: date | None = None
     max_runs: int | None = Field(default=None, ge=1, le=120)
+    auto_send: bool = False   # also email each new copy to the customer on the quotation
 
 
 async def run_due_schedules(today: date | None = None) -> int:
     """Create the next copy of each due schedule exactly once (the date moves in the same transaction)."""
     today = today or date.today()
     made = 0
+    to_send: list[tuple] = []
     async with db.pool().acquire() as conn:
         async with conn.transaction():
             due = await conn.fetch(
                 "SELECT s.*, i.quotation_id, i.kind, i.subtotal_cents, i.discount_cents, i.tax_cents, i.total_cents, "
                 "i.due_cents, i.deposit_cents, i.balance_cents, i.currency, i.lines, i.notes, i.payment_url, "
-                "i.issued_on AS src_issued, i.due_on AS src_due "
+                "i.issued_on AS src_issued, i.due_on AS src_due, q.contact AS contact "
                 "FROM invoice_schedules s JOIN invoices i ON i.id = s.source_invoice_id "
+                "JOIN quotations q ON q.id = i.quotation_id "
                 "WHERE s.active AND s.next_on <= $1 FOR UPDATE OF s SKIP LOCKED", today)
             for s in due:
                 number = await next_number(s["tenant_id"])
+                token = secrets.token_urlsafe(24)
                 gap = (s["src_due"] - s["src_issued"]).days if s["src_due"] and s["src_issued"] else 7
                 await conn.execute(
                     "INSERT INTO invoices(tenant_id,quotation_id,number,kind,subtotal_cents,discount_cents,tax_cents,"
@@ -266,7 +270,7 @@ async def run_due_schedules(today: date | None = None) -> int:
                     "public_token,payment_url,schedule_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17,$18,$19)",
                     s["tenant_id"], s["quotation_id"], number, s["kind"], s["subtotal_cents"], s["discount_cents"],
                     s["tax_cents"], s["total_cents"], s["total_cents"], 0, s["total_cents"], s["currency"],
-                    _json(s["lines"]), s["notes"], today, today + timedelta(days=gap), secrets.token_urlsafe(24),
+                    _json(s["lines"]), s["notes"], today, today + timedelta(days=gap), token,
                     s["payment_url"] or "", s["id"])
                 runs = s["runs"] + 1
                 done = s["max_runs"] is not None and runs >= s["max_runs"]
@@ -276,7 +280,32 @@ async def run_due_schedules(today: date | None = None) -> int:
                 await conn.execute("UPDATE invoice_schedules SET runs=$2, next_on=$3, active=$4 WHERE id=$1",
                                    s["id"], runs, nxt, not done)
                 made += 1
+                if s["auto_send"]:
+                    to_send.append((s["tenant_id"], number, token, s["total_cents"], s["currency"], today + timedelta(days=gap), _json(s["contact"]) or {}))
+    for tenant_id, number, token, total, currency, due, contact in to_send:      # after the commit: a mail problem never undoes an invoice
+        try:
+            await _email_copy(tenant_id, number, token, total, currency, due, contact)
+        except Exception:
+            import logging
+            logging.getLogger("concierge.invoices").exception("Recurring invoice %s made but not emailed", number)
     return made
+
+
+async def _email_copy(tenant_id, number, token, total, currency, due, contact: dict) -> bool:
+    """Email a new recurring copy to the customer on the quotation. Outbox only (suppression/bounce rules apply); once per invoice number."""
+    from . import outbox
+    from .config import get_settings
+    from .contact import is_email
+    to = str((contact or {}).get("email") or "").strip().lower()
+    if not is_email(to):
+        return False
+    tenant = await db.pool().fetchrow("SELECT name FROM tenants WHERE id=$1", tenant_id)
+    first = (str((contact or {}).get("name") or "").split() or ["there"])[0]
+    link = f"{get_settings().public_base_url.rstrip('/')}/invoice/{token}"
+    return bool(await outbox.enqueue(
+        tenant_id, "customer_invoice", "email", to,
+        f"Hi {first},\n\nHere is invoice {number} from {tenant['name']} for {_cash(total, currency)}, due {due.strftime('%d %B %Y')}:\n{link}\n",
+        subject=f"Invoice {number} from {tenant['name']}", dedupe_key=f"invoice:{tenant_id}:{number}:email"))
 
 
 async def run_forever(stop, interval_seconds: int = 3600) -> None:
@@ -306,15 +335,15 @@ async def repeat_invoice(invoice_id: str, body: RepeatIn, user: dict = Depends(o
     if first <= date.today():
         raise HTTPException(400, "The first repeat must be in the future")
     row = await db.pool().fetchrow(
-        "INSERT INTO invoice_schedules(tenant_id,source_invoice_id,every,next_on,max_runs) VALUES($1,$2,$3,$4,$5) "
-        "RETURNING id::text, every, next_on, max_runs", user["tenant_id"], src["id"], body.every, first, body.max_runs)
+        "INSERT INTO invoice_schedules(tenant_id,source_invoice_id,every,next_on,max_runs,auto_send) VALUES($1,$2,$3,$4,$5,$6) "
+        "RETURNING id::text, every, next_on, max_runs, auto_send", user["tenant_id"], src["id"], body.every, first, body.max_runs, body.auto_send)
     return dict(row)
 
 
 @router.get("/schedules/all")
 async def list_schedules(user: dict = Depends(owner_auth.current_user)):
     rows = await db.pool().fetch(
-        "SELECT s.id::text, s.every, s.next_on, s.runs, s.max_runs, s.active, i.number AS source_number "
+        "SELECT s.id::text, s.every, s.next_on, s.runs, s.max_runs, s.active, s.auto_send, i.number AS source_number "
         "FROM invoice_schedules s JOIN invoices i ON i.id=s.source_invoice_id WHERE s.tenant_id=$1 ORDER BY s.created_at DESC",
         user["tenant_id"])
     return [dict(r) for r in rows]

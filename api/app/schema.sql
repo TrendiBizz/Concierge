@@ -1970,3 +1970,32 @@ CREATE TABLE IF NOT EXISTS a2p_registrations (
 
 -- AI review replies: manual (default) | draft (every new review gets a draft) | auto_positive (safe 4-5 star replies auto-approved for the widget), 2026-12-05.
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS review_reply_mode text NOT NULL DEFAULT 'manual';
+
+-- Recurring invoices can email each new copy to the customer (off unless the owner ticks it), 2026-12-05.
+ALTER TABLE invoice_schedules ADD COLUMN IF NOT EXISTS auto_send boolean NOT NULL DEFAULT false;
+
+-- Gift cards: a code with a balance the owner issues, emails, and draws down. Not a payment processor; the ledger records every change. 2026-12-05.
+CREATE TABLE IF NOT EXISTS gift_cards (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id       uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    code            text NOT NULL,
+    initial_cents   integer NOT NULL CHECK (initial_cents > 0),
+    balance_cents   integer NOT NULL CHECK (balance_cents >= 0),
+    currency        text NOT NULL DEFAULT 'NZD',
+    recipient_name  text NOT NULL DEFAULT '',
+    recipient_email text NOT NULL DEFAULT '',
+    note            text NOT NULL DEFAULT '',
+    status          text NOT NULL DEFAULT 'active' CHECK (status IN ('active','void')),
+    expires_on      date,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (tenant_id, code)
+);
+CREATE TABLE IF NOT EXISTS gift_card_ledger (
+    id           bigserial PRIMARY KEY,
+    tenant_id    uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    card_id      uuid NOT NULL REFERENCES gift_cards(id) ON DELETE CASCADE,
+    change_cents integer NOT NULL,
+    reason       text NOT NULL DEFAULT '',
+    created_by   text NOT NULL DEFAULT '',
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
