@@ -1024,13 +1024,13 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
       <Card>
         <VStack gap={2} style={{padding: 14}}>
           <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap'}}>
-            <Heading level={2}>How to set up Bookings (3 quick steps)</Heading>
+            <Heading level={2}>Set up Bookings — where you are</Heading>
             {onBackToSetup ? <Button label="← Back to Setup" variant="primary" onClick={onBackToSetup} /> : null}
           </HStack>
-          <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.65}}>
-            <li><strong>Connect your calendar:</strong> click <strong>Connect Google Calendar</strong> below (or copy the private feed link into Apple Calendar / Outlook).</li>
-            <li><strong>Set your booking hours:</strong> tick the days you take bookings, set your appointment length, and click <strong>Save booking settings</strong>.</li>
-            <li><strong>Continue setup:</strong> click <strong>← Back to Setup</strong> to return to your walkthrough and move to the next stage.</li>
+          <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.9, listStyle: 'none'}}>
+            <li>{calendar.connected ? '✅' : '⬜'} <strong>1. Connect your calendar</strong>{calendar.connected ? ' — done.' : ' — click Connect Google Calendar below (or copy the private feed link into Apple Calendar / Outlook).'}</li>
+            <li>{enabled && hoursFrom.source === 'saved' ? '✅' : '👉'} <strong>2. Check your opening hours</strong>{enabled && hoursFrom.source === 'saved' ? ' — saved.' : ' — the hours below are only suggestions until you press Save. Fix any day that is wrong, then press the green Save button.'}</li>
+            <li>{enabled && hoursFrom.source === 'saved' ? '👉' : '⬜'} <strong>3. Continue setup</strong>{enabled && hoursFrom.source === 'saved' ? ' — press “Continue to the next step” under your hours.' : ' — this unlocks after step 2.'}</li>
           </ol>
         </VStack>
       </Card>
@@ -1098,9 +1098,20 @@ function Bookings({token, onBackToSetup}: {token: string; onBackToSetup?: () => 
           <p style={{color: '#b91c1c', margin: '6px 0'}}>Tick at least one day you take bookings.</p>
         ) : null}
         <HStack gap={2} style={{flexWrap: 'wrap'}}>
-          <Button label={busy ? 'Saving…' : 'Save booking settings'} variant="primary" onClick={() => void saveBooking()} />
+          <Button label={busy ? 'Saving…' : enabled && hoursFrom.source === 'saved' ? 'Save changes' : 'Save my hours'} variant="primary" onClick={() => void saveBooking()} />
           {enabled ? <Button label="Turn customer booking off" variant="ghost" isDisabled={busy} onClick={() => void disableBooking()} /> : null}
         </HStack>
+        {status ? (
+          <div role="status" style={{border: '2px solid #15803d', background: '#f0fdf4', color: '#14532d', borderRadius: 8, padding: '10px 14px', margin: '12px 0 0'}}>
+            <strong>{status}</strong>
+          </div>
+        ) : null}
+        {enabled && hoursFrom.source === 'saved' && onBackToSetup ? (
+          <div style={{margin: '12px 0 0'}}>
+            <p style={{margin: '0 0 6px'}}><strong>Your hours are saved. Next step:</strong> carry on with your setup walkthrough.</p>
+            <Button label="Continue to the next step →" variant="primary" onClick={onBackToSetup} />
+          </div>
+        ) : null}
       </Card>
 
       {live.length ? (
