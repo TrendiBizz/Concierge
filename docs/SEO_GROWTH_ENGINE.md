@@ -57,7 +57,7 @@ Links are earned with assets someone would cite, not by mass directory submissio
    reproducible method and data. This is the strongest press asset.
 2. **Robots.txt AI checker** — a working free tool at `/tools/robots-ai-check`.
 3. **Site checker** — a working free tool at `/tools/site-check`.
-4. **Pukeko Construction case study** — once the numbers and permission are confirmed.
+4. ~~Pukeko case study~~ — REMOVED 2026-12-04 (Jo): Pukeko is a separate business; never in demos, videos or promotion.
 5. **NZ AI receptionist pricing/data page** — once there is real data, not invented.
 
 **Target tiers**
@@ -66,7 +66,7 @@ Links are earned with assets someone would cite, not by mass directory submissio
 |---|---|---|---|
 | 1 | NZ business/tech press and industry bodies | NZ Entrepreneur, TechDay, CIO NZ, Idealog, BusinessDesk, interest.co.nz, Master Builders, REINZ | Editorial, brand, referrals |
 | 2 | Reputable directories and tool lists | Yellow NZ, Neighbourly, KiwiSaaS, Clutch, DesignRush, GoodFirms, Sortlist, Semrush Agencies, Product Hunt, AlternativeTo, SaaSHub, Futurepedia | Citations, discovery, some followed links |
-| 3 | Partners and communities | Pukeko, web studios, accountants, chambers, meetups | Relevant editorial/partner links |
+| 3 | Partners and communities | web studios, accountants, chambers, meetups | Relevant editorial/partner links |
 
 **Cadence (weekly, 2–3 hours)**
 
@@ -142,7 +142,7 @@ missing number into a zero or a win.
 
 - Pitch the AI crawler study to 8 NZ/industry publications and 2 global SEO publications.
 - Submit the two tools to 10 reputable directories/tool lists.
-- Ask Pukeko for permission to publish the case study; if yes, write it.
+- No Pukeko case study (Jo, 2026-12-04: separate business, never used in demo/video/promo).
 - Target: 3 live, relevant referring links. Quality over count.
 
 **Days 31–60 — clusters**

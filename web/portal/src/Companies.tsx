@@ -93,8 +93,8 @@ export function Companies({token}: {token: string}) {
       </p>
       <Card>
         <Heading level={2}>Add a company</Heading>
-        <TextInput label="Company name" value={name} onChange={setName} placeholder="Pukeko Construction" />
-        <TextInput label="Website (optional)" value={domain} onChange={setDomain} placeholder="pukekoconstruction.co.nz" />
+        <TextInput label="Company name" value={name} onChange={setName} placeholder="Smith Plumbing" />
+        <TextInput label="Website (optional)" value={domain} onChange={setDomain} placeholder="smithplumbing.co.nz" />
         <TextArea label="Notes (optional)" value={notes} onChange={setNotes} />
         <Button label="Add company" variant="primary" onClick={() => void add()} />
       </Card>
