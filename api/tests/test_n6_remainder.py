@@ -123,4 +123,4 @@ def test_two_way_google_calendar_pull_and_customer_reschedule_cancel(monkeypatch
 def test_tradify_and_fergus_excluded_from_providers():
     assert "tradify" not in integrations.PROVIDERS
     assert "fergus" not in integrations.PROVIDERS
-    assert set(integrations.PROVIDERS) == {"xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho"}
+    assert set(integrations.PROVIDERS) == {"xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho", "salesforce"}

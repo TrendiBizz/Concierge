@@ -88,7 +88,7 @@ def test_three_month_minimum_is_kept_with_implementation_reason():
 
 def test_integrations_listed_are_the_ones_in_code():
     code = (SITE.parent / "api" / "app" / "integrations.py").read_text(encoding="utf-8")
-    assert 'PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho")' in code
+    assert 'PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho", "salesforce")' in code
     for page in ("concierge.html", "ai-office.html", "ai-office-nz.html"):
         body = text(page)
         for name in ("ServiceM8", "Xero", "Microsoft 365", "Webhooks", "Voicemail is available now"):

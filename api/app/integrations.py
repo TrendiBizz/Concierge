@@ -33,8 +33,8 @@ log = logging.getLogger("concierge.integrations")
 owner_router = APIRouter(prefix="/owner/integrations", tags=["integrations"])
 callback_router = APIRouter(prefix="/integrations", tags=["integrations"])
 
-PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho")
-LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot", "pipedrive": "Pipedrive", "zoho": "Zoho CRM"}
+PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho", "salesforce")
+LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot", "pipedrive": "Pipedrive", "zoho": "Zoho CRM", "salesforce": "Salesforce"}
 XERO_SCOPES = "offline_access accounting.contacts accounting.transactions"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
 SERVICEM8 = "https://api.servicem8.com/api_1.0"
@@ -50,6 +50,7 @@ def available() -> dict[str, dict]:
         "hubspot": (bool(s.hubspot_client_id and s.hubspot_client_secret), "oauth", "needs HubSpot app client id/secret"),
         "pipedrive": (bool(s.pipedrive_client_id and s.pipedrive_client_secret), "oauth", "needs Pipedrive app client id/secret"),
         "zoho": (bool(s.zoho_client_id and s.zoho_client_secret), "oauth", "needs Zoho app client id/secret"),
+        "salesforce": (bool(s.salesforce_client_id and s.salesforce_client_secret), "oauth", "needs Salesforce connected app consumer key/secret"),
     }
     return {p: {"label": LABELS[p], "enabled": ok, "method": method,
                 "unavailable_reason": "" if ok else reason}
@@ -149,6 +150,9 @@ def _oauth_cfg(provider: str) -> dict:
     if provider == "pipedrive":
         return {"auth": "https://oauth.pipedrive.com/oauth/authorize", "token": "https://oauth.pipedrive.com/oauth/token",
                 "scopes": "", "id": s.pipedrive_client_id, "secret": s.pipedrive_client_secret}
+    if provider == "salesforce":
+        return {"auth": "https://login.salesforce.com/services/oauth2/authorize", "token": "https://login.salesforce.com/services/oauth2/token",
+                "scopes": "api refresh_token", "id": s.salesforce_client_id, "secret": s.salesforce_client_secret}
     if provider == "zoho":
         from .crm_zoho import SCOPES as ZOHO_SCOPES, accounts_url
         return {"auth": accounts_url("") + "/oauth/v2/auth", "token": accounts_url("") + "/oauth/v2/token",
@@ -185,6 +189,8 @@ async def _token_call(provider: str, data: dict, token_url: str = "") -> dict:
            "expires_at": int(time.time()) + int(tok.get("expires_in", 1800)) - 60}
     if tok.get("api_domain"):
         out["api_domain"] = tok["api_domain"]
+    if tok.get("instance_url"):    # Salesforce: the org's own host
+        out["api_domain"] = tok["instance_url"]
     return out
 
 
@@ -211,6 +217,12 @@ async def complete_oauth(tenant_id, provider: str, code: str, accounts_server: s
         info = resp.json() if resp.status_code == 200 else {}
         account = str(info.get("hub_domain") or info.get("hub_id") or "HubSpot")
         creds["hub_id"] = str(info.get("hub_id", ""))
+    if provider == "salesforce":
+        from .crm_salesforce import check_host, API
+        resp = await http("GET", check_host(creds.get("api_domain", "")) + API + "/query?q=SELECT+Name+FROM+Organization",
+                          headers={"Authorization": "Bearer " + creds["access_token"]})
+        recs = (resp.json().get("records") or [{}]) if resp.status_code == 200 else [{}]
+        account = str(recs[0].get("Name") or "Salesforce")
     if provider == "zoho":
         resp = await http("GET", creds.get("api_domain", "") + "/crm/v6/org",
                           headers={"Authorization": "Zoho-oauthtoken " + creds["access_token"]})
@@ -235,7 +247,7 @@ async def _fresh(tenant_id, provider: str) -> dict:
         if not row or row["status"] != "connected":
             raise RuntimeError("not connected")
         creds = _creds(row)
-        if provider in ("xero", "m365", "hubspot", "pipedrive", "zoho") and creds.get("expires_at", 0) <= time.time():
+        if provider in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce") and creds.get("expires_at", 0) <= time.time():
             tu = (creds.get("accounts_server", "") + "/oauth/v2/token") if provider == "zoho" and creds.get("accounts_server") else ""
             new = await _token_call(provider, {"grant_type": "refresh_token", "refresh_token": creds["refresh_token"]}, tu)
             creds.update({k: v for k, v in new.items() if v})
@@ -409,7 +421,12 @@ async def _zoho(tenant_id, event: str, p: dict) -> None:
     await crm_zoho.push(tenant_id, event, p)
 
 
-CONNECTORS = {"zoho": _zoho, "pipedrive": _pipedrive, "xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
+async def _salesforce(tenant_id, event: str, p: dict) -> None:
+    from . import crm_salesforce
+    await crm_salesforce.push(tenant_id, event, p)
+
+
+CONNECTORS = {"salesforce": _salesforce, "zoho": _zoho, "pipedrive": _pipedrive, "xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
 
 
 async def dispatch(tenant_id, event: str, payload: dict) -> None:
@@ -460,7 +477,8 @@ CRM_SUPPORT = {
     "m365": {"label": "Microsoft 365 Calendar", "level": "native", "out": "bookings written to the calendar", "in": "calendar busy times read back", "csv": False},
     "hubspot": {"label": "HubSpot", "level": "native", "out": "contacts, enquiries and chats (notes), calls, bookings (meetings), accepted quotes (closed-won deals) and to-dos (tasks) pushed to HubSpot (needs our HubSpot app credentials; tested against a fake HubSpot only)",
                 "in": "contacts changed in HubSpot polled every 5 minutes into Concierge, last write wins; CSV import; write API", "csv": True, "two_way": True},
-    "salesforce": {"label": "Salesforce", "level": "bridge", "out": "signed webhook via Zapier/Make/Flow", "in": "write API; CSV import", "csv": True},
+    "salesforce": {"label": "Salesforce", "level": "native", "out": "contacts (company as account), form enquiries as leads, chats as completed tasks, calls, bookings (events), to-dos (tasks), accepted quotes as closed-won opportunities (needs our Salesforce connected app; tested against a fake Salesforce only)",
+                   "in": "contacts changed in Salesforce polled every 5 minutes, last write wins; CSV import; write API", "csv": True, "two_way": True},
     "pipedrive": {"label": "Pipedrive", "level": "native", "out": "contacts (company as organisation), enquiries as leads, chats as notes, calls/bookings/to-dos as activities, accepted quotes as won deals (needs our Pipedrive app credentials; tested against a fake Pipedrive only)",
                   "in": "persons changed in Pipedrive polled every 5 minutes, last write wins; CSV import; write API", "csv": True, "two_way": True},
     "zoho": {"label": "Zoho CRM", "level": "native", "out": "contacts (company as account), enquiries as leads, chats as notes, calls, bookings (events), to-dos (tasks), accepted quotes as closed-won deals (needs our Zoho app credentials; tested against a fake Zoho only)",
@@ -468,9 +486,9 @@ CRM_SUPPORT = {
     "jobber": {"label": "Jobber", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
     "other": {"label": "Any other CRM", "level": "bridge", "out": "signed webhook (10 event types) or Zapier/Make", "in": "write API; CSV import", "csv": False},
 }
-CRM_NOT_BUILT = ["No native connector yet for Salesforce or Jobber (being built one at a time). HubSpot, Pipedrive and Zoho are built and tested against fakes only, not live accounts.",
-                 "Automatic two-way sync exists for HubSpot, Pipedrive and Zoho only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
-                 "HubSpot, Pipedrive and Zoho have a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
+CRM_NOT_BUILT = ["No native connector yet for Jobber (being built). HubSpot, Pipedrive, Zoho and Salesforce are built and tested against fakes only, not live accounts.",
+                 "Automatic two-way sync exists for HubSpot, Pipedrive, Zoho and Salesforce only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
+                 "HubSpot, Pipedrive, Zoho and Salesforce have a per-tenant field mapping (API only, no Studio screen yet). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
                  "Owner free-text notes are not a separate Concierge object, so only enquiry/chat messages are written as notes."]
 
 
@@ -500,7 +518,7 @@ async def list_integrations(user: dict = Depends(owner_auth.current_user)):
 async def connect(provider: str, user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "owner")
     _require(provider)
-    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho"):
+    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce"):
         raise HTTPException(400, "This integration connects with an API key, not a sign-in")
     return {"authorize_url": authorize_url(user["tenant_id"], provider)}
 
@@ -531,7 +549,7 @@ async def disconnect(provider: str, user: dict = Depends(owner_auth.current_user
 @callback_router.get("/{provider}/callback")
 async def oauth_callback(provider: str, code: str = Query(""), state: str = Query(""), error: str = Query(""),
                          accounts_server: str = Query("", alias="accounts-server")):
-    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho"):
+    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce"):
         raise HTTPException(404, "Unknown integration")
     _require(provider)
     tenant_id = read_state(state, provider)

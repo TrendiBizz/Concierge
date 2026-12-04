@@ -250,6 +250,8 @@ class Settings(BaseSettings):
     pipedrive_client_secret: str = ""
     zoho_client_id: str = ""          # Zoho API Console server-based app
     zoho_client_secret: str = ""
+    salesforce_client_id: str = ""    # Salesforce connected app consumer key
+    salesforce_client_secret: str = ""
     # ServiceM8 uses customer API keys; Xero and Microsoft 365 use OAuth.
     # N10 remainder: Gmail send-as OAuth (disabled until credentials are supplied).
     gmail_oauth_client_id: str = ""
