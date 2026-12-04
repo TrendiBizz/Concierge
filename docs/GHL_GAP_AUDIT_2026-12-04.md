@@ -30,7 +30,7 @@ Our column = grep of api/app + web/portal/src (presence of code, not quality).
 ## Suggested build order (value for a small-business receptionist product)
 1. Saved views + tags + bulk tag on Contacts (smart-list core) - M
 2. Conversation filters (channel/assignee/starred) - M
-3. Recurring invoices + coupons - M
+3. Recurring invoices - M (coupons dropped, Jo 2026-12-05: not needed)
 4. Review-request/reply AI + website review widget - M
 5. Social recurring posts (after Social is enabled for customers) - M
 Skip: funnels, courses, communities (not our product).
@@ -56,7 +56,7 @@ Items 1-10 of Jo's order are built, tested (mutation-checked) and have QA notes 
 4 reviews: AI reply drafts + website widget. 5 social recurring posts (drafts only). 6 workflows v1 (lead/appointment triggers, sms/email/task/alert steps).
 7 form builder (public embed, honeypot + rate limit). 8 call tracking (attribution on numbers already owned; buying numbers/number pool NOT built, needs Jo's yes).
 9 custom fields on contacts (typed, filter, contact view). 10 round-robin lead assignment.
-Still not built: coupons, gift cards, e-sign contracts, surveys/quizzes, conditional form logic, voicemail drop, A2P registration flow, configurable dashboard widgets, snapshots, agency/sub-account mode.
+Still not built: gift cards, e-sign contracts, surveys/quizzes, conditional form logic, voicemail drop, A2P registration flow, configurable dashboard widgets, snapshots, agency/sub-account mode.
 
 ## What we still need to learn about GHL (UNK items above)
 Product pages were not readable, so UNK rows are unconfirmed. Any one of these closes them: (a) a GHL trial or a sub-account login (read-only is enough),
@@ -68,5 +68,5 @@ Sources: help.gohighlevel.com Sub-Account Launchpad (modified 2026-09-11) and Ag
 - **How GHL onboards:** "LaunchPad" checklist in the left menu. Five areas (Foundational Setup, Marketing and Lead Generation, Sales and Conversations, Website and Monetization, E-commerce), each action has a short video (picture-in-picture) and a click-by-click Product Tour Guide that validates each step and marks it done. Progress bar, role-based visibility, per-plan switch, in-app nudges, banners, announcements builder, 13 locales. Only on newer accounts (A/B test).
 - **No help widget, tooltips, search or AI help** found in GHL's own LaunchPad pages. Support is the human team; G2 lists support as both most-cited strength (135) and weakness (billing and cancellation slow).
 - **GHL's own weak points (G2, ~650 reviews):** learning curve (140 mentions), missing features (91), clunky CRM, slow setup of basic things, bloat and UI lag, paying for features never used, billing/cancellation support. Plans $97 / $297 / $497 per month; reselling (SaaS mode), rebilling and some API only on top plan; SMS/phone usage extra.
-- **What we still lack vs GHL (not out of scope):** snapshots/templates for new businesses, announcements/nudges channel, per-action tour videos, A2P flow, coupons, e-sign, surveys/quizzes, configurable dashboard widgets, white-label/agency mode.
+- **What we still lack vs GHL (not out of scope):** snapshots/templates for new businesses, announcements/nudges channel, per-action tour videos, A2P flow, e-sign, surveys/quizzes, configurable dashboard widgets, white-label/agency mode.
 - **Where we are ahead:** guided Setup assistant, flat pricing with AI included, simpler menu, consent-gated sends, real-state "Getting started" list (built 2026-12-04: Help centre).
