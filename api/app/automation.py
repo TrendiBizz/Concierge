@@ -152,6 +152,8 @@ async def on_appointment_booked(tenant: dict, appt: dict, lead: dict | None) -> 
                 subject=f"Your appointment with {tenant['name']}", send_at=send_at,
                 dedupe_key=f"appt:{appt['id']}:{tag}:email", appointment_id=appt["id"],
             )
+    from . import workflows
+    await workflows.run(tenant, "appointment_booked", appt)
 
 
 async def on_appointment_status(tenant: dict, appt: dict, status: str) -> None:
@@ -159,6 +161,8 @@ async def on_appointment_status(tenant: dict, appt: dict, status: str) -> None:
 
     if status in ("cancelled", "no_show"):
         await outbox.cancel_for_appointment(appt["id"])
+        from . import workflows
+        await workflows.run(tenant, f"appointment_{status}", appt)   # after the cancel, so its own steps are kept
         return
 
     if status == "completed":

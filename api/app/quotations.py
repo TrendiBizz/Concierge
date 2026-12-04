@@ -875,6 +875,11 @@ async def _decide(token: str, status: str, payment_option: str = 'full', accepte
             'payment_option': chosen, 'contact': quote.get('contact') or {}})
         tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", quote['tenant_id'])
         tenant = dict(tenant) if tenant else {}
+        try:
+            from . import workflows
+            await workflows.fire_quote_accepted(tenant, quote)
+        except Exception:
+            pass   # a workflow must never fail the customer's acceptance
         if not tenant.get('allow_deposit'):
             chosen = 'full'
         existing = await db.pool().fetchrow(

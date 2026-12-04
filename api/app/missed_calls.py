@@ -169,6 +169,9 @@ async def evaluate_call(tenant: dict, call: dict) -> dict:
             phone=contact,
         )
         lead_id = lead.get("id")
+        if lead_id:
+            from . import workflows
+            await workflows.run(tenant, "missed_call", lead)
     except Exception:  # a recovery must never fail because the CRM write did
         log.exception("missed-call lead capture failed for %s", call["call_sid"])
         lead_id = None

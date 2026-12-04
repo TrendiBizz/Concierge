@@ -316,10 +316,16 @@ async def get_contact_tags(case_id: str, user: dict = Depends(owner_auth.current
 async def add_contact_tag(case_id: str, body: TagBody, user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "editor")
     tag = body.tag.strip().lower()[:40]
-    await db.pool().execute(
-        "INSERT INTO contact_tags(tenant_id, case_id, tag) VALUES($1, $2, $3) ON CONFLICT DO NOTHING",
+    new = await db.pool().fetchval(
+        "INSERT INTO contact_tags(tenant_id, case_id, tag) VALUES($1, $2, $3) ON CONFLICT DO NOTHING RETURNING 1",
         user["tenant_id"], case_id, tag,
     )
+    if new:
+        from . import workflows
+        try:
+            await workflows.fire_tag_added(user["tenant_id"], case_id, tag)
+        except Exception:
+            pass   # a workflow must never fail the tagging
     return {"tag": tag}
 
 

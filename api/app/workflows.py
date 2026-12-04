@@ -1,7 +1,9 @@
-"""Workflows v1: owner-defined "when X happens, after N minutes, do Y".
+"""Workflows: owner-defined "when X happens, after N minutes, do Y".
 
-Triggers: lead_created, appointment_completed. Condition (optional): score_label in a list (leads only).
-Actions (max 5): sms, email, task, owner_alert, each with delay_minutes (0..43200).
+Triggers: lead_created, appointment_booked, appointment_completed, appointment_cancelled, appointment_no_show,
+missed_call, quote_accepted, tag_added. Conditions (optional): score_labels (lead_created only), tag (tag_added only).
+Actions (max 5): sms, email, task, owner_alert, add_tag (immediate, never re-triggers workflows), each with delay_minutes (0..43200).
+`draft` turns a plain-English description into a workflow for the owner to review; it never saves or sends.
 Safety: customer messages only go to people with consent_contact, only through the outbox (so STOP,
 suppression and sms_enabled rules apply), and every send is deduped per (workflow, subject, step), so a
 replayed event never double-sends. A failing workflow never blocks the lead or booking that triggered it.
@@ -23,8 +25,14 @@ router = APIRouter(prefix="/owner/workflows", tags=["workflows"])
 MAX_WORKFLOWS, MAX_ACTIONS = 10, 5
 
 
+TRIGGERS = ("lead_created", "appointment_booked", "appointment_completed", "appointment_cancelled",
+            "appointment_no_show", "missed_call", "quote_accepted", "tag_added")
+LEAD_TRIGGERS = ("lead_created", "missed_call")
+APPT_TRIGGERS = tuple(t for t in TRIGGERS if t.startswith("appointment_"))
+
+
 class Action(BaseModel):
-    type: Literal["sms", "email", "task", "owner_alert"]
+    type: Literal["sms", "email", "task", "owner_alert", "add_tag"]
     text: str = Field(min_length=1, max_length=600)
     subject: str = Field(default="", max_length=150)
     delay_minutes: int = Field(default=0, ge=0, le=43200)
@@ -32,8 +40,9 @@ class Action(BaseModel):
 
 class WorkflowIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
-    trigger: Literal["lead_created", "appointment_completed"]
+    trigger: Literal[TRIGGERS]
     score_labels: list[Literal["hot", "warm", "cold"]] = Field(default_factory=list, max_length=3)
+    tag: str = Field(default="", max_length=40)
     actions: list[Action] = Field(min_length=1, max_length=MAX_ACTIONS)
 
 
@@ -56,6 +65,8 @@ async def run(tenant: dict, trigger: str, subject: dict) -> int:
             labels = cond.get("score_labels") or []
             if labels and subject.get("score_label") not in labels:
                 continue
+            if cond.get("tag") and cond["tag"] != subject.get("tag"):
+                continue
             actions = json.loads(wf["actions"]) if isinstance(wf["actions"], str) else wf["actions"]
             for i, a in enumerate(actions):
                 if await _do(tenant, wf, i, a, trigger, subject):
@@ -69,9 +80,11 @@ async def _do(tenant: dict, wf, i: int, a: dict, trigger: str, subject: dict) ->
     key = f"wf:{wf['id']}:{trigger}:{subject['id']}:{i}"
     send_at = datetime.now(timezone.utc) + timedelta(minutes=int(a.get("delay_minutes") or 0))
     text = _fill(a["text"], tenant, subject)
-    lead_id = subject["id"] if trigger == "lead_created" else subject.get("lead_id")
-    appt_id = subject["id"] if trigger == "appointment_completed" else None
+    lead_id = subject["id"] if trigger in LEAD_TRIGGERS else subject.get("lead_id")
+    appt_id = subject["id"] if trigger in APPT_TRIGGERS else None
     kind = "workflow"
+    if a["type"] == "add_tag":
+        return await _add_tag(tenant, subject, text)
     if a["type"] == "sms":
         to = _sms_target(tenant, subject.get("phone") or "", bool(subject.get("consent_contact")))
         return bool(to) and await outbox.enqueue(tenant["id"], kind, "sms", to, f"{text} Reply STOP to opt out.",
@@ -90,6 +103,69 @@ async def _do(tenant: dict, wf, i: int, a: dict, trigger: str, subject: dict) ->
     from . import owner_notifications
     await owner_notifications.queue(tenant, f"Workflow: {wf['name']}", text, key)
     return True
+
+
+async def _add_tag(tenant: dict, subject: dict, tag: str) -> bool:
+    """Tag the person's contact card. True only when the tag is new. Deliberately does not fire tag_added (no loops)."""
+    from . import casetimeline
+    tag = tag.strip().lower()[:40]
+    case = {"id": subject["case_id"]} if subject.get("case_id") else await casetimeline.ensure_case(tenant["id"], phone=subject.get("phone") or "", email=subject.get("email") or "",
+                                          name=subject.get("name") or "", default_cc=casetimeline.tenant_country_code(tenant), source="workflow")
+    if not (tag and case):
+        return False
+    return bool(await db.pool().fetchval(
+        "INSERT INTO contact_tags(tenant_id,case_id,tag) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING 1", tenant["id"], case["id"], tag))
+
+
+async def fire_tag_added(tenant_id, case_id, tag: str) -> int:
+    """Called when the owner tags a contact. Subject is the contact card, plus the newest consenting lead's consent."""
+    tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", tenant_id)
+    case = await db.pool().fetchrow("SELECT * FROM customer_cases WHERE id=$1 AND tenant_id=$2", case_id, tenant_id)
+    if not (tenant and case):
+        return 0
+    lead = await db.pool().fetchrow(
+        "SELECT id,consent_contact FROM leads WHERE tenant_id=$1 AND ((phone<>'' AND phone=$2) OR (email<>'' AND lower(email)=$3)) "
+        "ORDER BY consent_contact DESC, created_at DESC LIMIT 1", tenant_id, case["primary_phone"], case["primary_email"])
+    return await run(dict(tenant), "tag_added", {
+        "id": f"{case['id']}:{tag}", "case_id": case["id"], "tag": tag, "name": case["display_name"], "phone": case["primary_phone"],
+        "email": case["primary_email"], "lead_id": lead["id"] if lead else None,
+        "consent_contact": bool(lead and lead["consent_contact"])})
+
+
+async def fire_quote_accepted(tenant: dict, quote: dict) -> int:
+    lead = await db.pool().fetchrow("SELECT * FROM leads WHERE id=$1 AND tenant_id=$2", quote.get("lead_id"), tenant["id"]) if quote.get("lead_id") else None
+    c = quote.get("contact") or {}
+    lead = dict(lead) if lead else {}
+    return await run(tenant, "quote_accepted", {
+        "id": quote["id"], "lead_id": lead.get("id"), "name": lead.get("name") or c.get("name") or "",
+        "phone": lead.get("phone") or c.get("phone") or "", "email": lead.get("email") or c.get("email") or "",
+        "consent_contact": bool(lead.get("consent_contact")), "score_label": lead.get("score_label")})
+
+
+DRAFT_SYSTEM = (
+    "You design one small business automation. Reply with ONLY a JSON object: "
+    '{"name": str, "trigger": one of %s, "score_labels": [] or subset of hot/warm/cold (lead_created only), "tag": "" (tag_added only: the tag to match), '
+    '"actions": [1-5 items {"type": sms|email|task|owner_alert|add_tag, "text": str, "subject": str (email only), "delay_minutes": int 0-43200}]}. '
+    "Text may use {first_name} and {business}. For add_tag, text is the tag. Keep messages short, friendly, no promises of price, no links.") % ", ".join(TRIGGERS)
+
+
+class DraftIn(BaseModel):
+    description: str = Field(min_length=5, max_length=500)
+
+
+@router.post("/draft")
+async def draft(body: DraftIn, user: dict = Depends(owner_auth.current_user)):
+    """AI assistant: describe what you want, get a workflow back to review. Nothing is saved or sent."""
+    from . import llm
+    try:
+        msg = await llm.complete([{"role": "system", "content": DRAFT_SYSTEM},
+                                  {"role": "user", "content": body.description}], temperature=0.2, max_tokens=700)
+        raw = (getattr(msg, "content", "") or "").strip()
+        raw = raw[raw.index("{"):raw.rindex("}") + 1]
+        return {"draft": WorkflowIn(**json.loads(raw)).model_dump()}
+    except Exception:
+        log.warning("workflow draft failed", exc_info=True)
+        raise HTTPException(502, "Could not draft that one. Try describing it differently, or build it by hand.")
 
 
 def _view(r) -> dict:
@@ -111,9 +187,11 @@ async def create_workflow(body: WorkflowIn, user: dict = Depends(owner_auth.curr
         raise HTTPException(400, f"Up to {MAX_WORKFLOWS} workflows per business")
     if body.score_labels and body.trigger != "lead_created":
         raise HTTPException(400, "Score conditions only apply to new leads")
+    if body.tag and body.trigger != "tag_added":
+        raise HTTPException(400, "A tag condition only applies to the tag added trigger")
     row = await db.pool().fetchrow(
         "INSERT INTO workflows(tenant_id,name,trigger,conditions,actions) VALUES($1,$2,$3,$4::jsonb,$5::jsonb) RETURNING *",
-        user["tenant_id"], body.name.strip(), body.trigger, json.dumps({"score_labels": body.score_labels}),
+        user["tenant_id"], body.name.strip(), body.trigger, json.dumps({"score_labels": body.score_labels, "tag": body.tag.strip().lower()}),
         json.dumps([a.model_dump() for a in body.actions]))
     return _view(row)
 
