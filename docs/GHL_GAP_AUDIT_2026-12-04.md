@@ -34,3 +34,21 @@ Our column = grep of api/app + web/portal/src (presence of code, not quality).
 4. Review-request/reply AI + website review widget - M
 5. Social recurring posts (after Social is enabled for customers) - M
 Skip: funnels, courses, communities (not our product).
+
+## Addendum: "agency operating system" review (Jo's pasted analysis, 2026-12-04)
+GHL is an agency OS (sub-accounts, white-label resale, funnels, e-commerce). Concierge is a per-business receptionist/CRM. Missing vs that list:
+| GHL claim | Ours | Verdict |
+|---|---|---|
+| Multi-client sub-accounts + agency dashboard | one tenant per business, admin tooling only | build only if reselling to agencies (L) |
+| White-label resale under own brand | tenant brand colours/name only | partial; reseller mode = L |
+| Lead distribution (round-robin) | manual assign + bulk-assign | gap, S-M: auto-assign on new enquiry |
+| Funnels / website / store builder | none | out of scope |
+| E-commerce triggers (product view, add-to-cart, abandoned cart), Shopify LTV sync | none | out of scope unless a store customer asks |
+| Order forms with upsell/signature/file upload | quotes + invoices only | partial |
+| WhatsApp Business API | present (meta_inbound) | have |
+| Workflow builder, any trigger -> multi-channel | fixed automations only | biggest real gap (L) |
+| AI cost transparency (GHL's weak point: surprise bills, refund disputes) | AI included in plan | advantage: keep flat pricing, show usage in Billing |
+| Support quality (GHL 3.6/5, slow humans) | n/a | advantage: keep human-reachable support as a selling point |
+| Learning curve / complex setup | guided onboarding + sample data | advantage: keep it simple |
+## Build status (2026-12-04)
+1 contacts tags/bulk tags/saved views: built + tested. 2 inbox search/starred/needs-reply: built + tested. 3 recurring invoices: built + tested (coupons NOT built). 4 review reply AI/widget, 5 social recurring, 6 workflows/forms/call tracking/custom fields, lead round-robin: not started.

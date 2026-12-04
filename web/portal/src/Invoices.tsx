@@ -136,6 +136,22 @@ export function Invoices({token}: {token: string}) {
     }
   }
 
+  async function repeatInvoice(id: string) {
+    const every = window.prompt('Repeat this invoice how often? weekly, fortnightly, monthly, quarterly or yearly', 'monthly');
+    if (!every) return;
+    setBusyId(id);
+    setStatus('');
+    try {
+      const res = await api(`/owner/invoices/${id}/repeat`, 'POST', {every: every.trim().toLowerCase()}) as {next_on?: string};
+      setStatus('Repeating ' + every.trim().toLowerCase() + '. Next copy on ' + (res.next_on || 'the next date') + '. Stop it any time from the list below.');
+      await load();
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : 'Could not set up the repeat');
+    } finally {
+      setBusyId('');
+    }
+  }
+
   async function createPayLink(id: string) {
     setBusyId(id);
     setStatus('');
@@ -236,6 +252,7 @@ export function Invoices({token}: {token: string}) {
                     onClick={() => void createPayLink(inv.id)}
                   />
                 ) : null}
+                <Button label="Repeat this invoice" variant="secondary" isDisabled={busyId === inv.id} onClick={() => void repeatInvoice(inv.id)} />
                 {inv.balance_cents > 0 ? (
                   <Button
                     label={busyId === inv.id ? 'Creating balance…' : 'Issue balance invoice'}
