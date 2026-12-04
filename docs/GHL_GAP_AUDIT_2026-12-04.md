@@ -1,0 +1,36 @@
+# GoHighLevel gap audit (2026-12-04)
+
+Source: gohighlevel.com home + help.gohighlevel.com category indexes, read 2026-12-04 by a fetch agent.
+Product pages per feature were NOT readable (URLs not exposed); items marked UNK were not confirmed on GHL's side.
+Our column = grep of api/app + web/portal/src (presence of code, not quality).
+
+| Area | GHL has | We have | Gap | Size |
+|---|---|---|---|---|
+| Contacts | Smart Lists, bulk tag add/remove, CSV import, custom fields, contact types, followers, associations | CSV import/export (portability.py), bulk-assign, assignee, companies | No saved filters/smart lists, no tags, no custom fields, no followers | M-L |
+| Conversations | Unified SMS/Messenger/IG/WhatsApp/livechat, filters, mark read, Conversation AI, starred | Inbox (Texts), Meta + WhatsApp inbound, chat, voice AI | No starred, no filters by channel/assignee/tag, no SLA sort | M |
+| Pipelines | Opportunities, bulk actions, CSV import, followers, stage automation | Pipeline board, stages | No bulk actions, no opportunity import, stage-change automation UNK | M |
+| Calendars | Services, rentals, groups, field services, paid calendars, round-robin UNK, 2-way sync | Booking links, calendar connection, ics feed, reminders | No paid calendars, no calendar groups/round-robin, no rentals | M |
+| Workflows | Visual builder, 29 triggers, 34 actions, AI assistant | Fixed automation (alerts, reminders, review request, webhooks) | No owner-configurable workflows | L |
+| Email marketing | Campaigns, templates, brand boards, stats, dedicated domain, A/B UNK | Reactivation campaigns (consent-gated), email templates, email_domain | No newsletter builder, no per-campaign open/click stats UI | M |
+| SMS | Campaigns, snippets, A2P registration, templates | Campaigns (consent-gated), saved replies, device SMS | A2P registration flow not in product | M |
+| Social planner | 53 articles: tag/mention, location, Pinterest, Content AI; CSV bulk, categories, recurring UNK | 7 networks, approval gate, dry-run, now with pause/cap/missed-window guards | No recurring posts, no CSV bulk, no AI caption helper in composer (verify), no Pinterest | M |
+| Reputation | Review requests (26 articles), AI review reply, widgets, video testimonials, competitor analysis, GBP | Review request automation, gbp_reviews, CSAT, dashboard widgets | No review-reply AI, no website review widget, no video testimonials | M |
+| Forms/surveys | Forms, surveys, quizzes, conditional logic UNK | CSAT only; site enquiry endpoint | No form builder, no surveys/quizzes | L |
+| Websites/funnels | Funnels, sites, blog, chat widget, QR, webinars | Site tools, chat widget, QR code | No funnel/page builder (out of scope for a receptionist product) | skip |
+| Memberships/courses | Courses, communities, certificates | none | Out of scope | skip |
+| Payments | Invoices+estimates, payment links, text-2-pay, tap-2-pay, subscriptions, gift cards, coupons, recurring invoices UNK | Quotes, invoices, payment link, products | No recurring invoices, coupons, gift cards, subscriptions for the owner's customers | M |
+| Documents | Contracts, e-signature UNK | Quote acceptance | No standalone e-sign contracts | L |
+| Phone | Call tracking, number pool, voicemail drop, ringless VM, call scripts, number intelligence, Voice AI, missed-call text-back | Telephony, call forwarding, call insights, missed-call recovery, voicemail, voice AI | No call tracking number pool / source attribution, no voicemail drops | M |
+| Reporting | Dashboard widgets (33), attribution, custom reports, marketing audit | Dashboard (12 tiles, 5 charts, trend), reports, CSV export | No configurable widgets, custom date comparison, attribution, ads widgets (no ads data) | M |
+| Mobile/white-label | Mobile app, white-label, snapshots, SaaS mode | PWA install, tenant brand | No snapshots/templates for new businesses (onboarding covers part) | M |
+| Onboarding / empty states | Snapshots ship structure only (no contacts) | Sample data panel on first-run (2026-12-04), dashboard banner + clear | done | done |
+| Lead scoring | yes | scoring.py (present) | verify surfaced in UI | S |
+| Referral/affiliate | Affiliate manager, loyalty | referral code in schema only | no owner-facing program | M |
+
+## Suggested build order (value for a small-business receptionist product)
+1. Saved views + tags + bulk tag on Contacts (smart-list core) - M
+2. Conversation filters (channel/assignee/starred) - M
+3. Recurring invoices + coupons - M
+4. Review-request/reply AI + website review widget - M
+5. Social recurring posts (after Social is enabled for customers) - M
+Skip: funnels, courses, communities (not our product).
