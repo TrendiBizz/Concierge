@@ -333,10 +333,9 @@ function Invite({onToken}: {onToken: (token: string) => void}) {
     if (!token) { setFailed(true); return; }
     if (redeemInFlight.has(token)) return;
     redeemInFlight.add(token);
-    let cancelled = false;
     api('/owner/auth/invite', 'POST', {token})
       .then((data) => {
-        if (cancelled) return;
+        // The link is spent: finish signing in even if this effect was re-run meanwhile (a spent link cannot be retried).
         // The link is spent: drop it from the address bar so a refresh cannot replay it.
         history.replaceState(null, '', location.pathname + location.search);
         forgetFirstRun();
@@ -344,11 +343,9 @@ function Invite({onToken}: {onToken: (token: string) => void}) {
       })
       .catch((e) => {
         redeemInFlight.delete(token);
-        if (cancelled) return;
         setFailed(true);
         setProblem(e instanceof Error ? e.message : 'This link has expired.');
       });
-    return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, attempt]);
 
