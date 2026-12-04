@@ -147,10 +147,13 @@ async def audience(tenant: dict, campaign: dict) -> dict:
     )
     opted_out = {r["contact"] for r in await db.pool().fetch(
         "SELECT contact FROM opt_outs WHERE tenant_id = $1", tenant["id"])}
+    # Newsletters and reactivation campaigns are separate pools: a weekly newsletter must not block a reactivation blast or vice versa.
+    newsletter = campaign.get("blocks") is not None
+    days = s.newsletter_cooldown_days if newsletter else s.campaign_cooldown_days
     recent = {contact_key(r["to_addr"], casetimeline.tenant_country_code(tenant)) for r in await db.pool().fetch(
-        "SELECT to_addr FROM outbox WHERE tenant_id = $1 AND campaign_id IS NOT NULL AND channel = $2 "
-        "AND status IN ('pending','sending','sent') AND created_at > now() - make_interval(days => $3)",
-        tenant["id"], channel, s.campaign_cooldown_days)}
+        "SELECT o.to_addr FROM outbox o JOIN campaigns c ON c.id = o.campaign_id WHERE o.tenant_id = $1 AND o.channel = $2 "
+        "AND (c.blocks IS NOT NULL) = $4 AND o.status IN ('pending','sending','sent') AND o.created_at > now() - make_interval(days => $3)",
+        tenant["id"], channel, days, newsletter)}
 
     seen: set[str] = set()
     eligible: list[dict] = []
@@ -176,7 +179,8 @@ def readiness(tenant: dict, channel: str) -> list[str]:
     """Reasons this campaign could not be sent right now (empty list = ready)."""
     problems = []
     if not tenant.get("campaigns_enabled"):
-        problems.append("Campaigns are switched off for this client (campaigns_enabled).")
+        problems.append("Campaigns are switched off for this client (campaigns_enabled)." if tenant.get("campaigns_locked")
+                        else "Campaigns are switched off. Switch them on from Newsletters after confirming you hold marketing consent.")
     if channel == "sms":
         if not tenant.get("sms_enabled"):
             problems.append("Texting is not enabled for this client (sms_enabled).")

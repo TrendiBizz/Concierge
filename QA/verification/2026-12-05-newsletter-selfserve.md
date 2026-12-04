@@ -1,0 +1,6 @@
+# 2026-12-05 Newsletters: self-serve switch + separate cooldown
+**Problem:** newsletters only sent once an operator set `campaigns_enabled`, and the 30-day campaign cooldown blocked weekly/fortnightly sends.
+**Fix:** `POST /owner/newsletters/enable {i_hold_marketing_consent:true}` (owner role only) turns campaigns on and records who/when (`tenants.campaigns_attested_by/at`); `/disable` turns off. An operator setting `campaigns_enabled=false` through `tenants.update` sets `campaigns_locked`, which blocks self-serve (409) until an operator turns it on again. Newsletter cooldown is `NEWSLETTER_COOLDOWN_DAYS` (default 6); newsletters and reactivation campaigns are separate pools, reactivation keeps 30 days. Unchanged: consent-only audience, unsubscribe, caps, preview-then-confirm.
+**Proof:** `tests/test_newsletter_selfserve.py` (attestation 400, editor 403, record written, tenant isolation, lock 409 then lifted, 7d outside / 3d inside the window, pools independent) plus existing `test_newsletter.py`.
+**Mutation check:** dropping the attestation check, using the 30-day days for newsletters, dropping the lock, and removing the per-kind filter each fail a test.
+**Open:** Studio UI button for "Switch on newsletters" not added (API only); Jo to confirm 6 days.

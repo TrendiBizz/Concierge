@@ -197,6 +197,9 @@ async def update(slug: str, fields: dict) -> dict | None:
         else:
             parts.append(f"{col} = ${i}")
             values.append(value)
+    if "campaigns_enabled" in clean:      # an operator's on/off is final: off blocks the owner's self-serve switch, on lifts that block
+        parts.append(f"campaigns_locked = ${len(values) + 2}")
+        values.append(not clean["campaigns_enabled"])
     row = await db.pool().fetchrow(
         f"UPDATE tenants SET {', '.join(parts)} WHERE slug = $1 RETURNING *", slug, *values
     )

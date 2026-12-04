@@ -265,6 +265,7 @@ class Settings(BaseSettings):
     voicemail_drops_enabled: bool = False   # dials real phones; keep false until Jo says go (consent/legal review + Twilio spend)
     unsubscribe_secret: str = ""      # signs unsubscribe links; falls back to ADMIN_TOKEN
     campaign_max_recipients: int = 200
+    newsletter_cooldown_days: int = 6   # nobody gets two newsletters inside this window (reactivation campaigns keep the 30-day one)
     campaign_cooldown_days: int = 30    # nobody is messaged by two campaigns inside this window
     campaign_email_per_hour: int = 60
     campaign_sms_per_hour: int = 20     # keep low: a phone-SIM gateway is not built for bulk

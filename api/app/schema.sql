@@ -2002,6 +2002,10 @@ CREATE TABLE IF NOT EXISTS gift_card_ledger (
 
 -- Newsletter builder: block content for an email campaign (NULL = ordinary text campaign), 2026-12-05.
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS blocks jsonb;
+-- Self-serve newsletter switch: the owner attests they hold marketing consent; an operator switching campaigns off locks it, 2026-12-05.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS campaigns_attested_at timestamptz;
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS campaigns_attested_by text NOT NULL DEFAULT '';
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS campaigns_locked boolean NOT NULL DEFAULT false;
 
 -- WhatsApp business-initiated template messages to leads who opted in to WhatsApp, 2026-12-05.
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_whatsapp boolean NOT NULL DEFAULT false;

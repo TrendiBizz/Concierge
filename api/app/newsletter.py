@@ -166,11 +166,37 @@ async def _tenant(user) -> dict:
     return dict(await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", user["tenant_id"]))
 
 
+class EnableIn(BaseModel):
+    i_hold_marketing_consent: bool = False
+
+
+@router.post("/enable")
+async def enable_newsletters(body: EnableIn, user: dict = Depends(owner_auth.current_user)):
+    """Owner turns campaigns on for their own business after attesting that the people they email agreed to marketing."""
+    owner_auth.require_role(user, "owner")
+    if not body.i_hold_marketing_consent:
+        raise HTTPException(400, "Confirm you hold marketing consent from the people you will email")
+    t = await _tenant(user)
+    if t.get("campaigns_locked"):
+        raise HTTPException(409, "Campaigns were switched off by Trendi for this business. Contact support to have them switched on.")
+    await db.pool().execute("UPDATE tenants SET campaigns_enabled=true, campaigns_attested_at=now(), campaigns_attested_by=$2 WHERE id=$1",
+                            user["tenant_id"], str(user.get("email") or user.get("id") or "owner")[:120])
+    return {"enabled": True, "note": "Only contacts with recorded marketing consent are ever emailed, every email has an unsubscribe link, and nobody gets two newsletters within "
+                                     f"{get_settings().newsletter_cooldown_days} days."}
+
+
+@router.post("/disable")
+async def disable_newsletters(user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "owner")
+    await db.pool().execute("UPDATE tenants SET campaigns_enabled=false WHERE id=$1", user["tenant_id"])
+    return {"enabled": False}
+
+
 @router.get("")
 async def list_newsletters(user: dict = Depends(owner_auth.current_user)):
     t = await _tenant(user)
     rows = await db.pool().fetch("SELECT * FROM campaigns WHERE tenant_id=$1 AND blocks IS NOT NULL ORDER BY created_at DESC LIMIT 50", user["tenant_id"])
-    return {"ready": campaigns.readiness(t, "email"), "newsletters": [_view(r, await stats(r["id"], user["tenant_id"])) for r in rows]}
+    return {"ready": campaigns.readiness(t, "email"), "enabled": bool(t.get("campaigns_enabled")), "locked": bool(t.get("campaigns_locked")), "newsletters": [_view(r, await stats(r["id"], user["tenant_id"])) for r in rows]}
 
 
 @router.post("", status_code=201)
