@@ -1884,3 +1884,6 @@ ALTER TABLE customer_cases ADD COLUMN IF NOT EXISTS custom jsonb NOT NULL DEFAUL
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS lead_round_robin boolean NOT NULL DEFAULT false;
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS round_robin_last uuid;
 ALTER TABLE tenant_users ADD COLUMN IF NOT EXISTS in_rotation boolean NOT NULL DEFAULT true;
+
+-- Voicemail delivery: how the owner wants a voicemail (as words) sent to them. auto = the usual alert route (email first). 2026-12-04.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS voicemail_delivery text NOT NULL DEFAULT 'auto' CHECK (voicemail_delivery IN ('auto','email','sms'));

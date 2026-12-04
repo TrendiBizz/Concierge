@@ -17,7 +17,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import casetimeline, convo, db, enquiries, enquiry_alerts, tenants, voice_records
+from . import casetimeline, convo, db, enquiries, enquiry_alerts, tenants, voice_records, voicemail_text
 from .config import get_settings
 from .contact import normalize_phone
 
@@ -58,9 +58,12 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     # The caller was told by the pre-recorded greeting that a message would be recorded.
     session["recording_consent"] = True
     await db.pool().execute("UPDATE voice_sessions SET recording_consent=true WHERE id=$1", session["id"])
-    lead = await enquiries.capture(tenant, "phone", call_id, "Voicemail left while the AI receptionist was unavailable",
-                                   conversation_id=conversation, phone=caller)
+    transcript = await voicemail_text.transcribe(body)
+    # The CRM enquiry and the timeline carry the caller's actual words when we can read them.
+    note = ("Voicemail: " + transcript) if transcript else "Voicemail left while the AI receptionist was unavailable"
+    lead = await enquiries.capture(tenant, "phone", call_id, note, conversation_id=conversation, phone=caller)
     tail = "Voicemail received: our AI receptionist could not take this call, so the caller left a message."
+    tail += ("\n\nWhat they said: " + transcript) if transcript else "\n\n(We could not turn the recording into words; listen to it below.)"
     try:
         await voice_records.store_audio(session, body, "audio/wav", is_voicemail=True)
         token = secrets.token_urlsafe(32)
@@ -77,7 +80,8 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     owner = owner or tenant.get("notify_phone")
     lead_id = lead.get("id") if isinstance(lead, dict) else None
     await enquiry_alerts.notify(tenant, "phone", tail + "\n\nCaller: " + (caller or "number withheld"),
-                                lead_id=lead_id, conversation_id=conversation, finalize=True, owner_phone=owner)
+                                lead_id=lead_id, conversation_id=conversation, finalize=True, owner_phone=owner,
+                                prefer=tenant.get("voicemail_delivery") if tenant.get("voicemail_delivery") in ("sms", "email") else None)
     await db.pool().execute("UPDATE phone_calls SET ended_at=now() WHERE tenant_id=$1 AND call_sid=$2", tenant["id"], call_id)
     return "stored" if stored else "kept"
 

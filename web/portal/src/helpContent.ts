@@ -9,7 +9,7 @@ const g = (id: string, group: string, tab: string, keywords = ''): Article => ({
 const NEW_SCREENS: Article[] = [
   {id: 'workflows', group: 'Automate', tab: 'workflows', title: 'Workflows', keywords: 'automation follow up sms email task alert drip sequence',
     summary: 'Do follow-ups for you: when a new enquiry arrives or a visit is completed, send a text or email, add a to-do, or alert you.',
-    steps: ['Name the workflow and choose when it starts: lead_created (new enquiry) or appointment_completed.', 'Add up to 5 steps. Each is a text, email, to-do or alert to you, with an optional wait in minutes.', 'Use {first_name} and {business} in the wording; they are filled in for each person.', 'Save. It runs from now on, not on past enquiries. Turn it off any time.'],
+    steps: ['Fastest start: press your trade at the top to add a ready-made thank-you text and a review request.', 'Or build your own: name the workflow and choose when it starts: lead_created (new enquiry) or appointment_completed.', 'Add up to 5 steps. Each is a text, email, to-do or alert to you, with an optional wait in minutes.', 'Use {first_name} and {business} in the wording; they are filled in for each person.', 'Save. It runs from now on, not on past enquiries. Turn it off any time.'],
     tip: 'Texts and emails only go to people who agreed to be contacted, and each step runs once per person.'},
   {id: 'forms', group: 'Automate', tab: 'forms', title: 'Forms', keywords: 'form builder embed website contact enquiry capture',
     summary: 'Build a contact form, paste one line on your website, and every submission becomes an enquiry.',

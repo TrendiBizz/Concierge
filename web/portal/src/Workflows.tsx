@@ -13,6 +13,7 @@ import {StatusLine} from './StatusLine';
 type Action = {type: string; text: string; subject?: string; delay_minutes: number};
 type Workflow = {id: string; name: string; trigger: string; active: boolean; actions: Action[]};
 const TYPES = ['sms', 'email', 'task', 'owner_alert'];
+const TRADES = ['builder', 'plumber', 'electrician', 'roofer', 'painter', 'landscaper', 'cleaner', 'mechanic', 'beauty', 'other'];
 
 /** "When X happens, after N minutes, do Y." Customer texts and emails only go to people who agreed to be contacted. */
 export function Workflows({token}: {token: string}) {
@@ -44,6 +45,12 @@ export function Workflows({token}: {token: string}) {
         When something happens, do steps automatically. Use {'{first_name}'} and {'{business}'} in the text.
         Texts and emails only go to people who agreed to be contacted, and each step runs once per person.
       </Text>
+      <VStack gap={1}>
+        <Text size="sm" color="secondary">Quickest start: add ready-made follow-ups for your trade (a thank-you text to new enquiries, and a review request after a job). You can edit or delete them.</Text>
+        <HStack gap={2} style={{flexWrap: 'wrap'}}>
+          {TRADES.map((t) => <Button key={t} label={t} onClick={() => void run(async () => { await api(`/owner/workflow-templates/${t}`, 'POST'); }, 'Added the ready-made follow-ups below. Any you already had were left alone.')} />)}
+        </HStack>
+      </VStack>
       <VStack gap={2}>
         <TextInput label="Name" value={name} onChange={setName} />
         <TextInput label="When (lead_created or appointment_completed)" value={trigger} onChange={setTrigger} />

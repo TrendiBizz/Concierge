@@ -46,3 +46,20 @@ async def set_label(number: str, body: LabelIn, user: dict = Depends(owner_auth.
     if not ok:
         raise HTTPException(404, "That is not one of your numbers")
     return {"ok": True}
+
+
+class DeliveryIn(BaseModel):
+    delivery: str = Field(pattern=r"^(auto|email|sms)$")
+
+
+@router.get("/voicemail/delivery")
+async def get_voicemail_delivery(user: dict = Depends(owner_auth.current_user)):
+    return {"delivery": await db.pool().fetchval("SELECT voicemail_delivery FROM tenants WHERE id=$1", user["tenant_id"])}
+
+
+@router.put("/voicemail/delivery")
+async def set_voicemail_delivery(body: DeliveryIn, user: dict = Depends(owner_auth.current_user)):
+    """How the owner wants voicemail sent to them as words: auto (usual alert route), email, or text."""
+    owner_auth.require_role(user, "owner")
+    await db.pool().execute("UPDATE tenants SET voicemail_delivery=$2 WHERE id=$1", user["tenant_id"], body.delivery)
+    return {"delivery": body.delivery}

@@ -78,7 +78,8 @@ def _who(contact: dict) -> str:
 
 async def notify(tenant: dict, channel: str, text: str, *, lead_id=None, conversation_id=None,
                  contact: dict | None = None, automated: bool = False, connection=None,
-                 hold_seconds: float | None = None, finalize: bool = False, owner_phone: str | None = None):
+                 hold_seconds: float | None = None, finalize: bool = False, owner_phone: str | None = None,
+                 prefer: str | None = None):
     """Queue (or update) the single owner alert for this enquiry. Returns the outbox id, or None."""
     runner = connection or db.pool()
     contact = {k: (v or "").strip() for k, v in (contact or {}).items()}
@@ -97,7 +98,7 @@ async def notify(tenant: dict, channel: str, text: str, *, lead_id=None, convers
             or (channel == "email" and automated_mail.vendor_reason(contact.get("email", ""), "", clean)):
         log.info("no owner alert for non-genuine %s message (thread %s)", channel, thread)
         return None
-    route = await owner_notifications.delivery_route(runner, tenant, owner_phone)
+    route = await owner_notifications.delivery_route(runner, tenant, owner_phone, prefer=prefer)
     if route is None:
         log.error("tenant %s has no reliable owner alert channel; enquiry %s is unannounced", tenant["id"], thread)
         return None

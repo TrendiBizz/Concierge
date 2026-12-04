@@ -52,10 +52,14 @@ async def sms_reliable(runner, tenant, phone=None) -> tuple | None:
     return None
 
 
-async def delivery_route(runner, tenant, owner_phone=None, *, avoid=None) -> tuple | None:
+async def delivery_route(runner, tenant, owner_phone=None, *, avoid=None, prefer=None) -> tuple | None:
     """Choose the ONE channel an owner notice goes out on. Email is primary. Owner SMS is used only when
     there is no usable email address and the phone connector is currently confirming texts.
     ``avoid`` excludes a channel that just failed (used by issue notices)."""
+    if prefer == "sms" and avoid != "sms":  # the owner asked for texts; fall back to email if texts are not reliable
+        route = await sms_reliable(runner, tenant, owner_phone)
+        if route:
+            return route
     if avoid != "email" and is_email(tenant.get("notify_email", "")):
         return ("email", tenant["notify_email"])
     if avoid != "sms":
