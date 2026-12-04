@@ -1967,3 +1967,6 @@ CREATE TABLE IF NOT EXISTS a2p_registrations (
     rejection_reason     text NOT NULL DEFAULT '',
     updated_at           timestamptz NOT NULL DEFAULT now()
 );
+
+-- AI review replies: manual (default) | draft (every new review gets a draft) | auto_positive (safe 4-5 star replies auto-approved for the widget), 2026-12-05.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS review_reply_mode text NOT NULL DEFAULT 'manual';

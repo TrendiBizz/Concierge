@@ -30,7 +30,7 @@ const NEW_SCREENS: Article[] = [
   {id: 'reviews', group: 'Grow', tab: 'reviews', title: 'Reviews', keywords: 'google review reply testimonial star rating widget',
     summary: 'Keep the reviews you have received, get an AI-drafted reply to edit, and choose which show on your website.',
     steps: ['Add a review (name, stars, what they said).', 'Press the draft button for a suggested reply, edit it, then save it.', 'Tick "show on website" for the ones you want customers to see.', 'Paste the website embed line where the reviews should appear.'],
-    tip: 'Nothing is posted to Google or Facebook for you. Copy the reply there yourself.'},
+    tip: 'Nothing is posted to Google or Facebook for you. Copy the reply there yourself. In the AI replies setting you can have every new review drafted for you; reviews of 3 stars or less always alert you.'},
   {id: 'rotation', group: 'Team', tab: 'rotation', title: 'Lead rotation', keywords: 'round robin assign team share leads',
     summary: 'Hand new enquiries to your team in turn, automatically.',
     steps: ['Turn rotation on (owners only).', 'Take anyone out of the rotation who should not get new enquiries.', 'New enquiries are given to the next eligible editor or owner in turn.'],
