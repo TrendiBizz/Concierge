@@ -259,3 +259,16 @@ def test_concurrent_events_for_one_person_create_one_person(monkeypatch):
             integrations.dispatch(t, "customer.enquiry", ENQUIRY))
         assert len(fake.persons) == 1
     run(go)
+
+
+@needs_db
+def test_loop_guard_skips_unchanged_record_even_when_crm_time_is_newer(monkeypatch):
+    async def go(pool):
+        t, fake = await _setup(pool, monkeypatch)
+        rec = {"external_id": "55", "email": "z@x.co", "phone": "", "company": "", "first_name": "Zed", "last_name": "One",
+               "modified_ms": int(time.time() * 1000) - 1000}
+        assert await crm_sync.apply_remote_contact(t, "pipedrive", rec) == "created"
+        later = {**rec, "modified_ms": int(time.time() * 1000) + 60_000}      # newer clock, same fields = our own echo
+        assert await crm_sync.apply_remote_contact(t, "pipedrive", later) == "skipped"
+        assert await crm_sync.apply_remote_contact(t, "pipedrive", {**later, "last_name": "Two"}) == "updated"
+    run(go)
