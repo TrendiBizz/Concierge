@@ -70,3 +70,8 @@ Sources: help.gohighlevel.com Sub-Account Launchpad (modified 2026-09-11) and Ag
 - **GHL's own weak points (G2, ~650 reviews):** learning curve (140 mentions), missing features (91), clunky CRM, slow setup of basic things, bloat and UI lag, paying for features never used, billing/cancellation support. Plans $97 / $297 / $497 per month; reselling (SaaS mode), rebilling and some API only on top plan; SMS/phone usage extra.
 - **What we still lack vs GHL (not out of scope):** snapshots/templates for new businesses, announcements/nudges channel, per-action tour videos, A2P flow, e-sign, surveys/quizzes, configurable dashboard widgets, white-label/agency mode.
 - **Where we are ahead:** guided Setup assistant, flat pricing with AI included, simpler menu, consent-gated sends, real-state "Getting started" list (built 2026-12-04: Help centre).
+
+
+## Update 2026-12-05 (all deployed, verify-deploy exit 0)
+Built: workflows v2 (8 triggers, add_tag/voicemail_drop/whatsapp actions, AI draft), e-sign contracts, voicemail drops (OFF until VOICEMAIL_DROPS_ENABLED), A2P registration helper (no submission), AI review replies (draft / auto-approve safe 4-5 star), recurring invoice auto-email + gift cards, newsletter builder with click/open stats, WhatsApp opt-in template sends, add-ons catalogue (ADDONS_ENFORCED off), onboarding "more you can switch on". Coupons dropped by Jo. QA notes: QA/verification/2026-12-05-*.md.
+Still not built: dedicated email IP, HIPAA, premium prospecting, white-label mobile app, hosting, domain purchasing (all cost money; need Jo), surveys/quizzes, conditional form logic, snapshots, agency/sub-account mode, configurable dashboard widgets.
