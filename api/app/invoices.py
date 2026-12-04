@@ -281,7 +281,7 @@ async def run_due_schedules(today: date | None = None) -> int:
                                    s["id"], runs, nxt, not done)
                 made += 1
                 if s["auto_send"]:
-                    to_send.append((s["tenant_id"], number, token, s["total_cents"], s["currency"], today + timedelta(days=gap), _json(s["contact"]) or {}))
+                    to_send.append((s["tenant_id"], number, token, s["total_cents"], s["currency"], today + timedelta(days=gap), json.loads(_json(s["contact"])) or {}))
     for tenant_id, number, token, total, currency, due, contact in to_send:      # after the commit: a mail problem never undoes an invoice
         try:
             await _email_copy(tenant_id, number, token, total, currency, due, contact)

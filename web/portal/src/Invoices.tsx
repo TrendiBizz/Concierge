@@ -139,11 +139,12 @@ export function Invoices({token}: {token: string}) {
   async function repeatInvoice(id: string) {
     const every = window.prompt('Repeat this invoice how often? weekly, fortnightly, monthly, quarterly or yearly', 'monthly');
     if (!every) return;
+    const autoSend = window.confirm('Also email each new copy to the customer automatically? (OK = yes email them, Cancel = just create the copy)');
     setBusyId(id);
     setStatus('');
     try {
-      const res = await api(`/owner/invoices/${id}/repeat`, 'POST', {every: every.trim().toLowerCase()}) as {next_on?: string};
-      setStatus('Repeating ' + every.trim().toLowerCase() + '. Next copy on ' + (res.next_on || 'the next date') + '. Stop it any time from the list below.');
+      const res = await api(`/owner/invoices/${id}/repeat`, 'POST', {every: every.trim().toLowerCase(), auto_send: autoSend}) as {next_on?: string};
+      setStatus('Repeating ' + every.trim().toLowerCase() + '. Next copy on ' + (res.next_on || 'the next date') + (autoSend ? ', emailed to the customer' : ', not emailed') + '. Stop it any time from the list below.');
       await load();
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not set up the repeat');
