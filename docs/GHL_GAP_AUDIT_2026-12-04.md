@@ -62,3 +62,11 @@ Still not built: coupons, gift cards, e-sign contracts, surveys/quizzes, conditi
 Product pages were not readable, so UNK rows are unconfirmed. Any one of these closes them: (a) a GHL trial or a sub-account login (read-only is enough),
 (b) screen recordings of the Workflows builder, Calendars (round-robin, paid), Forms/Surveys, Email builder and Phone/Call tracking, (c) help-centre article URLs per feature
 (help.gohighlevel.com/support/solutions/articles/...), (d) the pricing page and plan comparison (what is gated to which plan).
+
+## GHL research round 2 (2026-12-04, web search + GHL help centre)
+Sources: help.gohighlevel.com Sub-Account Launchpad (modified 2026-09-11) and Agency Launchpad; G2 / review-site summaries (third-party, directional only).
+- **How GHL onboards:** "LaunchPad" checklist in the left menu. Five areas (Foundational Setup, Marketing and Lead Generation, Sales and Conversations, Website and Monetization, E-commerce), each action has a short video (picture-in-picture) and a click-by-click Product Tour Guide that validates each step and marks it done. Progress bar, role-based visibility, per-plan switch, in-app nudges, banners, announcements builder, 13 locales. Only on newer accounts (A/B test).
+- **No help widget, tooltips, search or AI help** found in GHL's own LaunchPad pages. Support is the human team; G2 lists support as both most-cited strength (135) and weakness (billing and cancellation slow).
+- **GHL's own weak points (G2, ~650 reviews):** learning curve (140 mentions), missing features (91), clunky CRM, slow setup of basic things, bloat and UI lag, paying for features never used, billing/cancellation support. Plans $97 / $297 / $497 per month; reselling (SaaS mode), rebilling and some API only on top plan; SMS/phone usage extra.
+- **What we still lack vs GHL (not out of scope):** snapshots/templates for new businesses, announcements/nudges channel, per-action tour videos, A2P flow, coupons, e-sign, surveys/quizzes, configurable dashboard widgets, white-label/agency mode.
+- **Where we are ahead:** guided Setup assistant, flat pricing with AI included, simpler menu, consent-gated sends, real-state "Getting started" list (built 2026-12-04: Help centre).

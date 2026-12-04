@@ -1,0 +1,6 @@
+# Built-in Help centre (2026-12-04)
+
+**Gap:** only a per-screen "Guide" drawer covering 16 of 27 screens (none of the 11 added since), a tour component that is not mounted anywhere, no search, no progress checklist, no way to reach a person.
+**Built (web/portal/src):** `helpContent.ts` (one article per screen + how-tos: first day, pause, channel not working, install app, consent), `HelpCentre.tsx` (replaces the Guide button: search, "this screen" guide, Getting-started checklist built from `/owner/onboarding/progress` auto_checks so ticks reflect real connections, "Take me there", Message us mailto prefilled with the screen), Cmd-K "Open the Help centre". Nav regrouped so new tools are visible without opening Settings: Marketing = Social, Media, Reviews, Forms, Call tracking; Sales = + Workflows, Lead rotation.
+**Proof:** `api/tests/test_help_coverage.py` fails if any menu screen has no article (mutation: renamed one tab, test failed) and if a checklist item points at a missing screen. `tsc` clean, `npm run build` ok.
+**Not done / not verified:** no real-browser click-through of the new drawer or of a brand-new signup; videos per action and click-by-click tours not built; AI "ask" box not built (would cost per question); support is a mailto, not a ticket.

@@ -14,7 +14,7 @@ const KEY = 'concierge.tour';
 type Step = {title: string; body: string; action?: {label: string; run: 'alerts' | 'setup'}};
 
 const STEPS: Step[] = [
-  {title: 'Welcome to your Studio', body: 'This takes about a minute. Tap Next and we will walk you through the four things worth knowing. You can skip any time, and the Guide button at the top brings this back.'},
+  {title: 'Welcome to your Studio', body: 'This takes about a minute. Tap Next and we will walk you through the four things worth knowing. You can skip any time, and the Help button at the top has a checklist and answers.'},
   {title: 'Turn on alerts', body: 'Alerts buzz your phone the moment a customer messages, so you can step in or just watch. Tap the button below and allow notifications when your phone asks.', action: {label: 'Turn on alerts', run: 'alerts'}},
   {title: 'Where your customers land', body: 'Inbox holds every chat, text and call. Enquiries lists each new customer with their name and number filled in. Quotes holds the prices Concierge drafts for you to approve. Open the menu to move between them.'},
   {title: 'Pause everything', body: 'The Pause everything card on Home is your one big switch. Tap it and Concierge stops answering customers until you turn it back on. Use it when you want to reply yourself.'},

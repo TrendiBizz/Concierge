@@ -37,7 +37,7 @@ const Billing = lazy(() => import('./Billing').then((m) => ({default: m.Billing}
 const Invoices = lazy(() => import('./Invoices').then((m) => ({default: m.Invoices})));
 const Integrations = lazy(() => import('./Integrations').then((m) => ({default: m.Integrations})));
 const OnboardingHub = lazy(() => import('./OnboardingHub').then((m) => ({default: m.OnboardingHub})));
-const TabGuideDrawer = lazy(() => import('./TabGuideDrawer').then((m) => ({default: m.TabGuideDrawer})));
+const HelpCentre = lazy(() => import('./HelpCentre').then((m) => ({default: m.HelpCentre})));
 import {celebrateOnce} from './celebrate';
 import {Icon} from './icons';
 import {COOKIE_BEARER, createApi, isGenericFailure, secureSession} from './api';
@@ -1806,10 +1806,15 @@ function Shell() {
       {tab: 'quotes', label: 'Quotes', glyph: 'quote'},
       {tab: 'invoices', label: 'Invoices', glyph: 'folder'},
       {tab: 'products', label: 'Products', glyph: 'box'},
+      {tab: 'workflows', label: 'Workflows', glyph: 'folder'},
+      {tab: 'rotation', label: 'Lead rotation', glyph: 'users'},
     ]},
     {group: 'Marketing', colour: '#f472b6', items: [
       {tab: 'social', label: 'Social', glyph: 'megaphone'},
       {tab: 'media', label: 'Marketing media', glyph: 'image'},
+      {tab: 'reviews', label: 'Reviews', glyph: 'chat'},
+      {tab: 'forms', label: 'Forms', glyph: 'folder'},
+      {tab: 'calltracking', label: 'Call tracking', glyph: 'folder'},
     ]},
     {group: 'Insights', colour: '#34d399', items: [
       {tab: 'reports', label: 'Reports', glyph: 'chart'},
@@ -1821,11 +1826,6 @@ function Shell() {
       {tab: 'yourcrm', label: 'Your CRM', glyph: 'folder'},
       {tab: 'integrations', label: 'Integrations & API', glyph: 'folder'},
       {tab: 'replies', label: 'Saved replies', glyph: 'chat'},
-      {tab: 'reviews', label: 'Reviews', glyph: 'chat'},
-      {tab: 'workflows', label: 'Workflows', glyph: 'folder'},
-      {tab: 'forms', label: 'Forms', glyph: 'folder'},
-      {tab: 'rotation', label: 'Lead rotation', glyph: 'users'},
-      {tab: 'calltracking', label: 'Call tracking', glyph: 'folder'},
       {tab: 'knowledge', label: 'What Concierge knows', glyph: 'folder'},
       {tab: 'privacy', label: 'Privacy requests', glyph: 'shield'},
       {tab: 'billing', label: 'Billing and invoices', glyph: 'folder'},
@@ -1954,7 +1954,7 @@ function Shell() {
         <select aria-label="Navigation layout" value={layout} onChange={(e) => setLayout(e.target.value)} style={{padding: 8, borderRadius: 10, border: '1px solid var(--color-border)'}}><option value="tabs">Top tabs</option><option value="sidebar">Sidebar</option></select>
         <div className="c-topbar-spacer" />
         <Button label={tr('Jump')} variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent('concierge:cmdk'))} />
-        <Suspense fallback={null}><TabGuideDrawer tab={tab} onOpenOnboarding={() => setTab('setup')} /></Suspense>
+        <Suspense fallback={null}><HelpCentre token={token} tab={tab} onNavigate={setTab} /></Suspense>
         <Button label={tr('Enable alerts')} variant="secondary" onClick={() => { void enableAlerts(); }} />
         {!isInstalled() ? <Button label={tr('Install app')} variant="secondary" onClick={installHere} /> : null}
         <Button label={tr('Sign out')} variant="ghost" onClick={() => void signOut()} />
@@ -1963,7 +1963,7 @@ function Shell() {
       <nav className="c-nav" aria-label="Sections">
         <CmdK commands={NAV.flatMap((group) => group.items.map((item) => ({
           id: item.tab, label: item.label, group: group.group, run: () => setTab(item.tab),
-        })))} />
+        })).concat([{id: 'help', label: 'Open the Help centre', group: 'Help', run: () => window.dispatchEvent(new CustomEvent('concierge:help'))}]))} />
         {NAV.map((group) => {
           // Every group folds. Settings starts folded after install: the customer should not be
           // told to set anything up once it is running, but it stays one click away for changes.

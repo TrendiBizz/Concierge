@@ -14,7 +14,7 @@ type GuideEntry = {
   tip: string;
 };
 
-const TAB_GUIDES: Record<string, GuideEntry> = {
+export const TAB_GUIDES: Record<string, GuideEntry> = {
   home: {
     title: 'Home Dashboard',
     summary: 'Your daily command centre: new enquiries, open quotes, bookings, and pipeline value at a glance.',
