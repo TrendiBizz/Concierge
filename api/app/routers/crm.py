@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .. import (
-    automation, calendar_connection, casetimeline, db, case_policy, ical, llm,
+    automation, calendar_connection, casetimeline, db, demo_data, case_policy, ical, llm,
     owner_ask, owner_auth, portability, public_fetch, quotations, quote_payments, revenue, sales, scoring,
     sla, tasks, tenants, voice_records,
 )
@@ -161,6 +161,16 @@ async def admin_pipeline(slug: str):
 @router.get("/admin/tenants/{slug}/sales-summary", dependencies=admin)
 async def admin_sales_summary(slug: str, days: int = 7):
     return await sales.summary(await _main()._require_tenant(slug), min(max(days, 1), 365))
+
+
+@router.post("/admin/tenants/{slug}/demo-data", dependencies=admin)
+async def admin_demo_data(slug: str):
+    """Fill a test-* business with sample CRM, inbox, calendar, quotes and invoices (idempotent)."""
+    try:
+        demo_data.check_slug(slug)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    return await demo_data.seed(await _main()._require_tenant(slug))
 
 
 @router.get("/api/v1/calendar/{token}.ics")
