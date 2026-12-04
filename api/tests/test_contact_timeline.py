@@ -82,7 +82,7 @@ def test_contacts_list_names_and_labels_each_customer(monkeypatch):
         assert contact["label"] == "+64210000000"
         assert contact["channels"] == ["email", "phone"]
         # The search term is a bound parameter, never interpolated into the SQL.
-        assert pool.fetch.await_args.args[1:] == (tenant, "ana", 50, "", "")
+        assert pool.fetch.await_args.args[1:] == (tenant, "ana", 50, "", "", "", "")
         # And the list can never cross tenants (item C is a customer-facing view, not an admin one).
         assert "c.tenant_id = $1" in " ".join(pool.fetch.await_args.args[0].split())
     finally:
