@@ -1,0 +1,89 @@
+import {TAB_GUIDES} from './TabGuideDrawer';
+
+/** One help article. `tab` ties it to a screen (shown first on that screen, with a "Take me there" button). */
+export type Article = {id: string; group: string; tab?: string; title: string; summary: string; steps: string[]; tip: string; keywords?: string};
+
+const g = (id: string, group: string, tab: string, keywords = ''): Article => ({id, group, tab, keywords, ...TAB_GUIDES[tab]});
+
+/** Screens added after the first guides were written. Keep one entry per screen: the help test-by-eye is "every menu item has an article". */
+const NEW_SCREENS: Article[] = [
+  {id: 'workflows', group: 'Automate', tab: 'workflows', title: 'Workflows', keywords: 'automation follow up sms email task alert drip sequence',
+    summary: 'Do follow-ups for you: when a new enquiry arrives or a visit is completed, send a text or email, add a to-do, or alert you.',
+    steps: ['Name the workflow and choose when it starts: lead_created (new enquiry) or appointment_completed.', 'Add up to 5 steps. Each is a text, email, to-do or alert to you, with an optional wait in minutes.', 'Use {first_name} and {business} in the wording; they are filled in for each person.', 'Save. It runs from now on, not on past enquiries. Turn it off any time.'],
+    tip: 'Texts and emails only go to people who agreed to be contacted, and each step runs once per person.'},
+  {id: 'forms', group: 'Automate', tab: 'forms', title: 'Forms', keywords: 'form builder embed website contact enquiry capture',
+    summary: 'Build a contact form, paste one line on your website, and every submission becomes an enquiry.',
+    steps: ['Name the form and add fields (text, email, phone, long text, choice, checkbox, consent). Include an email or phone field.', 'A field named "Name" of type text fills the contact name.', 'Save, then use "Copy embed line" and paste it into your website where the form should appear.', 'Watch the submission count grow here; each one also shows in Enquiries.'],
+    tip: 'Spam is blocked for you: a hidden trap field and a limit on how often one visitor can send.'},
+  {id: 'reviews', group: 'Grow', tab: 'reviews', title: 'Reviews', keywords: 'google review reply testimonial star rating widget',
+    summary: 'Keep the reviews you have received, get an AI-drafted reply to edit, and choose which show on your website.',
+    steps: ['Add a review (name, stars, what they said).', 'Press the draft button for a suggested reply, edit it, then save it.', 'Tick "show on website" for the ones you want customers to see.', 'Paste the website embed line where the reviews should appear.'],
+    tip: 'Nothing is posted to Google or Facebook for you. Copy the reply there yourself.'},
+  {id: 'rotation', group: 'Team', tab: 'rotation', title: 'Lead rotation', keywords: 'round robin assign team share leads',
+    summary: 'Hand new enquiries to your team in turn, automatically.',
+    steps: ['Turn rotation on (owners only).', 'Take anyone out of the rotation who should not get new enquiries.', 'New enquiries are given to the next eligible editor or owner in turn.'],
+    tip: 'Viewers and inactive people are skipped, and an enquiry that already has an owner is never changed.'},
+  {id: 'calltracking', group: 'Grow', tab: 'calltracking', title: 'Call tracking', keywords: 'phone number source advert google ads flyer attribution',
+    summary: 'See which advert or flyer brings calls: name each phone number you already have by where it is published.',
+    steps: ['Publish each of your numbers in a different place.', 'Type the place next to each number here and save.', 'Calls and the enquiries they create are counted against the number that was dialled (last 30 days).'],
+    tip: 'This page never buys a number. Ask us to connect another number you own.'},
+  {id: 'replies', group: 'Inbox', tab: 'replies', title: 'Saved replies', keywords: 'canned snippet template answer',
+    summary: 'The answers you send often, written once and ready to reuse.',
+    steps: ['Add a short title and the reply text.', 'Pick it from the list when replying in Inbox.'], tip: 'Keep each reply short; you can always edit it before sending.'},
+  {id: 'team', group: 'Team', tab: 'team', title: 'Team', keywords: 'invite user staff role owner editor viewer password',
+    summary: 'Who can get in, and what each of them can do.',
+    steps: ['Invite someone by email and choose a role: viewer (look only), editor (work with customers) or owner (everything).', 'They get a link to set a password.', 'Remove or deactivate anyone who leaves.'],
+    tip: 'Give people the lowest role that lets them do their job.'},
+  {id: 'yourcrm', group: 'Connect', tab: 'yourcrm', title: 'Your own CRM', keywords: 'webhook hubspot zapier export send',
+    summary: 'Keep the tools you already use: Concierge can send every enquiry and booking there.',
+    steps: ['Paste your CRM or automation address (a webhook).', 'Send a test, then switch it on.'], tip: 'Zapier and Make both accept webhooks.'},
+  {id: 'privacy', group: 'Settings', tab: 'privacy', title: 'Privacy requests', keywords: 'delete data gdpr privacy act request access',
+    summary: 'Customers asking what you hold on them, or to delete it. The legal limit is 20 working days.',
+    steps: ['Open a request to see who asked and what for.', 'Export or delete their data from here.', 'Mark it done so the clock stops.'], tip: 'Reply within 20 working days even if the answer is no.'},
+  {id: 'billing', group: 'Settings', tab: 'billing', title: 'Billing and invoices', keywords: 'subscription card payment tax invoice plan cancel',
+    summary: 'Your Concierge subscription, your card, and every tax invoice.',
+    steps: ['Check your plan and next payment date.', 'Update your card if it is about to expire.', 'Download any tax invoice.'], tip: 'Need a change to your plan? Email admin@trendibizz.com.'},
+  {id: 'media', group: 'Grow', tab: 'media', title: 'Marketing media', keywords: 'photos video clips brand images upload',
+    summary: 'The photos and clips worth posting, ready to reuse.',
+    steps: ['Upload photos and clips of your work.', 'Set your brand colours and logo once.', 'Pick them when drafting a social post.'], tip: 'Real photos of your work beat stock images.'},
+];
+
+/** How-tos and answers that are not about one screen. */
+const HOW_TO: Article[] = [
+  {id: 'first-day', group: 'Getting started', title: 'Your first day, in order', keywords: 'start begin new setup onboarding launch',
+    summary: 'The short path from a new account to answering real customers.',
+    steps: ['Finish the Setup questions (business details and what Concierge may say).', 'Check "What Concierge knows" has your services and prices.', 'Turn on alerts so your phone buzzes for new enquiries.', 'Connect the channels you use: phone, email, text, website chat.', 'Send yourself a test enquiry, then press Launch.'],
+    tip: 'The Getting started list at the top of this panel ticks itself off as each piece is real.'},
+  {id: 'pause', group: 'Getting started', title: 'How do I stop Concierge replying?', keywords: 'pause stop off take over human',
+    summary: 'Two ways: pause everything, or take over one customer.',
+    steps: ['Pause everything: the Pause card on Home. Concierge stops answering everyone until you turn it back on.', 'One customer: reply yourself in Inbox and Concierge pauses for just that person.'], tip: 'You can hand a customer back to Concierge any time.'},
+  {id: 'not-answering', group: 'Fixing things', title: 'A channel is not working', keywords: 'broken problem phone not ringing no reply error email text chat',
+    summary: 'Check these in order before asking for help.',
+    steps: ['Channels and permissions: is the channel authorised and switched on?', 'Is Concierge paused (Pause card on Home)?', 'Send a test from Setup; it tells you which part failed.', 'Still stuck? Use "Message us" below with the screen name and what you expected.'], tip: 'Include the customer name or time of the enquiry; it lets us find it in seconds.'},
+  {id: 'install', group: 'Getting started', title: 'Put Studio on your phone', keywords: 'app install phone home screen pwa alerts notifications',
+    summary: 'Studio installs like an app and buzzes your phone for new enquiries.',
+    steps: ['Press "Install app" in the top bar (iPhone: Share, then Add to Home Screen).', 'Press "Enable alerts" and allow notifications.'], tip: 'Do both on the phone you carry.'},
+  {id: 'consent', group: 'Fixing things', title: 'Why did a text or email not go out?', keywords: 'consent permission not sent blocked marketing',
+    summary: 'We only text or email people who agreed to be contacted.',
+    steps: ['Open the contact and check that they agreed to be contacted.', 'Workflows and campaigns skip anyone who did not, by design.'], tip: 'This protects you under the Unsolicited Electronic Messages Act.'},
+];
+
+const TAB_FROM_GUIDES = Object.keys(TAB_GUIDES).map((t) => g(t, 'Screens', t, ''));
+
+/** Existing guides get a Screens group; new ones carry their own. */
+export const ARTICLES: Article[] = [...HOW_TO, ...TAB_FROM_GUIDES, ...NEW_SCREENS];
+
+export function forTab(tab: string): Article | undefined { return ARTICLES.find((a) => a.tab === tab); }
+
+/** Plain keyword match: every word must appear in the title, keywords, summary or steps. Title hits rank first. */
+export function search(query: string): Article[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const scored = ARTICLES.map((a) => {
+    const title = a.title.toLowerCase();
+    const body = [a.keywords || '', a.summary, ...a.steps, a.tip].join(' ').toLowerCase();
+    if (!words.every((w) => title.includes(w) || body.includes(w))) return null;
+    return {a, score: words.reduce((s, w) => s + (title.includes(w) ? 3 : 1), 0)};
+  }).filter((x): x is {a: Article; score: number} => x !== null);
+  return scored.sort((x, y) => y.score - x.score).map((x) => x.a);
+}
