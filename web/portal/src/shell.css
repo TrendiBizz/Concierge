@@ -33,10 +33,14 @@
   padding: 18px 20px 14px;
   border-right: 1px solid var(--c-line);
   min-width: 0;
+  overflow: hidden;
 }
 /* The name and the "Powered by Trendi" line used to run under the topbar's first control:
    a nowrap child in a fixed grid column has nowhere to go but over the next cell. */
-.c-brand > div { min-width: 0; }
+.c-brand > div { min-width: 0; overflow: hidden; }
+/* A wordmark logo can eat the whole 272px column. Cap it and keep the text block wide
+   enough for "Powered by Trendi" on one line. */
+.c-brand img { max-width: 84px; height: 42px; object-fit: contain; flex: none; }
 .c-brand-mark {
   width: 42px; height: 42px; border-radius: 14px; flex: none;
   display: grid; place-items: center;
@@ -48,7 +52,15 @@
   font-weight: 750; font-size: 17px; letter-spacing: -0.02em; color: var(--c-ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.c-brand-sub { font-size: 12px; color: var(--c-muted); white-space: normal; line-height: 1.35; }
+/* Two lines maximum, with an ellipsis instead of a fourth line clipped by the topbar. */
+.c-brand-sub {
+  font-size: 12px; color: var(--c-muted); line-height: 1.3;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .c-brand-sub a { color: inherit; }
 
 .c-topbar {

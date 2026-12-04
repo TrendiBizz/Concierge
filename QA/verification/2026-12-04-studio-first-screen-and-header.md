@@ -51,3 +51,20 @@ The phone-first test's exact `<Home … />` string was updated for the new `onNa
 Deployed with `scripts/vps/deploy-studio.sh`: build `BmabN6nm`, `/studio` 200. The live Home
 chunk `https://trendibizz.com/studio/assets/Home-CYgzUQdc.js` contains `Start here`,
 `Tell Concierge about your business` and `/owner/onboarding/progress`.
+
+## Follow-up — a wordmark logo exposed a second header failure
+
+The first fix let the sub-line wrap, which is right for an initials mark but wrong when the
+tenant's logo is a wordmark: a 42px-tall "trendi" image took ~120 of the 232 usable pixels, so
+"Powered by Trendi · Version 1 · Privacy" wrapped to four lines and was clipped by the topbar
+(seen while capturing the change screenshots on 2026-12-04).
+
+- the logo is capped at 84px wide with `object-fit: contain`, keeping ~136px for text;
+- `.c-brand-sub` is clamped to two lines with an ellipsis, so no fourth line can be cut off;
+- `.c-brand` and its text child clip, so nothing can paint under the topbar even with an
+  unexpectedly wide logo.
+
+Proof screenshots (local, `outputs/` is gitignored):
+`outputs/screenshots/2026-12-04-studio-changes/01-invite-phone-step.png`,
+`02-header.png`, `03-quick-setup.png`, `04-configuring-spinner.png`,
+`05-auto-configured.png`, `06-home-start-here.png`.
