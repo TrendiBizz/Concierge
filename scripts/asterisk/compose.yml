@@ -13,6 +13,8 @@ services:
       # AMI: the control plane for take-over / listen-in / whisper. Never published to
       # the host; the API reaches it over the private application network.
       - ./generated/manager.conf:/etc/asterisk/manager.conf:ro
+      # Voicemail drops: the API stages each message here, the PBX turns it into a wav and plays it to a machine only.
+      - /opt/trendi/shared/vmdrop:/var/spool/concierge-vmdrop
     networks:
       phone:
         ipv4_address: 172.30.91.2

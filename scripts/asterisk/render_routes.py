@@ -143,7 +143,41 @@ def _failover_lines(slug, ring, voicemail_dir):
     return lines
 
 
-def render(rows, bridge_host, public_ip=None, trunk=None, voicemail_dir=None):
+VMDROP_CALLBACK = re.compile(r'https?://[A-Za-z0-9.-]{1,80}(:[0-9]{2,5})?(/[A-Za-z0-9_./-]{0,100})?')
+
+
+def _vmdrop_lines(spool, callback):
+    """Outbound voicemail drop. The API originates the call straight into s,1 with DROP_ID and VMSIG set. Answering-machine
+    detection decides: MACHINE -> wait out the greeting, play the prepared message; anything else (human, unsure, hangup) -> say
+    nothing and hang up. The API is told the outcome through a signed callback (HMAC of the drop id, checked server side)."""
+    post = lambda out: f' same => n,Set(VMR=${{CURL({callback}/${{DROP_ID}}/result,answered_by={out}&sig=${{VMSIG}})}})'
+    return ['[concierge-vmdrop]',
+            'exten => s,1,Set(DROP_ID=${FILTER(0-9a-f-,${DROP_ID})})',
+            ' same => n,Set(VMSIG=${FILTER(0-9a-f,${VMSIG})})',
+            ' same => n,NoOp(Voicemail drop ${DROP_ID})',
+            ' same => n,GotoIf($["${DROP_ID}"=""]?end)',
+            ' same => n,AMD(2500,1500,800,5000,120,50,5,256)',
+            ' same => n,GotoIf($["${AMDSTATUS}"="MACHINE"]?machine)',
+            post('${AMDSTATUS}'),
+            ' same => n,Hangup()',
+            ' same => n(machine),WaitForSilence(1500,2,30)',
+            f' same => n,System(/usr/local/bin/vmdrop-prepare {spool} ${{DROP_ID}})',
+            ' same => n,GotoIf($["${SYSTEMSTATUS}"!="SUCCESS"]?failed)',
+            f' same => n,Playback({spool}/${{DROP_ID}})',
+            post('MACHINE'),
+            ' same => n(end),Hangup()',
+            ' same => n(failed),NoOp(prepare failed)',
+            post('PREPFAIL'),
+            ' same => n,Hangup()']
+
+
+def render(rows, bridge_host, public_ip=None, trunk=None, voicemail_dir=None, vmdrop_dir=None, vmdrop_callback=None):
+    if bool(vmdrop_dir) != bool(vmdrop_callback):
+        raise ValueError('Voicemail drops need both a spool directory and an API callback base')
+    if vmdrop_dir is not None and not re.fullmatch(r'/[A-Za-z0-9_./-]{1,120}', vmdrop_dir):
+        raise ValueError('Invalid voicemail drop spool directory')
+    if vmdrop_callback is not None and not VMDROP_CALLBACK.fullmatch(vmdrop_callback):
+        raise ValueError('Invalid voicemail drop callback base')
     if voicemail_dir is not None and not re.fullmatch(r'/[A-Za-z0-9_./-]{1,120}', voicemail_dir):
         raise ValueError('Invalid voicemail spool directory')
     if not HOST.fullmatch(bridge_host):
@@ -249,6 +283,8 @@ def render(rows, bridge_host, public_ip=None, trunk=None, voicemail_dir=None):
                 ' same => n,GotoIf($["${DIALSTATUS}"="ANSWER"]?done:ai)',
                 f' same => n(ai),Goto(business-{slug},s,1)',
                 ' same => n(done),Hangup()']
+        if vmdrop_dir:
+            contexts += _vmdrop_lines(vmdrop_dir, vmdrop_callback)
         ingress = [(row['number'], row['tenant']) for row in rows]
         contexts.append('[concierge-ingress-1]')
         contexts += [f"exten => {number},1,Goto(business-{slug},s,1)" for number, slug in ingress]
@@ -325,9 +361,18 @@ if __name__ == '__main__':
         index = args.index('--voicemail-dir')
         voicemail_dir = args[index + 1]
         del args[index:index + 2]
+    vmdrop_dir = vmdrop_callback = None
+    for flag in ('--vmdrop-dir', '--vmdrop-callback'):
+        if flag in args:
+            index = args.index(flag)
+            if flag == '--vmdrop-dir':
+                vmdrop_dir = args[index + 1]
+            else:
+                vmdrop_callback = args[index + 1]
+            del args[index:index + 2]
     rows, trunk = load(args[0])
     extensions, pjsip = render(rows, args[2] if len(args) > 2 else 'bridge',
-                               args[3] if len(args) > 3 else None, trunk, voicemail_dir)
+                               args[3] if len(args) > 3 else None, trunk, voicemail_dir, vmdrop_dir, vmdrop_callback)
     target = Path(args[1])
     target.mkdir(parents=True, exist_ok=True)
     (target / 'extensions.conf').write_text(extensions)

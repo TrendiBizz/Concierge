@@ -122,6 +122,7 @@ class Settings(BaseSettings):
     llm_breaker_threshold: int = 4       # consecutive failed requests that open the breaker
     llm_breaker_cooldown_seconds: float = 60.0
     # N3: directory where the PBX drops voicemail WAVs when the AI voice link is down. Empty = off.
+    vmdrop_spool_dir: str = ""   # shared with the PBX; the API stages each voicemail-drop message here (Asterisk path)
     voicemail_spool_dir: str = ""
 
     # PSTN telephone receptionist: opt-in and off until a real provider is validated.

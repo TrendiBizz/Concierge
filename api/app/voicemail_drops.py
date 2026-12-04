@@ -2,36 +2,38 @@
 
 Why it is strict (a drop is a phone call to a person, so telemarketing/consent rules apply: TCPA in the US, the Unsolicited
 Electronic Messages / Telecommunications Information Privacy rules and Do Not Call register in NZ, Ofcom/PECR in the UK):
-  * OFF by default. Nothing is dialled unless VOICEMAIL_DROPS_ENABLED=true AND Twilio is configured AND the business has a
-    designated phone number. Without that, drops sit queued and the owner is told so. No money is spent by queueing.
+  * OFF by default. Nothing is dialled unless VOICEMAIL_DROPS_ENABLED=true AND the Asterisk PBX is reachable (AMI configured, a
+    shared VMDROP_SPOOL_DIR set) AND the business has a designated phone number. Everything runs on our own Asterisk: no Twilio. Without that, drops sit queued and the owner is told so. No money is spent by queueing.
   * Only to a lead who agreed to be contacted (consent_contact), never to a number in opt_outs, only if the owner has
     authorised the telephone channel, at most one drop per number per 7 days, only 09:00-19:00 local time.
   * Re-checked at dial time, not just when queued (a person who opts out after queueing is skipped).
-  * Answering-machine detection: if a human answers, the call is hung up and nothing is played.
+  * Answering-machine detection (Asterisk AMD in the `concierge-vmdrop` dialplan context): only a MACHINE hears the message; a
+    human, an unsure result or a hang-up gets silence and the call is ended.
   * The business must be named and an opt-out given: spoken scripts get both added automatically; an uploaded audio file
     needs the owner to confirm it already says both.
 Feature is a tool, not legal advice; owners remain responsible for their own consent records.
 """
 import asyncio
+import hmac
 import logging
 import re
+from hashlib import sha256
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from xml.sax.saxutils import escape as xml_escape
 from zoneinfo import ZoneInfo
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from . import casetimeline, channel_authorization, db, owner_auth
+from . import asterisk_ami, casetimeline, channel_authorization, db, owner_auth
 from .config import get_settings
 from .contact import normalize_phone
 from .outbox import next_allowed_send
 
 log = logging.getLogger("concierge.voicemail_drops")
 router = APIRouter(prefix="/owner/voicemail-drops", tags=["voicemail-drops"])
-public_router = APIRouter(prefix="/api/v1/phone/twilio", tags=["voicemail-drops"])
+public_router = APIRouter(prefix="/api/v1/phone/asterisk", tags=["voicemail-drops"])
 START_HOUR, END_HOUR, MIN_GAP_DAYS, MAX_RECORDINGS = 9, 19, 7, 20
 OPT_OUT_LINE = "To stop these calls, text STOP to this number or tell us and we will remove you."
 
@@ -50,8 +52,8 @@ class DropIn(BaseModel):
 
 def delivery_ready(tenant_designated: str | None = None) -> bool:
     s = get_settings()
-    return bool(s.voicemail_drops_enabled and s.twilio_account_sid.startswith("AC") and s.twilio_auth_token
-                and s.public_base_url.startswith("https://") and (tenant_designated is None or tenant_designated))
+    return bool(s.voicemail_drops_enabled and asterisk_ami.from_settings(s) and s.vmdrop_spool_dir
+                and (tenant_designated is None or tenant_designated))
 
 
 async def eligibility(tenant: dict, lead: dict, now: datetime | None = None) -> tuple[str, str]:
@@ -97,17 +99,34 @@ async def queue(tenant: dict, lead_id, recording_id, source: str = "owner") -> d
 
 # ---- dialling (only when explicitly enabled) --------------------------------------------------------------------
 
+def drop_sig(drop_id: str) -> str:
+    """Proof the PBX callback is ours: HMAC of the drop id under the AMI secret (only the PBX and this API know it)."""
+    return hmac.new(get_settings().ami_secret.encode(), f"vmdrop:{drop_id}".encode(), sha256).hexdigest()
+
+
+async def _stage(drop_id: str, business: str, rec: dict) -> None:
+    """Write the message where the PBX can read it: <id>.txt (spoken text) or <id>.src (downloaded audio)."""
+    spool = Path(get_settings().vmdrop_spool_dir)
+    if rec["audio_url"]:
+        async with httpx.AsyncClient(timeout=20.0, follow_redirects=False) as c:
+            r = await c.get(rec["audio_url"])
+        if r.status_code != 200 or not r.content or len(r.content) > 5_000_000:
+            raise RuntimeError("audio not fetchable")
+        (spool / f"{drop_id}.src").write_bytes(r.content)
+    else:
+        (spool / f"{drop_id}.txt").write_text(f"Hello, this is a message from {business}. {rec['script']} {OPT_OUT_LINE}")
+
+
 async def _place(from_number: str, to_number: str, drop_id: str) -> str:
+    """Ring the contact through our own Asterisk trunk. The call lands in the `concierge-vmdrop` dialplan context (AMD there)."""
     s = get_settings()
-    base = s.public_base_url.rstrip("/")
-    async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as c:
-        r = await c.post(f"https://api.twilio.com/2010-04-01/Accounts/{s.twilio_account_sid}/Calls.json",
-                         auth=(s.twilio_account_sid, s.twilio_auth_token),
-                         data={"From": from_number, "To": to_number, "Url": f"{base}/api/v1/phone/twilio/vmdrop/{drop_id}",
-                               "MachineDetection": "DetectMessageEnd", "Timeout": "30"})
-    if r.status_code not in (200, 201):
-        raise RuntimeError(f"provider rejected call ({r.status_code})")
-    return r.json().get("sid", "")
+    config = asterisk_ami.from_settings(s)
+    if not config:
+        raise RuntimeError("AMI not configured")
+    channel = s.asterisk_channel_dial.replace("<number>", to_number.lstrip("+"))
+    await asterisk_ami.originate(config, channel, "Goto", "concierge-vmdrop,s,1", caller_id=from_number,
+                                 variables={"DROP_ID": drop_id, "VMSIG": drop_sig(drop_id)}, timeout_ms=30000)
+    return drop_id
 
 
 async def deliver_due(place=None, limit: int = 20) -> int:
@@ -116,6 +135,8 @@ async def deliver_due(place=None, limit: int = 20) -> int:
     if not delivery_ready():
         return 0
     placed = 0
+    # AMI returns as soon as the call is queued; a call nobody answered never reports back, so close it out here.
+    await db.pool().execute("UPDATE voicemail_drops SET status='failed', reason='no_answer' WHERE status='placed' AND placed_at<now()-interval '15 minutes'")
     rows = await db.pool().fetch(
         "SELECT * FROM voicemail_drops WHERE status='queued' AND scheduled_for<=now() ORDER BY scheduled_for LIMIT $1", limit)
     for d in rows:
@@ -141,6 +162,10 @@ async def deliver_due(place=None, limit: int = 20) -> int:
             await db.pool().execute("UPDATE voicemail_drops SET status='skipped', reason=$2 WHERE id=$1", d["id"], why)
             continue
         try:
+            rec = await db.pool().fetchrow("SELECT script, audio_url FROM voicemail_recordings WHERE id=$1", d["recording_id"])
+            if not rec:
+                raise RuntimeError("recording gone")
+            await _stage(str(d["id"]), tenant["name"], dict(rec))
             sid = await place(setup["designated_number"], d["to_number"], str(d["id"]))
             await db.pool().execute("UPDATE voicemail_drops SET status='placed', call_sid=$2, placed_at=now() WHERE id=$1", d["id"], sid)
             placed += 1
@@ -162,38 +187,24 @@ async def run_forever(stop, interval_seconds: int = 120) -> None:
             pass
 
 
-def twiml_for(business: str, rec: dict, answered_by: str) -> str:
-    """Machine -> play the message. Anything else (human, unknown, fax) -> hang up, play nothing."""
-    if not answered_by.startswith("machine_end"):
-        return '<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>'
-    if rec["audio_url"]:
-        say = f"<Play>{xml_escape(rec['audio_url'])}</Play>"
-    else:
-        text = f"Hello, this is a message from {business}. {rec['script']} {OPT_OUT_LINE}"
-        say = f"<Say>{xml_escape(text)}</Say>"
-    return f'<?xml version="1.0" encoding="UTF-8"?><Response><Pause length="1"/>{say}</Response>'
+_OUTCOME = {"machine": ("delivered", "machine"), "prepfail": ("failed", "prepare_failed")}
 
 
-@public_router.post("/vmdrop/{drop_id}")
-async def vmdrop_twiml(drop_id: str, request: Request):
-    from . import forms, phone_relay
+@public_router.post("/vmdrop/{drop_id}/result")
+async def vmdrop_result(drop_id: str, request: Request):
+    """Callback from the PBX dialplan once AMD has decided. Signed; only MACHINE counts as delivered."""
+    from . import forms
     form = {k: str(v) for k, v in (await forms.read_form(request)).items()}
-    url = phone_relay.external_url(f"/api/v1/phone/twilio/vmdrop/{drop_id}")
-    if not phone_relay.signed(url, form, request.headers.get("x-twilio-signature", "")):
+    if not get_settings().ami_secret or not hmac.compare_digest(form.get("sig", ""), drop_sig(drop_id)):
         raise HTTPException(403, "Invalid signature")
+    by = re.sub(r"[^a-z]", "", (form.get("answered_by") or "").lower())[:30]
+    status, reason = _OUTCOME.get(by, ("skipped", "not_a_machine"))
     try:
-        d = await db.pool().fetchrow(
-            "SELECT d.*, t.name AS business, r.script, r.audio_url FROM voicemail_drops d JOIN tenants t ON t.id=d.tenant_id "
-            "JOIN voicemail_recordings r ON r.id=d.recording_id WHERE d.id=$1::uuid", drop_id)
+        ok = await db.pool().fetchval("UPDATE voicemail_drops SET status=$2, reason=$3, answered_by=$4 WHERE id=$1::uuid AND status='placed' RETURNING 1",
+                                      drop_id, status, "" if status == "delivered" else reason, by)
     except Exception:
-        d = None
-    if not d or d["status"] not in ("placed", "delivered"):
-        return Response('<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>', media_type="text/xml")
-    by = (form.get("AnsweredBy") or "").lower()
-    xml = twiml_for(d["business"], dict(d), by)
-    await db.pool().execute("UPDATE voicemail_drops SET status=$2, answered_by=$3 WHERE id=$1 AND status='placed'",
-                            d["id"], "delivered" if by.startswith("machine_end") else "skipped", by[:30])
-    return Response(xml, media_type="text/xml")
+        ok = None
+    return {"ok": bool(ok)}
 
 
 # ---- owner API ---------------------------------------------------------------------------------------------------
