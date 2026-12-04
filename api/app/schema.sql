@@ -1895,3 +1895,24 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT '';   
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS contact_preference text NOT NULL DEFAULT '';  -- call|sms|email
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS callback_requested boolean NOT NULL DEFAULT false;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS callback_when text NOT NULL DEFAULT '';
+
+-- E-sign contracts (standalone agreements signed by link), 2026-12-05.
+CREATE TABLE IF NOT EXISTS contracts (
+    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id    uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    lead_id      uuid REFERENCES leads(id) ON DELETE SET NULL,
+    title        text NOT NULL,
+    body         text NOT NULL,
+    body_hash    text NOT NULL,
+    signer_name  text NOT NULL,
+    signer_email text NOT NULL DEFAULT '',
+    status       text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','signed','void')),
+    public_token text NOT NULL UNIQUE,
+    sent_at      timestamptz,
+    signed_at    timestamptz,
+    signed_name  text NOT NULL DEFAULT '',
+    signed_ip    text NOT NULL DEFAULT '',
+    signed_ua    text NOT NULL DEFAULT '',
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS contracts_tenant_idx ON contracts(tenant_id, created_at DESC);
