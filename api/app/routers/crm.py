@@ -1131,6 +1131,7 @@ async def owner_remove_address(case_key: str, address_id: int,
 
 @router.get("/owner/export/contacts")
 async def owner_export_contacts(format: Literal["json", "csv"] = "json",
+                                crm: Literal["hubspot", "salesforce", "pipedrive", "zoho", "xero", "jobber", "servicem8"] | None = None,
                                 user: dict = Depends(owner_auth.current_user)):
     """Take your customer list with you: JSON for a CRM importer, CSV for a spreadsheet.
 
@@ -1139,8 +1140,9 @@ async def owner_export_contacts(format: Literal["json", "csv"] = "json",
     """
     contacts = await portability.export_contacts(user["tenant_id"])
     if format == "csv":
-        return Response(content=portability.to_csv(contacts), media_type="text/csv",
-                        headers={"Content-Disposition": 'attachment; filename="customers.csv"'})
+        body = portability.to_crm_csv(contacts, crm) if crm else portability.to_csv(contacts)
+        return Response(content=body, media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="customers{"-" + crm if crm else ""}.csv"'})
     return {"contacts": contacts, "count": len(contacts)}
 
 
@@ -1154,7 +1156,7 @@ async def owner_import_contacts(body: ImportIn, user: dict = Depends(owner_auth.
         rows = [{"name": c.get("name") or c.get("display_name") or "",
                  "phone": c.get("phone") or c.get("primary_phone") or "",
                  "email": c.get("email") or c.get("primary_email") or "",
-                 "extra": c.get("extra") or ""} for c in body.contacts]
+                 "extra": c.get("extra") or "", "company": c.get("company") or ""} for c in body.contacts]
     if not rows:
         raise HTTPException(400, "Nothing to import: no rows found")
     tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", user["tenant_id"])

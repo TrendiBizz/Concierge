@@ -83,21 +83,40 @@ def to_csv(contacts: list[dict]) -> str:
     return buffer.getvalue()
 
 
-def parse_import(text: str) -> list[dict]:
-    """Parse a CSV a customer's own CRM exported.
+def _norm(header: str) -> str:
+    return "".join(ch for ch in (header or "").lower() if ch.isalnum())
 
-    Forgiving about the header, strict about the data: a column named phone/mobile/telephone and
-    email/e-mail/mail are treated as addresses, anything else is ignored rather than guessed at.
+
+# Column names the big CRMs export under (HubSpot, Salesforce, Pipedrive, Zoho, Xero, Jobber, ServiceM8, Google/Outlook contacts).
+# Headers are normalised (lower case, letters and digits only), so "Person - Phone", "PersonPhone" and "person_phone" all match.
+_PHONE = ("phone", "mobile", "mobilephone", "mobilenumber", "phonenumber", "telephone", "tel", "cell", "cellphone", "personphone",
+          "personmobile", "workphone", "businessphone", "homephone", "phone1value", "phone2value", "phonedefault", "mainphone")
+_EMAIL = ("email", "mail", "emailaddress", "personemail", "workemail", "email1value", "email2value", "primaryemail", "emailwork", "emailhome")
+_NAME = ("name", "fullname", "customer", "contact", "displayname", "contactname", "personname", "contactfullname")
+_FIRST = ("firstname", "givenname", "personfirstname")
+_LAST = ("lastname", "surname", "familyname", "personlastname")
+_COMPANY = ("company", "companyname", "organization", "organisation", "organizationname", "account", "accountname", "orgname", "personorganization")
+_ID = ("id", "recordid", "contactid", "personid", "externalid", "hubspotid", "leadid")
+
+
+def parse_import(text: str) -> list[dict]:
+    """Parse a CSV a customer's own CRM exported (HubSpot, Salesforce, Pipedrive, Zoho, Xero, Jobber, ServiceM8, Google, Outlook).
+
+    Forgiving about the header, strict about the data: phone-like and email-like columns are addresses (the first filled one is
+    primary, the rest are kept as extra addresses), first + last name are joined, anything else is ignored rather than guessed at.
     """
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
     rows = []
     for raw in reader:
-        row = {(k or "").strip().lower(): (v or "").strip() for k, v in raw.items()}
-        phone = next((row[k] for k in ("phone", "mobile", "telephone", "phone number", "tel") if row.get(k)), "")
-        email = next((row[k] for k in ("email", "e-mail", "mail", "email address") if row.get(k)), "")
-        name = next((row[k] for k in ("name", "customer", "full name", "contact", "company") if row.get(k)), "")
-        extra = row.get("address", "") or row.get("addresses", "")
-        rows.append({"name": name, "phone": phone, "email": email, "extra": extra})
+        row = {_norm(k): (v or "").strip() for k, v in raw.items() if k}
+        pick = lambda keys: [row[k] for k in keys if row.get(k)]
+        phones = pick(_PHONE) + [v for k, v in row.items() if v and k not in _PHONE and any(t in k for t in ("phone", "mobile", "cell")) and "type" not in k]
+        emails = pick(_EMAIL) + [v for k, v in row.items() if v and k not in _EMAIL and "email" in k and "type" not in k and "optin" not in k and "status" not in k]
+        company = (pick(_COMPANY) or [""])[0]
+        name = (pick(_NAME) or [""])[0] or " ".join(x for x in ((pick(_FIRST) or [""])[0], (pick(_LAST) or [""])[0]) if x) or company
+        extra = [row.get("address", "") or row.get("addresses", "")] + phones[1:]
+        rows.append({"name": name, "phone": phones[0] if phones else "", "email": emails[0] if emails else "",
+                     "extra": ";".join(x for x in extra if x), "company": company, "external_id": (pick(_ID) or [""])[0]})
     return rows
 
 
@@ -115,7 +134,7 @@ async def import_contacts(tenant_id, rows: list[dict], default_cc: str = "1") ->
         try:
             case = await casetimeline.reconcile(
                 tenant_id, phone=row.get("phone", ""), email=row.get("email", ""),
-                name=row.get("name", ""), default_cc=default_cc,
+                name=row.get("name", ""), company=row.get("company", ""), default_cc=default_cc,
                 # Says where it came from, so the owner can tell an imported record from one the
                 # customer gave us themselves.
                 source="import")
@@ -271,3 +290,37 @@ async def run_forever(stop: asyncio.Event, every: int = 60) -> None:
             await asyncio.wait_for(stop.wait(), timeout=every)
         except asyncio.TimeoutError:
             pass
+
+
+# ---------------------------------------------------------------- CRM-shaped export
+
+CRM_EXPORTS = {   # crm -> (header row, row builder args: name parts / email / phone)
+    "hubspot": ["First Name", "Last Name", "Email", "Phone Number"],
+    "salesforce": ["FirstName", "LastName", "Email", "Phone"],
+    "pipedrive": ["Person - Name", "Person - Email", "Person - Phone"],
+    "zoho": ["First Name", "Last Name", "Email", "Mobile"],
+    "xero": ["ContactName", "EmailAddress", "PhoneNumber"],
+    "jobber": ["First name", "Last name", "Email", "Phone number"],
+    "servicem8": ["Company Name", "Email", "Mobile"],
+}
+
+
+def to_crm_csv(contacts: list[dict], crm: str) -> str:
+    """One row per customer in the column names `crm`'s own importer expects, so the file imports without remapping."""
+    if crm not in CRM_EXPORTS:
+        raise ValueError(f"Unknown CRM: {crm}")
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(CRM_EXPORTS[crm])
+    for c in contacts:
+        name = (c.get("display_name") or "").strip()
+        first, _, last = name.partition(" ")
+        email, phone = c.get("primary_email") or "", c.get("primary_phone") or ""
+        if crm == "salesforce":
+            last = last or first or "Unknown"           # Salesforce rejects a contact without a last name
+            first = first if last != first else ""
+        values = {"hubspot": [first, last, email, phone], "salesforce": [first, last, email, phone], "zoho": [first, last, email, phone],
+                  "jobber": [first, last, email, phone], "pipedrive": [name, email, phone], "xero": [name, email, phone],
+                  "servicem8": [name, email, phone]}[crm]
+        writer.writerow(values)
+    return buffer.getvalue()

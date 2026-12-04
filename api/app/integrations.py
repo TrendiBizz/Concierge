@@ -390,6 +390,32 @@ class ApiKeyIn(BaseModel):
     api_key: str = Field(min_length=8, max_length=200)
 
 
+# Honest support matrix, shown to owners and checked by tests. "native" = we push into it ourselves; "bridge" = works through the
+# signed webhook (out) and the write API / CSV (in), no connector of ours; nothing here claims a two-way sync we do not run.
+CRM_SUPPORT = {
+    "xero": {"label": "Xero", "level": "native", "out": "new customers become Xero contacts; accepted quotes become draft invoices (needs our Xero app credentials)",
+             "in": "CSV import; write API", "csv": True},
+    "servicem8": {"label": "ServiceM8", "level": "native", "out": "enquiries become ServiceM8 clients and Quote jobs (customer pastes their API key)",
+                  "in": "CSV import; write API", "csv": True},
+    "m365": {"label": "Microsoft 365 Calendar", "level": "native", "out": "bookings written to the calendar", "in": "calendar busy times read back", "csv": False},
+    "hubspot": {"label": "HubSpot", "level": "bridge", "out": "signed webhook to a HubSpot workflow/webhook trigger, or Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "salesforce": {"label": "Salesforce", "level": "bridge", "out": "signed webhook via Zapier/Make/Flow", "in": "write API; CSV import", "csv": True},
+    "pipedrive": {"label": "Pipedrive", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "zoho": {"label": "Zoho CRM", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "jobber": {"label": "Jobber", "level": "bridge", "out": "signed webhook via Zapier/Make", "in": "write API; CSV import", "csv": True},
+    "other": {"label": "Any other CRM", "level": "bridge", "out": "signed webhook (10 event types) or Zapier/Make", "in": "write API; CSV import", "csv": False},
+}
+CRM_NOT_BUILT = ["No native OAuth connector for HubSpot, Salesforce, Pipedrive, Zoho or Jobber (we have not built or tested one).",
+                 "No automatic two-way sync: a change made inside the CRM reaches us only if the CRM (or Zapier/Make) pushes it to the write API.",
+                 "No field-mapping screen: CSV import recognises each CRM's standard column names; custom fields are ignored."]
+
+
+@owner_router.get("/crm-compatibility")
+async def crm_compatibility(user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "owner")
+    return {"crms": CRM_SUPPORT, "not_built": CRM_NOT_BUILT}
+
+
 @owner_router.get("")
 async def list_integrations(user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "owner")
