@@ -252,6 +252,8 @@ class Settings(BaseSettings):
     zoho_client_secret: str = ""
     salesforce_client_id: str = ""    # Salesforce connected app consumer key
     salesforce_client_secret: str = ""
+    jobber_client_id: str = ""        # Jobber developer app
+    jobber_client_secret: str = ""
     # ServiceM8 uses customer API keys; Xero and Microsoft 365 use OAuth.
     # N10 remainder: Gmail send-as OAuth (disabled until credentials are supplied).
     gmail_oauth_client_id: str = ""
