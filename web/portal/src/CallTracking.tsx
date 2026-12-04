@@ -17,6 +17,7 @@ export function CallTracking({token}: {token: string}) {
   const [rows, setRows] = useState<Row[]>([]);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
+  const [vm, setVm] = useState('auto');
 
   async function load() {
     try {
@@ -24,7 +25,7 @@ export function CallTracking({token}: {token: string}) {
       setRows(r); setLabels(Object.fromEntries(r.map((n) => [n.number, n.label])));
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load numbers'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  useEffect(() => { void load(); api('/owner/call-tracking/voicemail/delivery').then((d) => setVm((d as {delivery: string}).delivery)).catch(() => undefined); }, [token]);
 
   return (
     <Card>
@@ -47,6 +48,16 @@ export function CallTracking({token}: {token: string}) {
           </HStack>
         ))}
       </VStack>
+      <Heading level={3}>Voicemail</Heading>
+      <Text size="sm" color="secondary">Every voicemail is saved with its recording, written into your enquiries as words, and sent to you. Choose how you want it sent (owners only).</Text>
+      <HStack gap={2}>
+        {[['auto', 'Usual way (email first)'], ['email', 'Email me'], ['sms', 'Text me']].map(([v, l]) => (
+          <Button key={v} label={(vm === v ? '✓ ' : '') + l} variant={vm === v ? 'primary' : 'secondary'} onClick={async () => {
+            try { await api('/owner/call-tracking/voicemail/delivery', 'PUT', {delivery: v}); setVm(v); setStatus('Saved. Voicemail will come to you by ' + l.toLowerCase() + '.'); }
+            catch (e) { setStatus(e instanceof Error ? e.message : 'Only the owner can change this'); }
+          }} />
+        ))}
+      </HStack>
       <StatusLine text={status} />
     </Card>
   );

@@ -10,7 +10,7 @@ async def capture(tenant: dict, channel: str, source: str, message: str, *,
                   name: str = "", company: str = "",
                   consent_contact: bool = False, automated: bool = False,
                   page_url: str | None = None, utm: dict | None = None,
-                  hold_seconds: float | None = None) -> dict:
+                  hold_seconds: float | None = None, alert_prefer: str | None = None) -> dict:
     if channel not in ("email", "sms", "phone", "chat", "form") or not source:
         raise ValueError("Authenticated channel event required")
 
@@ -100,7 +100,7 @@ async def capture(tenant: dict, channel: str, source: str, message: str, *,
             await enquiry_alerts.notify(
                 tenant, channel, message[:30000], lead_id=row['id'], conversation_id=conversation_id,
                 contact={'name': name, 'email': email, 'phone': phone}, automated=automated,
-                connection=conn, hold_seconds=effective_hold)
+                connection=conn, hold_seconds=effective_hold, prefer=alert_prefer)
 
     # Record the message on the unified timeline. Idempotent on (tenant, channel, source_key), so a
     # retried provider webhook collapses instead of duplicating the customer's history.

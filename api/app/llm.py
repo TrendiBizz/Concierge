@@ -210,3 +210,14 @@ async def stream_complete(
     async for chunk in iterator:
         if chunk.choices:
             yield chunk.choices[0].delta
+
+
+async def complete_audio(wav_b64: str, instruction: str, *, max_tokens: int = 700) -> str:
+    """One-shot audio-in, text-out (voicemail transcription). Lives here so every model call shares one client and provider."""
+    s = get_settings()
+    r = await client().chat.completions.create(
+        model=s.chat_model, temperature=0, max_tokens=max_tokens,
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": instruction},
+            {"type": "input_audio", "input_audio": {"data": wav_b64, "format": "wav"}}]}])
+    return r.choices[0].message.content or ""

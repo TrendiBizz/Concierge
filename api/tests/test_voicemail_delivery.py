@@ -60,7 +60,7 @@ def test_transcribe_never_raises(monkeypatch):
     class Boom:
         def __getattr__(self, _n):
             raise RuntimeError("provider down")
-    monkeypatch.setattr(voicemail_text.llm, "client", lambda: Boom())
+    monkeypatch.setattr(voicemail_text.llm, "complete_audio", lambda *a, **k: Boom().x)
     assert asyncio.run(voicemail_text.transcribe(b"x" * 10)) == ""
     monkeypatch.setattr(voicemail_text, "get_settings", lambda: type("S", (), {"effective_llm_key": "", "chat_model": "m"})())
     assert asyncio.run(voicemail_text.transcribe(b"x")) == ""

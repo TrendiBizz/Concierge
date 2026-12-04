@@ -21,12 +21,8 @@ async def transcribe(wav: bytes) -> str:
     if not s.effective_llm_key or not wav:
         return ""
     try:
-        r = await llm.client().chat.completions.create(
-            model=s.chat_model, temperature=0, max_tokens=700,
-            messages=[{"role": "user", "content": [
-                {"type": "text", "text": PROMPT},
-                {"type": "input_audio", "input_audio": {"data": base64.b64encode(wav).decode(), "format": "wav"}}]}])
-        return " ".join((r.choices[0].message.content or "").split())[:MAX_CHARS]
+        text = await llm.complete_audio(base64.b64encode(wav).decode(), PROMPT)
+        return " ".join(text.split())[:MAX_CHARS]
     except Exception:
         log.warning("voicemail transcription failed; falling back to the recording link", exc_info=True)
         return ""

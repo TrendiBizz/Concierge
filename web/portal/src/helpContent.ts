@@ -25,7 +25,7 @@ const NEW_SCREENS: Article[] = [
     tip: 'Viewers and inactive people are skipped, and an enquiry that already has an owner is never changed.'},
   {id: 'calltracking', group: 'Grow', tab: 'calltracking', title: 'Call tracking', keywords: 'phone number source advert google ads flyer attribution',
     summary: 'See which advert or flyer brings calls: name each phone number you already have by where it is published.',
-    steps: ['Publish each of your numbers in a different place.', 'Type the place next to each number here and save.', 'Calls and the enquiries they create are counted against the number that was dialled (last 30 days).'],
+    steps: ['Publish each of your numbers in a different place.', 'Type the place next to each number here and save.', 'Calls and the enquiries they create are counted against the number that was dialled (last 30 days).', 'Voicemail: every message is saved with its recording, written into Enquiries as words, and sent to you. Choose email or text at the bottom of this page.'],
     tip: 'This page never buys a number. Ask us to connect another number you own.'},
   {id: 'replies', group: 'Inbox', tab: 'replies', title: 'Saved replies', keywords: 'canned snippet template answer',
     summary: 'The answers you send often, written once and ready to reuse.',

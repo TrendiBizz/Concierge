@@ -61,7 +61,9 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     transcript = await voicemail_text.transcribe(body)
     # The CRM enquiry and the timeline carry the caller's actual words when we can read them.
     note = ("Voicemail: " + transcript) if transcript else "Voicemail left while the AI receptionist was unavailable"
-    lead = await enquiries.capture(tenant, "phone", call_id, note, conversation_id=conversation, phone=caller)
+    prefer = tenant.get("voicemail_delivery") if tenant.get("voicemail_delivery") in ("sms", "email") else None
+    lead = await enquiries.capture(tenant, "phone", call_id, note, conversation_id=conversation, phone=caller,
+                                   alert_prefer=prefer)
     tail = "Voicemail received: our AI receptionist could not take this call, so the caller left a message."
     tail += ("\n\nWhat they said: " + transcript) if transcript else "\n\n(We could not turn the recording into words; listen to it below.)"
     try:
@@ -81,7 +83,7 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     lead_id = lead.get("id") if isinstance(lead, dict) else None
     await enquiry_alerts.notify(tenant, "phone", tail + "\n\nCaller: " + (caller or "number withheld"),
                                 lead_id=lead_id, conversation_id=conversation, finalize=True, owner_phone=owner,
-                                prefer=tenant.get("voicemail_delivery") if tenant.get("voicemail_delivery") in ("sms", "email") else None)
+                                prefer=prefer)
     await db.pool().execute("UPDATE phone_calls SET ended_at=now() WHERE tenant_id=$1 AND call_sid=$2", tenant["id"], call_id)
     return "stored" if stored else "kept"
 
