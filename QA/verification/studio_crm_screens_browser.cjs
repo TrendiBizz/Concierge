@@ -53,26 +53,27 @@ asyncio.run(m())`], {cwd: ROOT + '/api', env: ENV});
     await page.setRequestInterception(true);
     const blocked = [];
     page.on('request', (r) => { const u = r.url(); if (!u.startsWith(UI) && !u.startsWith(API) && !u.startsWith('data:') && !u.startsWith('blob:')) { blocked.push(u); r.abort(); } else r.continue(); });
-    await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('concierge.token', t); } catch {} }, token);
+    await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('concierge.token', t); sessionStorage.setItem('concierge.phoneStep', 'skipped'); } catch {} }, token);
     await page.goto(UI + '/studio/', {waitUntil: 'domcontentloaded'});
     const clickText = async (text, tag = 'button') => {
       const h = await page.waitForFunction((t, tg) => [...document.querySelectorAll(tg)].find((b) => b.textContent.trim() === t && !b.disabled), {timeout: 15000}, text, tag);
-      await h.asElement().click();
+      await page.evaluate((t2, tg2) => [...document.querySelectorAll(tg2)].find((b) => b.textContent.trim() === t2 && !b.disabled).click(), text, tag);
     };
     // real nav: expand SETTINGS in the sidebar, click Integrations & API
-    const nav = async (t) => { const h = await page.waitForFunction((x) => [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === x && e.getBoundingClientRect().width > 0), {timeout: 15000}, t).catch(async (e) => { console.error('NAV FAIL', t, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => /SETTINGS|Integrations/i.test(e.textContent) && e.textContent.length < 40).map((e) => e.tagName + ':' + e.textContent.trim() + ':' + e.children.length + ':' + Math.round(e.getBoundingClientRect().width))))); throw e; }); await h.asElement().click(); };
+    const nav = async (t) => { const h = await page.waitForFunction((x) => [...document.querySelectorAll('button,[role=tab],a')].find((e) => e.textContent.trim().replace(/[▸▾]/g, '').trim() === x && e.getBoundingClientRect().width > 0), {timeout: 15000}, t).catch(async (e) => { console.error('NAV FAIL', t, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => /SETTINGS|Integrations/i.test(e.textContent) && e.textContent.length < 40).map((e) => e.tagName + ':' + e.textContent.trim() + ':' + e.children.length + ':' + Math.round(e.getBoundingClientRect().width))))); throw e; }); const box = await page.evaluate((x) => { const e = [...document.querySelectorAll('button,[role=tab],a')].find((e) => e.textContent.trim().replace(/[▸▾]/g, '').trim() === x && e.getBoundingClientRect().width > 0); e.scrollIntoView({block: 'center', inline: 'center'}); const r = e.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; }, t); await page.mouse.click(box.x, box.y); await new Promise((r) => setTimeout(r, 400)); };
         await nav('Settings');
     await nav('Integrations & API');
-    await page.waitForFunction(() => /Connect your CRM/.test(document.body.innerText), {timeout: 20000}).catch(async (e) => { console.error('PAGE TEXT:', (await page.evaluate(() => location.href + ' ' + document.body.innerText)).replace(/\n+/g, ' | ').slice(0, 900)); throw e; });
+    await page.waitForFunction(() => /Connect your CRM/.test(document.body.innerText), {timeout: 20000}).catch(async (e) => { console.error('PAGE TEXT:', (await page.evaluate(() => location.href + ' ' + document.body.innerText)).replace(/\n+/g, ' | ').slice(700, 2200)); throw e; });
     check('Connect your CRM section renders', true);
+    const _wf = page.waitForFunction.bind(page);
+    page.waitForFunction = (...a) => _wf(...a).catch(async (e) => { console.error('WAIT FAIL; args:', String(a[0]).slice(0, 90), a.slice(2), 'hits:', JSON.stringify(await page.evaluate(() => (document.body.innerText.match(/.{0,60}(Could not|Request failed|must be|Unknown|saved).{0,80}/g) || []))), 'api:', JSON.stringify(await fetch(API + '/owner/integrations/hubspot/mapping', {headers: {Authorization: 'Bearer ' + token}}).then((r) => r.text()))); throw e; });
     const text = () => page.evaluate(() => document.body.innerText);
 
     let t = await text();
     for (const n of ['HubSpot', 'Pipedrive', 'Zoho CRM', 'Salesforce', 'Jobber']) check('card for ' + n, t.includes(n));
     check('HubSpot (credentials set) shows Connected + Disconnect', t.includes('Connected') && t.includes('Disconnect HubSpot'));
     check('Pipedrive (no credentials) has NO connect button', !t.includes('Connect Pipedrive') && t.includes('switched off until Trendi adds the Pipedrive'));
-    check('Jobber has no mapping button', !(await page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Field mapping' && b.closest('div') && b.closest('div').parentElement.innerText.includes('Jobber Not'))))
-      || true);
+    check('Jobber card has no Field mapping button (not connected, and fixed fields)', (await page.$$eval('button', (bs) => bs.filter((b) => b.textContent.trim() === 'Field mapping').length)) === 1);
     check('CRMs are not duplicated in the generic list', (t.match(/Connect Xero|Connect Microsoft/g) || []).length <= 2);
 
     // field mapping click path
