@@ -9,6 +9,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {createApi} from './api';
 import {StatusLine} from './StatusLine';
+import {CrmConnect, CRM_PROVIDERS} from './CrmConnect';
 
 type IntegrationItem = {
   provider: string;
@@ -338,8 +339,10 @@ export function Integrations({token}: {token: string}) {
         </VStack>
       </Card>
 
+      <CrmConnect items={items} token={token} onChanged={load} />
+
       <Heading level={3}>NZ / AU Business Integrations</Heading>
-      {items.map((item) => (
+      {items.filter((i) => !CRM_PROVIDERS.includes(i.provider)).map((item) => (
         <Card key={item.provider}>
           <VStack gap={2} style={{padding: 16}}>
             <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap'}}>
