@@ -36,7 +36,7 @@ def main():
     env = {"KEY": str(ROOT / "Concierge")}; before = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if not (run(["./scripts/vps/deploy-site.sh"], env=env) and run(["./scripts/vps/verify-deploy.sh"], env=env)): sys.exit("DEPLOY/VERIFY FAILED")
     for r in todo:
-        code = urllib.request.urlopen(SITE + r["target_url"], timeout=30).status; print(f"LIVE {r['target_url']} -> {code}"); ok = ok and code == 200
+        code = urllib.request.urlopen(urllib.request.Request(SITE + r["target_url"], headers={"User-Agent": "Mozilla/5.0 (Trendi ship check)"}), timeout=30).status; print(f"LIVE {r['target_url']} -> {code}"); ok = ok and code == 200
     run([sys.executable, "scripts/seo/site_seo.py", "ping", "--changed-in", a.since])
     d = dt.date.today(); wk = lambda n: (d + dt.timedelta(weeks=n)).isoformat()
     with CHANGES.open("a", newline="") as f:
