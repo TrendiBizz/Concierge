@@ -2,7 +2,7 @@
 """Generate the 2026-11-25 keyword-gap pages by cloning website/missed-call-text-back.html.
 
 The site is hand-written static HTML; this keeps the shared head, header and footer identical to the
-template and swaps only the title, description, schema, and <main>. Run:  python3 scripts/seo/make_page.py
+template and swaps only the title, description, schema, and <main>. Run:  python3 scripts/seo/make_page.py  (NO --help: it ignores arguments and OVERWRITES the generated pages)
 Then:  python3 scripts/seo/site_seo.py sitemap --write && python3 scripts/seo/site_seo.py check
 Every competitor fact on a page must be dated and sourced in QA/verification (see COMPETITORS_RAW_2026-11-12.md).
 """
@@ -93,7 +93,7 @@ build("ai-phone-answering",
    ("Does it work after hours?", "Yes. You choose the hours. Many customers use it only outside opening hours or when the phone is busy."),
    ("Will callers know it is an AI?", "The greeting wording, including how the assistant introduces itself, is agreed with you during setup."),
    ("What does it cost?", "USD $199 a month with a 3-month minimum. Call and SMS charges from the provider are separate."),
-   ("Does it work in New Zealand?", "Yes, Trendi is New Zealand based. Each channel is tested for your country before activation.")])
+   ("Does it work in my country?", "Yes, Trendi works for businesses anywhere. Each channel is tested for your country before activation.")])
 
 build("gohighlevel-alternative",
   "GoHighLevel alternative: Concierge vs GoHighLevel | Trendi",
