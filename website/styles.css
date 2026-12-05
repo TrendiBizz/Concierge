@@ -1411,6 +1411,7 @@ nav.main a.btn[aria-current] { background:var(--navy); color:var(--on-accent); }
 .bot-allowed{border-color:var(--ok)}
 .bot-blocked{border-color:var(--danger)}
 .bot-partial,.bot-unknown{border-color:var(--warn)}
+.table-wrap{overflow-x:auto}
 .compare{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}
 .compare th,.compare td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .compare th{background:var(--tint)}
