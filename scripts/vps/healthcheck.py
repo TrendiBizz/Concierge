@@ -662,7 +662,7 @@ SITE_SENDER_DOMAIN = SITE.split("//", 1)[-1].split("/", 1)[0].split(":", 1)[0]
 MONEY_PAGES = ("/", "/concierge", "/pricing", "/ai-office", "/ai-office-cost",
                "/after-hours-answering", "/missed-call-text-back", "/ai-chat-widget",
                "/ai-office-clinics", "/ai-office-real-estate",
-               "/ai-office-builders", "/ai-office-nz", "/best-ai-office",
+               "/ai-office-builders", "/best-ai-office",
                "/virtual-receptionist",
                "/ai-answering-service-vs-human",
                "/ai-visibility", "/security")
@@ -674,7 +674,8 @@ RENAMED_PAGES = {
     "/ai-receptionist-clinics": "/ai-office-clinics",
     "/ai-receptionist-real-estate": "/ai-office-real-estate",
     "/ai-receptionist-builders": "/ai-office-builders",
-    "/ai-receptionist-nz": "/ai-office-nz",
+    "/ai-receptionist-nz": "/ai-office",
+    "/ai-office-nz": "/ai-office",
     "/best-ai-receptionist": "/best-ai-office",
     "/how-does-an-ai-receptionist-work": "/how-does-an-ai-office-work",
 }

@@ -25,11 +25,10 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 - [Goodcall alternative](https://trendibizz.com/goodcall-alternative): where Concierge and Goodcall each fit, with sourced pricing.
 - [Smith.ai alternative](https://trendibizz.com/smith-ai-alternative): where Concierge and Smith.ai each fit, with sourced pricing.
 - [Allo alternative](https://trendibizz.com/allo-alternative): where Concierge and Allo each fit, with sourced pricing.
-- [AI receptionist and AI office for New Zealand businesses](https://trendibizz.com/ai-office-nz): after-hours and on-site call answering for NZ trades, clinics and service businesses.
 - [AI receptionist and AI office for builders and trades](https://trendibizz.com/ai-office-builders): quote enquiries, project details and site visits.
 - [AI receptionist and AI office for real estate](https://trendibizz.com/ai-office-real-estate)
 - [AI receptionist and AI office for clinics](https://trendibizz.com/ai-office-clinics)
-- [AI chat widget NZ](https://trendibizz.com/ai-chat-widget)
+- [AI chat widget for your website](https://trendibizz.com/ai-chat-widget)
 - [How to choose an AI receptionist (AI office)](https://trendibizz.com/best-ai-office): buyer guide.
 - [AI receptionist and AI office for your business](https://trendibizz.com/ai-office): what it does, channels, pricing and limits.
 - [How does an AI receptionist work? An AI office guide](https://trendibizz.com/how-does-an-ai-office-work): a plain guide to one conversation, from the first message to handover.
@@ -48,7 +47,7 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 - [llms.txt explained: is it worth it? Honest answer](https://trendibizz.com/llms-txt)
 - [Robots.txt for Google and AI crawlers: 2026 guide](https://trendibizz.com/robots-txt-ai-search)
 - [Generative engine optimization (GEO) and AEO](https://trendibizz.com/generative-engine-optimization)
-- [SEO services NZ: AI visibility for NZ businesses](https://trendibizz.com/ai-seo-services)
+- [AI SEO services: AI visibility for businesses](https://trendibizz.com/ai-seo-services)
 - [Penetration testing services, quoted on enquiry](https://trendibizz.com/penetration-testing)
 - [1Password Breach: What Happened and What to Do This Week](https://trendibizz.com/news/1password-breach-what-to-do)
 - [What Actually Stops ARTEX: Code Review and Nine Incidents](https://trendibizz.com/news/what-stops-artex)

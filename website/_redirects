@@ -25,9 +25,9 @@
 /ai-receptionist-cost /ai-office-cost 301
 /ai-receptionist-cost/ /ai-office-cost 301
 /ai-receptionist-cost.html /ai-office-cost 301
-/ai-receptionist-nz /ai-office-nz 301
-/ai-receptionist-nz/ /ai-office-nz 301
-/ai-receptionist-nz.html /ai-office-nz 301
+/ai-receptionist-nz /ai-office 301
+/ai-receptionist-nz/ /ai-office 301
+/ai-receptionist-nz.html /ai-office 301
 /ai-receptionist-real-estate /ai-office-real-estate 301
 /ai-receptionist-real-estate/ /ai-office-real-estate 301
 /ai-receptionist-real-estate.html /ai-office-real-estate 301
@@ -51,3 +51,6 @@
 /trendi-vs-upfirst /404.html 410
 /trendi-vs-upfirst/ /404.html 410
 /trendi-vs-upfirst.html /404.html 410
+/ai-office-nz /ai-office 301
+/ai-office-nz/ /ai-office 301
+/ai-office-nz.html /ai-office 301

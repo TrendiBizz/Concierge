@@ -4,7 +4,7 @@ import re
 
 SITE = pathlib.Path(__file__).resolve().parents[2] / "website"
 INCLUDES = ("phone number", "voicemail", "social posting")
-PRICED_PAGES = ["concierge.html", "pricing.html", "ai-office.html", "ai-office-nz.html", "ai-office-cost.html", "terms.html", "llms.txt"]
+PRICED_PAGES = ["concierge.html", "pricing.html", "ai-office.html", "ai-office-cost.html", "terms.html", "llms.txt"]
 
 
 def text(name):

@@ -34,7 +34,7 @@ def build(slug, title, desc, eyebrow, h1, lead, blocks, faqs):
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title,
          "isPartOf": {"@id": BASE + "/#website"}, "dateModified": DATE},
         {"@type": "Service", "name": "Concierge AI office", "serviceType": "AI office for any business",
-         "provider": {"@id": BASE + "/#organization"}, "areaServed": [{"@type": "Country", "name": "New Zealand"}, "Worldwide"],
+         "provider": {"@id": BASE + "/#organization"}, "areaServed": "Worldwide",
          "url": url, "offers": {"@type": "Offer", "price": "199", "priceCurrency": "USD"}},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]}
     faq_html = "".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in faqs)
