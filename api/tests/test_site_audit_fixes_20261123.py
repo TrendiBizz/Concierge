@@ -105,7 +105,10 @@ def test_pen_testing_is_in_the_top_nav_and_concierge_is_first():
         if nav:
             assert 'href="/penetration-testing"' in nav.group(0), page.relative_to(SITE)
             assert nav.group(0).index("/concierge") < nav.group(0).index("/seo"), page.relative_to(SITE)
-    assert 'id="svc-pen"' in text("index.html")
+    # 2026-12-05 (Jo): the homepage carries no equal-weight pen-testing or SEO promo; both stay in nav and footer.
+    assert 'id="svc-pen"' not in text("index.html")
+    assert 'id="svc-seo"' not in text("index.html")
+    assert 'href="/penetration-testing"' in re.search(r'<footer.*?</footer>', text("index.html"), re.S).group(0)
 
 
 def test_seo_plan_price_is_499_everywhere():
