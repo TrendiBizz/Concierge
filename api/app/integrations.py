@@ -504,7 +504,7 @@ CRM_SUPPORT = {
 }
 CRM_NOT_BUILT = ["All five native CRM connectors (HubSpot, Pipedrive, Zoho, Salesforce, Jobber) are built and tested against fakes only, not live accounts.",
                  "Automatic two-way sync exists for HubSpot, Pipedrive, Zoho, Salesforce and Jobber only (polling every 5 minutes, contacts only). Other CRMs reach us only if the CRM (or Zapier/Make) pushes to the write API.",
-                 "HubSpot, Pipedrive, Zoho and Salesforce have a per-tenant field mapping (API only, no Studio screen yet; Jobber's fields are fixed). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
+                 "HubSpot, Pipedrive, Zoho and Salesforce have a per-tenant field mapping (Studio: Integrations & API; Jobber's fields are fixed). Other CRMs: CSV import recognises standard column names; custom fields are ignored.",
                  "Owner free-text notes are not a separate Concierge object, so only enquiry/chat messages are written as notes."]
 
 
