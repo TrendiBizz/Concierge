@@ -9,7 +9,7 @@ def get(u):
     except Exception: return 0, ''
 txt = open(sys.argv[1]).read()
 sitemap = set(re.findall(r'<loc>([^<]+)', get('https://trendibizz.com/sitemap.xml')[1]))
-BAD = [r'\bguarantee', r'will (increase|double|triple|boost)', r'\bdouble your', r'#1\b', r'\bbest in\b', r'100%', r'\bJo\b', r'\[JO', r'as a (customer|user|owner of)', r'!']
+BAD = [r'\bguarantee', r'will (increase|double|triple|boost)', r'\bdouble your', r'#1\b', r'\bbest in\b', r'100%', r'\bJo\b', r'\[JO', r'as a (customer|user|owner of)', r'!', r'\bwe (see|have seen|saw|found|noticed|recommend our)\b', r'in our experience', r'(our|my) (clients|customers)', r'we.ve (helped|seen|built for)']
 blocks = re.split(r'(?m)^### Draft reply\s*$', txt)[1:]
 fails, n = [], 0
 if not blocks: fails.append('no "### Draft reply" sections found')
