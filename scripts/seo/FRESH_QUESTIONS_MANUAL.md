@@ -1,6 +1,7 @@
 # Fresh questions: manual prompts (use if the Hermes job fails or you want a run now)
 
 Automatic: Hermes job `trendi-fresh-questions` (Chief), 08:00 and 20:00 NZ, delivers to Chief's chat.
+Watchdog: job `fresh-questions-watchdog` (09:30, 21:30 NZ) runs `scripts/seo/fresh_questions_check.py` (stale/failed/validator). Copy lives in ~/.hermes/profiles/chief/scripts/; recopy after edits.
 Check it: `hermes -p chief cron list` and `hermes -p chief cron runs`. Run now: `hermes -p chief cron run 70f2d6ac74df`.
 If it stops delivering, run the prompt below yourself.
 
