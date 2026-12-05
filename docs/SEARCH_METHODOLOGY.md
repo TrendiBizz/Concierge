@@ -34,6 +34,9 @@ Pick terms where the live top 10 is beatable by a focused page: forums and Q&A (
    - AI-answer citation (GEO): answer-first pages, FAQ schema, crawler access (`/tools/robots-ai-check` is ours), llms.txt optional.
    - Bing: confirm indexed count vs the 58 sitemap URLs in Bing Webmaster.
 
+## 2b. Tools (all in scripts/seo/search_agent/)
+- `opportunities.py` score and classify. `ship.py --since <ref> [--deploy --yes]` gate, deploy on Jo's yes, verify, ping, log. `measure.py` weekly scorecard (`outputs/growth/scorecard.csv`) and per-page verdicts. Baseline 2026-12-05: 805 impressions, 0 clicks, avg position 61.1, 0 queries in top 20, 12 in top 50.
+
 ## 3. Cadence and owners
 | When | What | Who |
 |---|---|---|
