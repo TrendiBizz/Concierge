@@ -48,23 +48,22 @@ asyncio.run(m())`], {cwd: ROOT + '/api', env: ENV});
 
   const browser = await req('puppeteer-core').launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-sandbox']});
   try {
-    const page = await browser.newPage(); PAGE = page;
+    const page = await browser.newPage(); PAGE = page; await page.setViewport({width: 1800, height: 1000});
     const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
     await page.setRequestInterception(true);
     const blocked = [];
     page.on('request', (r) => { const u = r.url(); if (!u.startsWith(UI) && !u.startsWith(API) && !u.startsWith('data:') && !u.startsWith('blob:')) { blocked.push(u); r.abort(); } else r.continue(); });
     await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('concierge.token', t); } catch {} }, token);
-    await page.goto(UI + '/studio/#integrations', {waitUntil: 'domcontentloaded'});
-    await new Promise((r) => setTimeout(r, 8000)); console.log('DEBUG', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.children.length === 0 && /Integrations/.test(e.textContent)).map((e) => e.tagName + '|' + e.getAttribute('role') + '|' + (e.parentElement && e.parentElement.tagName) + '|' + e.getBoundingClientRect().width))));
+    await page.goto(UI + '/studio/', {waitUntil: 'domcontentloaded'});
     const clickText = async (text, tag = 'button') => {
       const h = await page.waitForFunction((t, tg) => [...document.querySelectorAll(tg)].find((b) => b.textContent.trim() === t && !b.disabled), {timeout: 15000}, text, tag);
       await h.asElement().click();
     };
-    // open the Integrations tab through the real nav
-    await page.waitForFunction(() => [...document.querySelectorAll('[role=tab],button,a')].some((e) => /Integrations & API/.test(e.textContent)), {timeout: 30000});
-    const tabH = await page.evaluateHandle(() => [...document.querySelectorAll('[role=tab],button,a')].find((e) => /Integrations & API/.test(e.textContent)));
-    await tabH.asElement().click();
-    await page.waitForFunction(() => /Connect your CRM/.test(document.body.innerText), {timeout: 20000});
+    // real nav: expand SETTINGS in the sidebar, click Integrations & API
+    const nav = async (t) => { const h = await page.waitForFunction((x) => [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === x && e.getBoundingClientRect().width > 0), {timeout: 15000}, t).catch(async (e) => { console.error('NAV FAIL', t, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => /SETTINGS|Integrations/i.test(e.textContent) && e.textContent.length < 40).map((e) => e.tagName + ':' + e.textContent.trim() + ':' + e.children.length + ':' + Math.round(e.getBoundingClientRect().width))))); throw e; }); await h.asElement().click(); };
+        await nav('Settings');
+    await nav('Integrations & API');
+    await page.waitForFunction(() => /Connect your CRM/.test(document.body.innerText), {timeout: 20000}).catch(async (e) => { console.error('PAGE TEXT:', (await page.evaluate(() => location.href + ' ' + document.body.innerText)).replace(/\n+/g, ' | ').slice(0, 900)); throw e; });
     check('Connect your CRM section renders', true);
     const text = () => page.evaluate(() => document.body.innerText);
 
