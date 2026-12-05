@@ -77,7 +77,8 @@
 <li><strong>IndexNow.</strong> This protocol tells participating search engines that a URL was added, updated or deleted. You host a key file and send a ping when pages change. It reaches Bing and participating partners only. It does not reach Google. Read the docs at <a href="https://www.indexnow.org/documentation" rel="noopener">https://www.indexnow.org/documentation</a>, the FAQ at <a href="https://www.indexnow.org/faq" rel="noopener">https://www.indexnow.org/faq</a> and Bing's page at <a href="https://www.bing.com/indexnow" rel="noopener">https://www.bing.com/indexnow</a>. Bing's setup guide: <a href="https://www2.bing.com/indexnow/getstarted" rel="noopener">https://www2.bing.com/indexnow/getstarted</a></li>
 </ul>
 <p>IndexNow tells engines a URL changed. It does not make them index it, and it does not make it rank.</p>
-</section><section class="reading-chapter"><h2 id="indexing-blockers-checklist">Indexing blockers checklist</h2>
+</section><section class="reading-chapter"><h2 id="do-bing-and-brave-index-a-page-separately">Do Bing and Brave index a page separately?</h2><p>Google, Bing and Brave each crawl and index on their own schedule, so a page can be indexed in Google and still be missing from Bing or Brave. To check, search <code>site:yourdomain.com</code> on each engine and look in your server logs for each engine's crawler. Submit your sitemap in Bing Webmaster Tools as well as Google Search Console, and confirm your robots.txt does not block those crawlers with the <a href="/tools/robots-ai-check">robots.txt checker</a>. Google sitelinks are generated automatically and cannot be requested. No one can promise when or whether any engine will list a page.</p>
+<h2 id="indexing-blockers-checklist">Indexing blockers checklist</h2>
 <p>If a page has waited longer than the ranges below, work through these four. Each has one check and one fix.</p>
 <h3>1. Orphan page (discovery)</h3>
 <ul>
