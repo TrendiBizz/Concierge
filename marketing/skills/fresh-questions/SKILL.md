@@ -15,13 +15,11 @@ stays in a real browser. Jo pastes the thread URLs/text of his picks.
 - Fresh (hours or a few days old). - Few replies (a good answer is not buried). - We can answer from real knowledge (missed calls, after-hours answering, bookings, follow-up).
 Skip threads with many replies, or where the poster just wants a vendor pitch.
 
-## 3. Draft each reply (4 parts)
-1. Direct answer in the first line.
-2. Two or three practical steps they can do today.
-3. One honest personal tip: only from facts Jo gives. If none, leave it out.
-4. Soft link: only if it is highly relevant AND the community allows links. Prefer a free resource
-   (`/tools/missed-call-cost-calculator`, `/guide`, a news/guide page). Say "I put together a free
-   guide on this if it helps". Say who we are when it relates to Trendi. If links are not allowed, no link.
+## 3. Draft each reply (as Trendi, not as a person)
+Authoritative wording lives in `scripts/seo/fresh_questions_prompt.md` step 3. Summary: voice is "we, Trendi";
+answer first, 2-3 prudent on-topic steps, one disclosure line ("I'm from Trendi, we build AI receptionist tools"),
+at most ONE soft link to the most applicable verified trendibizz.com page, none if the community forbids it;
+no invented stories, results or claims; under 150 words. Validate with `python3 scripts/seo/validate_replies.py <report.md>`.
 
 ## 4. Rules per community
 Read the rules first. About 10 helpful replies for each promotional one. No affiliate links,
