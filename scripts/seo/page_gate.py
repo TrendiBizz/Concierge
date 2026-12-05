@@ -32,6 +32,31 @@ slug = "/" + f.relative_to(ROOT).with_suffix("").as_posix()
 inb = [o.name for o in ROOT.rglob("*.html") if o.resolve() != f.resolve() and re.search(rf'href="{re.escape(slug)}/?["#]', o.read_text(encoding="utf-8"))]
 if len(inb) < 3: fails.append(f"{len(inb)} inbound links (need >=3 from other pages)")
 if re.search(r"\bNZ\b|New Zealand|en-NZ", body + title): fails.append("regional wording (we are never region-bound; legal facts belong in the footer only)")
-for pat in (r"(?<!no )(?<!not )(?<!n't )(?<!never )(?<!it )\bguarantee", r"will (increase|double|triple)", r"#1\b", r"100%"):
+NEGATION = re.compile(r"\b(no|not|never|nobody|no one|none|neither|nor|cannot|can't|won't|without)\b|n't\b", re.I)
+
+
+def guarantee_hits(text: str) -> list[str]:
+    """'guarantee' is a promise only inside a positive declarative sentence.
+
+    Skipped: negated sentences ('Nobody can guarantee ...', 'Neither is guaranteed')
+    and questions ('Does an audit guarantee AI mentions? No.'). A fixed-width
+    lookbehind missed all of those.
+    """
+    hits = []
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if "guarantee" not in sentence.lower():
+            continue
+        if sentence.strip().endswith("?"):
+            continue
+        if NEGATION.search(sentence):
+            continue
+        m = re.search(r"\bguarantee\w*", sentence, re.I)
+        hits.append(sentence[max(0, m.start() - 40):m.end() + 20].replace("\n", " ").strip())
+    return hits
+
+
+for pat in (r"will (increase|double|triple)", r"#1\b", r"100%"):
     if re.search(pat, body, re.I): fails.append(f"promise wording {pat!r}")
+for hit in guarantee_hits(body):
+    fails.append(f"promise wording 'guarantee' in: {hit!r}")
 print(f"{f.name}: {len(words)} words, {len(inb)} inbound links"); print("PASS" if not fails else "FAIL"); [print(" -", x) for x in fails]; sys.exit(1 if fails else 0)
