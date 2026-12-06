@@ -148,7 +148,7 @@ def test_appointment_notices_go_out_without_a_connected_calendar(monkeypatch):
 def test_studio_has_knowledge_and_privacy_tabs_and_the_invite_names_real_tabs():
     app = (REPO / "web/portal/src/App.tsx").read_text()
     for tab in ("knowledge", "privacy"):
-        assert f"tab: '{tab}'" in app and f"tab === '{tab}'" in app, tab
+        assert f"tab: '{tab}'" in app and f"    {tab}: () =>" in app, tab
     knowledge = (REPO / "web/portal/src/Knowledge.tsx").read_text()
     assert "/owner/knowledge/import-website" in knowledge
     privacy = (REPO / "web/portal/src/Privacy.tsx").read_text()
