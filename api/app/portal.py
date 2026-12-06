@@ -49,7 +49,9 @@ async def _tenant(slug: str) -> dict:
 
 
 def _base() -> str:
-    return get_settings().public_base_url.rstrip("/")
+    from urllib.parse import urlsplit
+    o = urlsplit(get_settings().owner_portal_url)      # same host the quote / invoice links use
+    return f"{o.scheme}://{o.netloc}" if o.netloc else get_settings().public_base_url.rstrip("/")
 
 
 @owner_router.get("")

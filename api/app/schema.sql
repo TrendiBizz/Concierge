@@ -2125,3 +2125,24 @@ CREATE TABLE IF NOT EXISTS form_responses (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS form_responses_form_idx ON form_responses(form_id, created_at DESC);
+
+-- Agency / sub-account mode, 2026-12-06. An agency is a business (its home tenant) that manages client tenants.
+-- Access is by delegate users inside each client tenant, created on switch and removed on unlink.
+CREATE TABLE IF NOT EXISTS agencies (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    home_tenant_id uuid NOT NULL UNIQUE REFERENCES tenants(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    brand_name text NOT NULL DEFAULT '',
+    logo_url text NOT NULL DEFAULT '',
+    accent text NOT NULL DEFAULT '',
+    custom_domain text NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS agency_clients (
+    agency_id uuid NOT NULL REFERENCES agencies(id) ON DELETE CASCADE,
+    tenant_id uuid NOT NULL UNIQUE REFERENCES tenants(id) ON DELETE CASCADE,
+    added_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (agency_id, tenant_id)
+);
+ALTER TABLE tenant_users ADD COLUMN IF NOT EXISTS delegated_agency uuid REFERENCES agencies(id) ON DELETE CASCADE;
+ALTER TABLE tenant_sessions ADD COLUMN IF NOT EXISTS delegated_by uuid REFERENCES tenant_users(id) ON DELETE CASCADE;
