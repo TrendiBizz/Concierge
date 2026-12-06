@@ -8,7 +8,7 @@ import asyncio
 import json
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -174,9 +174,49 @@ async def admin_demo_data(slug: str):
     return await demo_data.seed(await _main()._require_tenant(slug))
 
 
+@router.get("/owner/dashboard/layout")
+async def owner_dashboard_layout(user: dict = Depends(owner_auth.current_user)):
+    return {"widgets": await dashboard.get_layout(user["tenant_id"]),
+            "catalogue": [{"id": i, "label": l, "kind": k} for i, l, k in dashboard.WIDGETS]}
+
+
+@router.put("/owner/dashboard/layout")
+async def owner_dashboard_layout_save(body: dict, user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "editor")
+    items = body.get("widgets")
+    if not isinstance(items, list) or len(items) > 60:
+        raise HTTPException(422, "widgets must be a list")
+    try:
+        return {"widgets": await dashboard.save_layout(user["tenant_id"], items)}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+
+
+@router.delete("/owner/dashboard/layout")
+async def owner_dashboard_layout_reset(user: dict = Depends(owner_auth.current_user)):
+    owner_auth.require_role(user, "editor")
+    await db.pool().execute("DELETE FROM dashboard_layouts WHERE tenant_id=$1", user["tenant_id"])
+    return {"widgets": dashboard.default_layout()}
+
+
 @router.get("/owner/dashboard")
-async def owner_dashboard(days: int = 30, user: dict = Depends(owner_auth.current_user)):
-    return await dashboard.build(user["tenant_id"], days)
+async def owner_dashboard(days: int = 30, date_from: str = "", date_to: str = "", compare: str = "previous",
+                          user: dict = Depends(owner_auth.current_user)):
+    """Last `days`, or a custom range (`date_from`/`date_to` as YYYY-MM-DD, end day included), with the trend
+    measured against the equal period before (`compare=previous`) or the same dates a year ago (`compare=year`)."""
+    if compare not in ("previous", "year"):
+        raise HTTPException(422, "compare must be previous or year")
+    start = end = None
+    if date_from or date_to:
+        try:
+            start = datetime.fromisoformat(date_from).replace(tzinfo=timezone.utc)
+            end = datetime.fromisoformat(date_to).replace(tzinfo=timezone.utc) + timedelta(days=1)
+        except ValueError:
+            raise HTTPException(422, "Dates must look like 2026-12-31")
+    try:
+        return await dashboard.build(user["tenant_id"], days, start, end, compare)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
 
 
 @router.get("/owner/sample-data")

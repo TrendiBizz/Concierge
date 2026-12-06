@@ -2098,3 +2098,10 @@ CREATE TABLE IF NOT EXISTS portal_sessions (
     expires_at timestamptz NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Owner-configured dashboard widgets (order + hidden), per business, 2026-12-06.
+CREATE TABLE IF NOT EXISTS dashboard_layouts (
+    tenant_id uuid PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
+    widgets jsonb NOT NULL DEFAULT '[]'::jsonb,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
