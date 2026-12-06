@@ -109,7 +109,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 - CRM roadmap items 1-9 (CRM source of truth, jobs, portal, Xero/QuickBooks, widgets, starter packs,
   surveys, agency, rough edges) deployed from branch `t3/complete-crm-roadmap` (API + Studio, no
   migration). Caddy now proxies `/portal/*` (was 404). QA: `QA/verification/2026-12-06-*.md`.
-  Not merged to `main` yet unless noted in git log. No live Xero/QuickBooks calls (fakes only).
+  Merged to `main`. No live Xero/QuickBooks calls (fakes only).
 
 ## 4. Next action
 
