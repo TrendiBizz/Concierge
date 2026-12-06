@@ -82,27 +82,8 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ### 2026-12-04
 
-- **Quick Setup called three missing routes** (buttons were dead live); now uses
-  `brand-suggestion`, `PATCH /owner/onboarding/profile`, `media/brand`,
-  `knowledge/import-website`, checked by method+path. Proof:
-  `QA/verification/2026-12-04-studio-quick-setup-real-endpoints.md`.
-- **Hermes/T3: Antigravity gone** — plugin removed, picker cache cleared, gemini cooldown
-  reset; main `gemini-3-flash-preview`, T3 fallback DeepSeek. Proof:
-  `QA/verification/2026-12-04-hermes-only-antigravity-picker.md`.
-- **agy ACP image drop fixed:** `session/prompt` sends image blocks now; test 9 passed,
-  mutation red (`78e956963c`).
-- **Chief new chat verified** on `deepseek-flash` (text + image); the old 1057-message
-  `local-89804080…` is poisoned — use a new session.
-- **Update had reverted two fixes** (`_aoutcome` sync tolerance, 128 MiB uploads); restored
-  (`2b1fccc83c`), durable on branch `jo-local` (updater merges, not resets).
-- **T3 screenshots fixed:** the DeepSeek ACP profile pinned a non-catalog model, so it
-  so screenshot turns died as "Provider error". Now
-  `deepseek-flash`; handshake `image: true`. Relaunch T3 once. Proof:
-  `QA/verification/2026-12-04-t3-image-prompt-capability.md`.
-- **Studio first screen:** Setup opens when needed; Home has a Start here checklist; header no
-  longer clips. Busy buttons spin and count seconds (`reePiJYJ`). Proof:
-  `QA/verification/2026-12-04-studio-first-screen-and-header.md`,
-  `QA/verification/2026-12-04-studio-busy-spinner.md`.
+Studio first-screen fixes, Quick Setup's three dead routes, T3 image prompts and the
+DeepSeek-only picker. Each has cause/fix/proof in `QA/verification/2026-12-04-*.md`.
 
 ### 2026-12-06
 
@@ -110,6 +91,22 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
   surveys, agency, rough edges) deployed from branch `t3/complete-crm-roadmap` (API + Studio, no
   migration). Caddy now proxies `/portal/*` (was 404). QA: `QA/verification/2026-12-06-*.md`.
   Merged to `main`. No live Xero/QuickBooks calls (fakes only).
+
+### 2026-12-07
+
+- Full suite green on `ef8e68d`: **2221 passed, 19 skipped, 179 s**, no hang. The old
+  "hang at 93%" was the test Postgres cluster sitting in `/tmp` when midnight cleanup
+  removed `PG_VERSION`/`postmaster.pid`; the default `~/work-staging/pgdata-concierge-test`
+  is durable. Current run used a fresh cluster and finished.
+- Merged `ef8e68d` (Studio page-table router, transitions, skeleton, idle prefetch) into
+  `main` (`8367c01`) and pushed. Deployed Studio only; API app unchanged.
+- `verify-deploy.sh` exit 0 (`OK: repo and box agree`); `seo-gate.sh` `PASS=22 FAIL=0`,
+  `GATE RESULT: PASS`.
+- Live browser: `/studio` 200 with new bundle `index-Cfm20A0m.js`; Home, Contacts, Bookings,
+  Jobs, Pipeline, Quotes, Agency, Starter packs, Customise and sidebar `More` all loaded
+  without errors. `/portal/*` and `/quote/*` now reach FastAPI (JSON 404 for an unknown
+  slug/token, not the static site's 404).
+- Proof: `QA/verification/2026-12-07-crm-roadmap-deploy.md`.
 
 ## 4. Next action
 
