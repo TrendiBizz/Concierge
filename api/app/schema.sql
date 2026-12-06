@@ -2109,3 +2109,19 @@ CREATE TABLE IF NOT EXISTS dashboard_layouts (
 -- Starter packs (industry snapshots, structure only), 2026-12-06: owner-chosen labels for the five pipeline stages.
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stage_labels jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS starter_pack text NOT NULL DEFAULT '';
+
+-- Surveys, quizzes and conditional logic on the form builder, 2026-12-06.
+ALTER TABLE forms ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'form';
+ALTER TABLE forms ADD COLUMN IF NOT EXISTS pass_mark integer;
+ALTER TABLE forms ADD COLUMN IF NOT EXISTS show_results boolean NOT NULL DEFAULT true;
+CREATE TABLE IF NOT EXISTS form_responses (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    form_id uuid NOT NULL REFERENCES forms(id) ON DELETE CASCADE,
+    answers jsonb NOT NULL DEFAULT '{}'::jsonb,
+    score integer,
+    max_score integer,
+    contact_email text NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS form_responses_form_idx ON form_responses(form_id, created_at DESC);
