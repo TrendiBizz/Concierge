@@ -121,9 +121,13 @@ async def _ensure_person_unlocked(tenant_id, p: dict) -> str | None:
     ext = await crm_sync.link_get(tenant_id, provider, "contact", key)
     if ext and await crm_sync.link_get(tenant_id, provider, "hash", key) == h:
         return ext
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        return ext              # CRM is the source of truth: never send mapped-field updates
     body = _person_body(mapping, name, email, phone, await _org(tenant_id, company))
     ext = ext or await _find(tenant_id, email, phone)
-    if ext:
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        pass
+    elif ext:
         await _call(tenant_id, "PATCH", f"/api/v2/persons/{ext}", body)
     else:
         body.setdefault("name", name or email or phone)
@@ -239,8 +243,39 @@ async def list_changed(tenant_id, since_ms: int) -> list[dict]:
     return out
 
 
+async def _rec(tenant_id, it: dict, mapping: dict) -> dict:
+    name = (it.get("name") or "").strip()
+    company = ""
+    if it.get("org_id"):
+        org = await _call(tenant_id, "GET", f"/api/v2/organizations/{it['org_id']}")
+        company = (org.get("data") or {}).get("name", "")
+    return {"external_id": str(it["id"]), "email": _first(it.get(mapping["email"])),
+            "phone": _first(it.get(mapping["phone"])), "company": company,
+            "first_name": it.get(mapping["first_name"]) or (name.split(" ", 1)[0] if name else ""),
+            "last_name": it.get(mapping["last_name"]) or (name.split(" ", 1)[1] if " " in name else ""),
+            "modified_ms": int(_when(it.get("update_time")).timestamp() * 1000)}
+
+
+async def get_contact(tenant_id, *, email="", phone="", external_id="") -> dict | None:
+    mapping = await crm_sync.get_mapping(tenant_id, provider)
+    if not external_id:
+        external_id = await _find(tenant_id, email, phone) or ""
+        if not external_id:
+            return None
+    try:
+        r = await _call(tenant_id, "GET", f"/api/v2/persons/{external_id}")
+    except RuntimeError as exc:
+        if "HTTP 404" in str(exc) or "HTTP 410" in str(exc):
+            raise crm_sync.CrmGone(external_id) from exc
+        raise
+    if not r.get("data"):
+        raise crm_sync.CrmGone(external_id)
+    return await _rec(tenant_id, r["data"], mapping)
+
+
 class _Adapter:
     provider = provider
+    get_contact = staticmethod(get_contact)
     default_map = default_map
     push = staticmethod(push)
     list_changed = staticmethod(list_changed)

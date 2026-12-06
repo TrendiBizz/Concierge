@@ -133,9 +133,13 @@ async def _ensure_contact_unlocked(tenant_id, p: dict) -> str | None:
     ext = await crm_sync.link_get(tenant_id, provider, "contact", key)
     if ext and await crm_sync.link_get(tenant_id, provider, "hash", key) == h:
         return ext
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        return ext              # CRM is the source of truth: never send mapped-field updates
     body = _contact_body(mapping, name, email, phone, await _account(tenant_id, company))
     ext = ext or await _find(tenant_id, mapping, email, phone)
-    if ext:
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        pass
+    elif ext:
         await _write(tenant_id, "PUT", f"/Contacts/{ext}", body)
     else:
         ext = await _write(tenant_id, "POST", "/Contacts", body)
@@ -253,8 +257,33 @@ async def list_changed(tenant_id, since_ms: int) -> list[dict]:
     return out
 
 
+async def get_contact(tenant_id, *, email="", phone="", external_id="") -> dict | None:
+    mapping = await crm_sync.get_mapping(tenant_id, provider)
+    if not external_id:
+        external_id = await _find(tenant_id, mapping, email, phone) or ""
+        if not external_id:
+            return None
+    fields = ",".join(dict.fromkeys([*mapping.values(), "Modified_Time"]))
+    try:
+        r = await _call(tenant_id, "GET", f"{V}/Contacts/{external_id}", query=f"?fields={quote(fields, safe=',')}")
+    except RuntimeError as exc:
+        if "HTTP 404" in str(exc):
+            raise crm_sync.CrmGone(external_id) from exc
+        raise
+    rows = r.get("data") or []
+    if not rows:
+        raise crm_sync.CrmGone(external_id)
+    it, co = rows[0], rows[0].get(mapping["company"])
+    return {"external_id": str(it["id"]), "email": str(it.get(mapping["email"]) or ""),
+            "phone": str(it.get(mapping["phone"]) or ""),
+            "company": str(co.get("name", "") if isinstance(co, dict) else co or ""),
+            "first_name": str(it.get(mapping["first_name"]) or ""), "last_name": str(it.get(mapping["last_name"]) or ""),
+            "modified_ms": int(_when(it.get("Modified_Time")).timestamp() * 1000)}
+
+
 class _Adapter:
     provider = provider
+    get_contact = staticmethod(get_contact)
     default_map = default_map
     push = staticmethod(push)
     list_changed = staticmethod(list_changed)

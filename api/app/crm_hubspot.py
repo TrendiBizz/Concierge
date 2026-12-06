@@ -84,14 +84,18 @@ async def _ensure_contact_unlocked(tenant_id, p: dict, *, create_stage: str = ""
     h = crm_sync.fields_hash(email, phone, company, first, last)
     props = _props(mapping, name, email, phone, company)
     ext = await crm_sync.link_get(tenant_id, provider, "contact", key)
+    sot = await crm_sync.is_sot(tenant_id, provider)
     if ext:
+        if sot:
+            return ext          # CRM is the source of truth: never send mapped-field updates
         if await crm_sync.link_get(tenant_id, provider, "hash", key) != h:
             await _call(tenant_id, "PATCH", f"/crm/v3/objects/contacts/{ext}", {"properties": props})
             await crm_sync.link_put(tenant_id, provider, "hash", key, h)
         return ext
     ext = await _find(tenant_id, mapping, email, phone)
     if ext:
-        await _call(tenant_id, "PATCH", f"/crm/v3/objects/contacts/{ext}", {"properties": props})
+        if not sot:
+            await _call(tenant_id, "PATCH", f"/crm/v3/objects/contacts/{ext}", {"properties": props})
     else:
         create_props = {**props, **({"lifecyclestage": create_stage} if create_stage else {})}
         r = await _call(tenant_id, "POST", "/crm/v3/objects/contacts", {"properties": create_props}, ok=(409,))
@@ -210,8 +214,31 @@ async def list_changed(tenant_id, since_ms: int) -> list[dict]:
     return out
 
 
+def _norm(item: dict, mapping: dict) -> dict:
+    pr = item.get("properties") or {}
+    return {"external_id": str(item["id"]), "email": pr.get(mapping["email"]) or "",
+            "phone": pr.get(mapping["phone"]) or "", "company": pr.get(mapping["company"]) or "",
+            "first_name": pr.get(mapping["first_name"]) or "", "last_name": pr.get(mapping["last_name"]) or "",
+            "modified_ms": 0}
+
+
+async def get_contact(tenant_id, *, email="", phone="", external_id="") -> dict | None:
+    """Live read for Phase 2. By id when linked (CrmGone on 404), else search email then phone."""
+    mapping = await crm_sync.get_mapping(tenant_id, provider)
+    if not external_id:
+        external_id = await _find(tenant_id, mapping, email, phone) or ""
+        if not external_id:
+            return None
+    props = ",".join(sorted(set(mapping.values())))
+    r = await _call(tenant_id, "GET", f"/crm/v3/objects/contacts/{external_id}?properties={props}", ok=(404,))
+    if r.status_code == 404:
+        raise crm_sync.CrmGone(external_id)
+    return _norm(r.json(), mapping)
+
+
 class _Adapter:
     provider = provider
+    get_contact = staticmethod(get_contact)
     default_map = default_map
     push = staticmethod(push)
     list_changed = staticmethod(list_changed)

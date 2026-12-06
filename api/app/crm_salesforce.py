@@ -128,9 +128,13 @@ async def _ensure_contact_unlocked(tenant_id, p: dict) -> str | None:
     ext = await crm_sync.link_get(tenant_id, provider, "contact", key)
     if ext and await crm_sync.link_get(tenant_id, provider, "hash", key) == h:
         return ext
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        return ext              # CRM is the source of truth: never send mapped-field updates
     body = _contact_body(mapping, name, email, phone, await _account(tenant_id, company))
     ext = ext or await _find(tenant_id, mapping, email, phone)
-    if ext:
+    if ext and await crm_sync.is_sot(tenant_id, provider):
+        pass
+    elif ext:
         await _call(tenant_id, "PATCH", f"/sobjects/Contact/{ext}", body)
     else:
         ext = await _create(tenant_id, "Contact", body)
@@ -244,8 +248,31 @@ async def list_changed(tenant_id, since_ms: int) -> list[dict]:
              "modified_ms": int(_when(it.get("SystemModstamp")).timestamp() * 1000)} for it in rows]
 
 
+async def get_contact(tenant_id, *, email="", phone="", external_id="") -> dict | None:
+    mapping = await crm_sync.get_mapping(tenant_id, provider)
+    cols = ",".join(dict.fromkeys(["Id", mapping["first_name"], mapping["last_name"], mapping["email"], mapping["phone"],
+                                   "Account.Name", "SystemModstamp"]))
+    if external_id:
+        rows = await _soql(tenant_id, f"SELECT {cols} FROM Contact WHERE Id = {_lit(external_id)} LIMIT 1")
+        if not rows:
+            raise crm_sync.CrmGone(external_id)    # deleted, or merged into another contact
+    else:
+        found = await _find(tenant_id, mapping, email, phone)
+        if not found:
+            return None
+        rows = await _soql(tenant_id, f"SELECT {cols} FROM Contact WHERE Id = {_lit(found)} LIMIT 1")
+        if not rows:
+            return None
+    it = rows[0]
+    return {"external_id": str(it["Id"]), "email": str(it.get(mapping["email"]) or ""), "phone": str(it.get(mapping["phone"]) or ""),
+            "company": str((it.get("Account") or {}).get("Name") or ""),
+            "first_name": str(it.get(mapping["first_name"]) or ""), "last_name": str(it.get(mapping["last_name"]) or ""),
+            "modified_ms": int(_when(it.get("SystemModstamp")).timestamp() * 1000)}
+
+
 class _Adapter:
     provider = provider
+    get_contact = staticmethod(get_contact)
     default_map = default_map
     push = staticmethod(push)
     list_changed = staticmethod(list_changed)

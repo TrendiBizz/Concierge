@@ -272,6 +272,7 @@ class Settings(BaseSettings):
     gbp_reviews_enabled: bool = False
     outbound_ai_calls_enabled: bool = False
     addons_enforced: bool = False   # when true, built paid features (WhatsApp) need the add-on switched on; off = nothing changes for anyone
+    crm_sot_enabled: bool = True   # kill switch for CRM-as-source-of-truth (per-tenant opt-in still needed); false = Phase 1 rules everywhere
     voicemail_drops_enabled: bool = False   # dials real phones; keep false until Jo says go (consent/legal review + Twilio spend)
     unsubscribe_secret: str = ""      # signs unsubscribe links; falls back to ADMIN_TOKEN
     campaign_max_recipients: int = 200

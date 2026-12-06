@@ -209,6 +209,18 @@ async def ensure_case(tenant_id, *, phone: str = "", email: str = "", name: str 
 async def reconcile(tenant_id, *, phone: str = "", email: str = "", name: str = "",
                     company: str = "", default_cc: str = "1",
                     source: str = "inbound") -> dict | None:
+    """Resolve the case, then (opted-in tenants only) refresh it from the CRM, which wins."""
+    case = await _reconcile_core(tenant_id, phone=phone, email=email, name=name, company=company,
+                                 default_cc=default_cc, source=source)
+    if case:
+        from . import crm_sync
+        case = await crm_sync.sot_refresh(tenant_id, case, email=email, phone=phone, source=source)
+    return case
+
+
+async def _reconcile_core(tenant_id, *, phone: str = "", email: str = "", name: str = "",
+                          company: str = "", default_cc: str = "1",
+                          source: str = "inbound") -> dict | None:
     """Resolve the customer's case, MERGING any cases that turn out to be the same person.
 
     Without this, one customer becomes several: writing first leaves an `email:...` case, then a

@@ -39,6 +39,7 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
   const [mapping, setMapping] = useState<Mapping | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [showMatrix, setShowMatrix] = useState(false);
+  const [sot, setSot] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -71,6 +72,18 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
       await onChanged();
     }
   }
+  async function toggleSot(provider: string, label: string, enabled: boolean) {
+    const res = await run(() => api(`/owner/integrations/${provider}/source-of-truth`, 'PUT', {enabled}) as Promise<{source_of_truth: boolean; note: string}>, 'Could not change this');
+    if (res) { setSot((cur) => ({...cur, [provider]: res.source_of_truth})); setStatus(res.note || `${label} updated.`); }
+  }
+  useEffect(() => {
+    for (const it of items) {
+      if (it.status === 'connected' && ['hubspot', 'pipedrive', 'zoho', 'salesforce'].includes(it.provider)) {
+        (api(`/owner/integrations/${it.provider}/source-of-truth`) as Promise<{source_of_truth: boolean}>)
+          .then((r) => setSot((cur) => ({...cur, [it.provider]: r.source_of_truth}))).catch(() => undefined);
+      }
+    }
+  }, [items, token]);
   async function openMapping(provider: string) {
     if (mapFor === provider) { setMapFor(''); return; }
     const res = await run(() => api(`/owner/integrations/${provider}/mapping`) as Promise<Mapping>, 'Could not load the field mapping');
@@ -149,6 +162,10 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
                       {p !== 'jobber' ? (
                         <Button label={mapFor === p ? 'Hide field mapping' : 'Field mapping'} variant="secondary" isDisabled={busy} onClick={() => void openMapping(p)} />
                       ) : null}
+                      {['hubspot', 'pipedrive', 'zoho', 'salesforce'].includes(p) ? (
+                        <Button label={sot[p] ? `Stop using ${item.label} as my source of truth` : `Use ${item.label} as my source of truth`}
+                          variant="secondary" isDisabled={busy} onClick={() => void toggleSot(p, item.label, !sot[p])} />
+                      ) : null}
                       <Button label={`Disconnect ${item.label}`} variant="secondary" isDisabled={busy} onClick={() => void disconnect(p, item.label)} />
                     </>
                   ) : item.enabled ? (
@@ -158,6 +175,7 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
               </HStack>
               {!item.enabled && item.unavailable_reason ? <Text>Connecting is switched off until Trendi adds the {item.label} app credentials ({item.unavailable_reason}).</Text> : null}
               {connected && item.account ? <Text>Account: {item.account}{item.last_sync_at ? ` · last sync ${item.last_sync_at.slice(0, 16).replace('T', ' ')}` : ' · not synced yet'}</Text> : null}
+              {sot[p] ? <Text>{item.label} is the source of truth: name, email, phone and company come from {item.label} on every call, chat and quote. Edits to them here are not sent back. If {item.label} is slow or down, Concierge uses its saved copy.</Text> : null}
               {item.last_error ? <Text>Last error: {item.last_error}</Text> : null}
               {p === 'jobber' && connected ? <Text>Jobber client fields are fixed, so there is no field mapping.</Text> : null}
               {mapFor === p && mapping ? (
