@@ -2079,3 +2079,22 @@ CREATE TABLE IF NOT EXISTS job_photos (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS job_photos_job_idx ON job_photos(job_id);
+
+-- Customer portal (passwordless), 2026-12-06. Only hashes of tokens are stored.
+CREATE TABLE IF NOT EXISTS portal_links (
+    token_hash text PRIMARY KEY,
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    case_id uuid NOT NULL REFERENCES customer_cases(id) ON DELETE CASCADE,
+    email text NOT NULL,
+    expires_at timestamptz NOT NULL,
+    used_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS portal_links_rate_idx ON portal_links(tenant_id, email, created_at);
+CREATE TABLE IF NOT EXISTS portal_sessions (
+    token_hash text PRIMARY KEY,
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    case_id uuid NOT NULL REFERENCES customer_cases(id) ON DELETE CASCADE,
+    expires_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);

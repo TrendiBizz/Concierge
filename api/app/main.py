@@ -27,7 +27,7 @@ from . import (
     phone_relay, owner_auth, owner_onboarding, owner_knowledge, channel_authorization, social_bridge, sms, tasks, tenants, tenant_pause, unsub, voice, cloudflare_inbound, device_sms, managed_phone, voice_records, inbound_policy, voice_internal, products, reply_address, media_studio,
 )
 from . import cloudflare_auth, inbound_readiness, mobile_connections, quotations, calendar_connection, email_secretary, brand_from_site, releases, owner_ask
-from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, whatsapp_outbound, addons, onboarding_explore, form_builder, jobs, call_tracking, custom_fields, round_robin, workflow_templates
+from . import suppressions, reviews, workflows, contracts, voicemail_drops, a2p_registration, gift_cards, newsletter, whatsapp_outbound, addons, onboarding_explore, form_builder, jobs, portal, call_tracking, custom_fields, round_robin, workflow_templates
 from .social import recurring as social_recurring
 from . import engagement
 from . import crm_sync, crm_detect, crm_hubspot, crm_pipedrive, crm_zoho, crm_salesforce, crm_jobber  # noqa: F401  (crm_hubspot registers its adapter)
@@ -266,6 +266,8 @@ app.include_router(reviews.router)
 app.include_router(workflows.router)
 app.include_router(contracts.router)
 app.include_router(jobs.router)
+app.include_router(portal.public_router)
+app.include_router(portal.owner_router)
 app.include_router(contracts.public_router)
 app.include_router(voicemail_drops.router)
 app.include_router(a2p_registration.router)
