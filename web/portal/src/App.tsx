@@ -1111,9 +1111,11 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not save that setting'); }
   }
 
+  // A business that has finished booking setup opens on its appointments; the setup steps only show until then.
+  const configured = enabled && hoursFrom.source === 'saved';
   return (
-    <div>
-      <Card>
+    <div style={{display: 'flex', flexDirection: 'column'}}>
+      {configured ? null : <Card>
         <VStack gap={2} style={{padding: 14}}>
           <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap'}}>
             <Heading level={2}>Set up Bookings — where you are</Heading>
@@ -1125,7 +1127,7 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
             <li>{enabled && hoursFrom.source === 'saved' ? '👉' : '⬜'} <strong>3. Next: choose which channels Concierge may answer on</strong>{enabled && hoursFrom.source === 'saved' ? ' — press “Next: Channels and permissions” under your hours.' : ' — this unlocks after step 2.'}</li>
           </ol>
         </VStack>
-      </Card>
+      </Card>}
       <Card>
         <Heading level={2}>Google Calendar</Heading>
         <p>{calendar.connected ? 'Connected.' : calendar.configured ? 'Ready to connect this business’s calendar.' : 'Calendar connection is awaiting Trendi setup.'}</p>
@@ -1292,7 +1294,7 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
         ))}
       </Card>
 
-      <Section dividers={['top']}>
+      <Section dividers={configured ? [] : ['top']} style={configured ? {order: -1} : undefined}>
         <Heading level={2}>Appointments</Heading>
         <Card>
           <Heading level={3}>Book an appointment manually</Heading>
@@ -1754,6 +1756,7 @@ function Shell() {
 
   const [wl, setWl] = useState<{brand_name: string; logo_url: string; accent: string} | null>(null);
   const [delegated, setDelegated] = useState(false);
+  const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
   useEffect(() => {
     if (!token) return;
     api('/owner/agency/white-label').then((r) => { setWl(r.white_label || null); if (r.white_label?.accent) setBrand((b: Brand) => ({...b, accent: r.white_label.accent})); }).catch(() => undefined);
@@ -1806,38 +1809,38 @@ function Shell() {
     return next;
   });
 
-  const NAV: {group: string; colour: string; items: {tab: string; label: string; glyph: string}[]}[] = [
+  // `more` items sit behind a "More" toggle in their group (the sidebar had ~35 entries). They are still one
+  // keystroke away in Cmd-K, and the open page's own entry is always shown.
+  const NAV: {group: string; colour: string; items: {tab: string; label: string; glyph: string; more?: boolean}[]}[] = [
     {group: 'Customers', colour: '#22d3ee', items: [
       {tab: 'home', label: 'Home', glyph: 'home'},
       {tab: 'crm', label: 'Enquiries', glyph: 'chat'},
       {tab: 'texts', label: 'Inbox', glyph: 'chat'},
       {tab: 'contacts', label: 'Contacts', glyph: 'users'},
-      {tab: 'companies', label: 'Companies', glyph: 'box'},
       {tab: 'bookings', label: 'Bookings', glyph: 'calendar'},
+      {tab: 'companies', label: 'Companies', glyph: 'box', more: true},
     ]},
     {group: 'Sales', colour: '#fbbf24', items: [
       {tab: 'pipeline', label: 'Pipeline', glyph: 'chart'},
       {tab: 'quotes', label: 'Quotes', glyph: 'quote'},
       {tab: 'jobs', label: 'Jobs', glyph: 'folder'},
-      {tab: 'agency', label: 'Agency', glyph: 'users'},
-      {tab: 'starterpacks', label: 'Starter packs', glyph: 'box'},
       {tab: 'invoices', label: 'Invoices', glyph: 'folder'},
-      {tab: 'giftcards', label: 'Gift cards', glyph: 'box'},
-      {tab: 'products', label: 'Products', glyph: 'box'},
-      {tab: 'contracts', label: 'Contracts', glyph: 'quote'},
-      {tab: 'a2p', label: 'US text registration', glyph: 'megaphone'},
-      {tab: 'voicemaildrops', label: 'Voicemail drops', glyph: 'megaphone'},
-      {tab: 'workflows', label: 'Workflows', glyph: 'folder'},
-      {tab: 'rotation', label: 'Lead rotation', glyph: 'users'},
+      {tab: 'products', label: 'Products', glyph: 'box', more: true},
+      {tab: 'contracts', label: 'Contracts', glyph: 'quote', more: true},
+      {tab: 'giftcards', label: 'Gift cards', glyph: 'box', more: true},
+      {tab: 'workflows', label: 'Workflows', glyph: 'folder', more: true},
+      {tab: 'rotation', label: 'Lead rotation', glyph: 'users', more: true},
+      {tab: 'a2p', label: 'US text registration', glyph: 'megaphone', more: true},
+      {tab: 'voicemaildrops', label: 'Voicemail drops', glyph: 'megaphone', more: true},
     ]},
     {group: 'Marketing', colour: '#f472b6', items: [
       {tab: 'newsletters', label: 'Newsletters', glyph: 'megaphone'},
-      {tab: 'whatsapp', label: 'WhatsApp', glyph: 'megaphone'},
       {tab: 'social', label: 'Social', glyph: 'megaphone'},
-      {tab: 'media', label: 'Marketing media', glyph: 'image'},
       {tab: 'reviews', label: 'Reviews', glyph: 'chat'},
-      {tab: 'forms', label: 'Forms', glyph: 'folder'},
-      {tab: 'calltracking', label: 'Call tracking', glyph: 'folder'},
+      {tab: 'forms', label: 'Forms and surveys', glyph: 'folder'},
+      {tab: 'whatsapp', label: 'WhatsApp', glyph: 'megaphone', more: true},
+      {tab: 'media', label: 'Marketing media', glyph: 'image', more: true},
+      {tab: 'calltracking', label: 'Call tracking', glyph: 'folder', more: true},
     ]},
     {group: 'Insights', colour: '#34d399', items: [
       {tab: 'reports', label: 'Reports', glyph: 'chart'},
@@ -1846,13 +1849,15 @@ function Shell() {
       {tab: 'setup', label: 'Setup', glyph: 'gear'},
       {tab: 'permissions', label: 'Channels and permissions', glyph: 'shield'},
       {tab: 'team', label: 'Team', glyph: 'handshake'},
-      {tab: 'yourcrm', label: 'Your CRM', glyph: 'folder'},
       {tab: 'integrations', label: 'Integrations & API', glyph: 'folder'},
       {tab: 'replies', label: 'Saved replies', glyph: 'chat'},
-      {tab: 'knowledge', label: 'What Concierge knows', glyph: 'folder'},
-      {tab: 'privacy', label: 'Privacy requests', glyph: 'shield'},
-      {tab: 'addons', label: 'Add-ons', glyph: 'box'},
-      {tab: 'billing', label: 'Billing and invoices', glyph: 'folder'},
+      {tab: 'starterpacks', label: 'Starter packs', glyph: 'box', more: true},
+      {tab: 'yourcrm', label: 'Your CRM', glyph: 'folder', more: true},
+      {tab: 'knowledge', label: 'What Concierge knows', glyph: 'folder', more: true},
+      {tab: 'privacy', label: 'Privacy requests', glyph: 'shield', more: true},
+      {tab: 'addons', label: 'Add-ons', glyph: 'box', more: true},
+      {tab: 'agency', label: 'Agency', glyph: 'users', more: true},
+      {tab: 'billing', label: 'Billing and invoices', glyph: 'folder', more: true},
     ]},
   ];
 
@@ -2017,13 +2022,19 @@ function Shell() {
               <span className="c-nav-dot" style={{background: group.colour}} />{tr(group.group)}
               <span aria-hidden="true" style={{marginLeft: 'auto', opacity: 0.5, fontSize: 11}}>{hidden ? '▸' : '▾'}</span>
             </button>
-            {hidden ? null : group.items.map((item) => (
+            {hidden ? null : group.items.filter((item) => !item.more || moreOpen[group.group] || tab === item.tab).map((item) => (
               <button key={item.tab} type="button" className="c-nav-item" data-active={tab === item.tab}
                       aria-current={tab === item.tab ? 'page' : undefined} onClick={() => setTab(item.tab)}>
                 <span className="c-nav-glyph" style={{color: group.colour, display: 'inline-flex'}}><Icon name={item.glyph} colour={group.colour} /></span>
                 {tr(item.label)}
               </button>
             ))}
+            {!hidden && group.items.some((item) => item.more) ? (
+              <button type="button" className="c-nav-item" aria-expanded={Boolean(moreOpen[group.group])}
+                      onClick={() => setMoreOpen((cur) => ({...cur, [group.group]: !cur[group.group]}))} style={{opacity: 0.7}}>
+                {moreOpen[group.group] ? tr('Fewer') : tr('More') + ' (' + group.items.filter((i) => i.more && tab !== i.tab).length + ')'}
+              </button>
+            ) : null}
           </div>
           );
         })}

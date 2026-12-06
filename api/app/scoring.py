@@ -166,8 +166,8 @@ async def apply(lead: dict, booked: bool = False, weights: dict | None = None) -
     return {**lead, "score": result["score"], "score_label": result["label"], "score_reasons": result["reasons"]}
 
 
-async def rescore_tenant(tenant: dict) -> dict:
-    """Recompute every lead's score for a client with their current weights."""
+async def rescore_tenant(tenant: dict, unscored_only: bool = False) -> dict:
+    """Recompute every lead's score for a client with their current weights (or only leads never scored)."""
     weights = weights_for(tenant)
     rows = await db.pool().fetch(
         """
@@ -176,9 +176,10 @@ async def rescore_tenant(tenant: dict) -> dict:
                          WHERE m.conversation_id = l.conversation_id AND m.role = 'user'), 0) AS turns,
                EXISTS (SELECT 1 FROM appointments a
                        WHERE a.lead_id = l.id AND a.status <> 'cancelled') AS has_appointment
-        FROM leads l WHERE l.tenant_id = $1
+        FROM leads l WHERE l.tenant_id = $1 AND ($2::boolean = false OR l.scored_at IS NULL)
+        ORDER BY l.created_at DESC LIMIT 2000
         """,
-        tenant["id"],
+        tenant["id"], unscored_only,
     )
     updates, counts = [], {"hot": 0, "warm": 0, "cold": 0}
     for row in rows:

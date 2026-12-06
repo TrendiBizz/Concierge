@@ -334,6 +334,10 @@ async def owner_crm(
     m = _main()
     tenant = await tenants.ensure_calendar_token(await m._require_tenant(user["slug"]))
     capped = min(max(limit, 1), 500)
+    # Leads written without going through scoring (imports, seeded samples, older rows) sat at "cold 0" for
+    # ever, which the board then showed as if it were a real verdict. Score them the first time they are listed.
+    if await db.pool().fetchval("SELECT 1 FROM leads WHERE tenant_id=$1 AND scored_at IS NULL LIMIT 1", user["tenant_id"]):
+        await scoring.rescore_tenant(tenant, unscored_only=True)
     leads, appointments, todos = await asyncio.gather(
         m.admin_leads(user["slug"], limit=capped), admin_appointments(user["slug"], limit=capped),
         tasks.list_tasks(user["tenant_id"], "all"))

@@ -293,6 +293,11 @@ async def seed(tenant: dict, *, own_empty_business: bool = False) -> dict:
             paid_count += 1
         elif paid == "deposit":
             await db.pool().execute("UPDATE invoices SET due_on = current_date - 5 WHERE id=$1", inv["id"])  # one overdue
+    try:
+        from . import scoring
+        await scoring.rescore_tenant(tenant, unscored_only=True)     # sample leads get a real, explained score
+    except Exception:  # noqa: BLE001
+        pass
     return {"slug": slug, "leads": len(LEADS), "companies": len(COMPANIES), "quotes": len(QUOTES), "invoices": invoice_count,
             "paid": paid_count, "appointments": len(APPTS), "tasks": 5, "products": len(PRODUCTS), "reviews": len(REVIEWS),
             "calls": len(calls), "posts": len(POSTS)}

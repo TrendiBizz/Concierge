@@ -19,7 +19,7 @@ import {ContactCustom, CustomFieldDefs, type CField} from './CustomFields';
 
 type Lead = {id: string; name?: string; email?: string; phone?: string; channel: string; status: string;
   created_at: string; message?: string; value_cents?: number; lost_reason?: string; next_action_at?: string;
-  score?: number; score_label?: string; score_reasons?: string[]; notes?: string;
+  score?: number; score_label?: string; scored_at?: string | null; score_reasons?: string[]; notes?: string;
   category?: string; contact_preference?: string; callback_requested?: boolean; callback_when?: string};
 type Todo = {id: number; title: string; notes?: string; due_at?: string; status: string; kind?: string; lead_id?: string};
 type LeadEvent = {id: number; kind: string; from_status?: string; to_status?: string; body?: string; actor?: string; created_at: string};
@@ -169,7 +169,7 @@ export function Crm({token}: {token: string}) {
             <VStack gap={1}>
               <HStack gap={2} vAlign="center" style={{flexWrap: 'wrap'}}>
                 <strong>{String(row.name || row.email || row.phone || 'Enquiry')}</strong>
-                {row.score_label ? (
+                {row.score_label && row.scored_at && !(row.score_label === 'cold' && !row.score) ? (
                   <Badge
                     label={`${String(row.score_label)}${row.score !== undefined ? ' ' + String(row.score) : ''}`}
                     variant={row.score_label === 'hot' ? 'error' : row.score_label === 'warm' ? 'warning' : 'neutral'}
@@ -314,6 +314,7 @@ type ContactDetail = Contact & {event_count: number; channels: string[]; events:
   appointments: {starts_at?: string | null; status: string; name: string}[]};
 
 export function Contacts({token}: {token: string}) {
+  const [showFields, setShowFields] = useState(false);   // field setup lives behind a button: the list comes first
   const api = useApi(token);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selected, setSelected] = useState<ContactDetail | null>(null);
@@ -464,8 +465,9 @@ export function Contacts({token}: {token: string}) {
         thread — so a returning customer is recognised instead of appearing as a new enquiry.
       </p>
       <TextInput label="Search people" value={query} onChange={setQuery} />
-      <CustomFieldDefs token={token} onChange={setCfFields} />
+      <div hidden={!showFields}><CustomFieldDefs token={token} onChange={setCfFields} /></div>
       <HStack gap={2} vAlign="end" style={{flexWrap: 'wrap', margin: '8px 0'}}>
+        <Button label={showFields ? 'Hide custom fields' : 'Custom fields'} variant="secondary" onClick={() => setShowFields(!showFields)} />
         <label>Tag
           <select aria-label="Filter by tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}
                   style={{display: 'block', padding: 8, borderRadius: 6, minWidth: 160}}>
