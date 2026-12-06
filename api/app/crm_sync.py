@@ -252,6 +252,11 @@ async def pull_all() -> None:
             "SELECT tenant_id FROM tenant_integrations WHERE provider=$1 AND status='connected'", provider)
         for r in rows:
             await pull_tenant(r["tenant_id"], provider)
+    try:
+        from . import accounting
+        await accounting.sync_payments_all()
+    except Exception:  # noqa: BLE001
+        log.warning("accounting payment sweep will retry")
 
 
 async def run_forever(stop: asyncio.Event, interval_seconds: int = 300) -> None:

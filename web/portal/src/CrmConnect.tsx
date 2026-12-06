@@ -159,7 +159,7 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
                   {connected ? (
                     <>
                       <Button label="Sync now" variant="secondary" isDisabled={busy} onClick={() => void syncNow(p, item.label)} />
-                      {p !== 'jobber' ? (
+                      {!['jobber', 'xero', 'quickbooks'].includes(p) ? (
                         <Button label={mapFor === p ? 'Hide field mapping' : 'Field mapping'} variant="secondary" isDisabled={busy} onClick={() => void openMapping(p)} />
                       ) : null}
                       {['hubspot', 'pipedrive', 'zoho', 'salesforce'].includes(p) ? (

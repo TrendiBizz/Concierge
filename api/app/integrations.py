@@ -33,8 +33,10 @@ log = logging.getLogger("concierge.integrations")
 owner_router = APIRouter(prefix="/owner/integrations", tags=["integrations"])
 callback_router = APIRouter(prefix="/integrations", tags=["integrations"])
 
-PROVIDERS = ("xero", "m365", "servicem8", "hubspot", "pipedrive", "zoho", "salesforce", "jobber")
-LABELS = {"xero": "Xero", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot", "pipedrive": "Pipedrive", "zoho": "Zoho CRM", "salesforce": "Salesforce", "jobber": "Jobber"}
+PROVIDERS = ("xero", "quickbooks", "m365", "servicem8", "hubspot", "pipedrive", "zoho", "salesforce", "jobber")
+OAUTH_PROVIDERS = ("xero", "quickbooks", "m365", "hubspot", "pipedrive", "zoho", "salesforce", "jobber")
+LABELS = {"xero": "Xero", "quickbooks": "QuickBooks Online", "m365": "Microsoft 365 Calendar", "servicem8": "ServiceM8", "hubspot": "HubSpot", "pipedrive": "Pipedrive", "zoho": "Zoho CRM", "salesforce": "Salesforce", "jobber": "Jobber"}
+QBO_SCOPES = "com.intuit.quickbooks.accounting"
 XERO_SCOPES = "offline_access accounting.contacts accounting.transactions"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
 SERVICEM8 = "https://api.servicem8.com/api_1.0"
@@ -45,6 +47,7 @@ def available() -> dict[str, dict]:
     s = get_settings()
     state = {
         "xero": (bool(s.xero_client_id and s.xero_client_secret), "oauth", "needs Xero app client id/secret"),
+        "quickbooks": (bool(s.quickbooks_client_id and s.quickbooks_client_secret), "oauth", "needs QuickBooks developer app client id/secret"),
         "m365": (bool(s.ms_client_id and s.ms_client_secret), "oauth", "needs Microsoft Entra app client id/secret"),
         "servicem8": (True, "api_key", ""),  # the customer pastes their own ServiceM8 API key
         "hubspot": (bool(s.hubspot_client_id and s.hubspot_client_secret), "oauth", "needs HubSpot app client id/secret"),
@@ -148,6 +151,9 @@ def _oauth_cfg(provider: str) -> dict:
         return {"auth": "https://login.xero.com/identity/connect/authorize",
                 "token": "https://identity.xero.com/connect/token", "scopes": XERO_SCOPES,
                 "id": s.xero_client_id, "secret": s.xero_client_secret}
+    if provider == "quickbooks":
+        return {"auth": "https://appcenter.intuit.com/connect/oauth2", "token": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+                "scopes": QBO_SCOPES, "id": s.quickbooks_client_id, "secret": s.quickbooks_client_secret}
     if provider == "pipedrive":
         return {"auth": "https://oauth.pipedrive.com/oauth/authorize", "token": "https://oauth.pipedrive.com/oauth/token",
                 "scopes": "", "id": s.pipedrive_client_id, "secret": s.pipedrive_client_secret}
@@ -182,7 +188,7 @@ def authorize_url(tenant_id, provider: str) -> str:
 async def _token_call(provider: str, data: dict, token_url: str = "") -> dict:
     c = _oauth_cfg(provider)
     c = {**c, "token": token_url or c["token"]}
-    if provider == "pipedrive":   # Pipedrive wants HTTP Basic client auth, not credentials in the body
+    if provider in ("pipedrive", "quickbooks"):   # these want HTTP Basic client auth, not credentials in the body
         resp = await http("POST", c["token"], data=data, auth=(c["id"], c["secret"]))
     else:
         resp = await http("POST", c["token"], data={**data, "client_id": c["id"], "client_secret": c["secret"]})
@@ -198,7 +204,7 @@ async def _token_call(provider: str, data: dict, token_url: str = "") -> dict:
     return out
 
 
-async def complete_oauth(tenant_id, provider: str, code: str, accounts_server: str = "") -> None:
+async def complete_oauth(tenant_id, provider: str, code: str, accounts_server: str = "", realm_id: str = "") -> None:
     token_url = ""
     if provider == "zoho":   # the data centre the customer signed in to; only known Zoho hosts are accepted
         from .crm_zoho import accounts_url
@@ -216,6 +222,11 @@ async def complete_oauth(tenant_id, provider: str, code: str, accounts_server: s
             raise RuntimeError("No Xero organisation was authorised")
         creds["xero_tenant_id"] = conns[0]["tenantId"]
         account = conns[0].get("tenantName", "")
+    if provider == "quickbooks":
+        if not realm_id.isdigit():
+            raise RuntimeError("QuickBooks did not say which company was authorised")
+        creds["realm_id"] = realm_id
+        account = "QuickBooks company " + realm_id
     if provider == "hubspot":
         resp = await http("GET", "https://api.hubapi.com/oauth/v1/access-tokens/" + creds["access_token"])
         info = resp.json() if resp.status_code == 200 else {}
@@ -257,7 +268,7 @@ async def _fresh(tenant_id, provider: str) -> dict:
         if not row or row["status"] != "connected":
             raise RuntimeError("not connected")
         creds = _creds(row)
-        if provider in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce", "jobber") and creds.get("expires_at", 0) <= time.time():
+        if provider in OAUTH_PROVIDERS and creds.get("expires_at", 0) <= time.time():
             tu = (creds.get("accounts_server", "") + "/oauth/v2/token") if provider == "zoho" and creds.get("accounts_server") else ""
             new = await _token_call(provider, {"grant_type": "refresh_token", "refresh_token": creds["refresh_token"]}, tu)
             creds.update({k: v for k, v in new.items() if v})
@@ -441,7 +452,12 @@ async def _jobber(tenant_id, event: str, p: dict) -> None:
     await crm_jobber.push(tenant_id, event, p)
 
 
-CONNECTORS = {"jobber": _jobber, "salesforce": _salesforce, "zoho": _zoho, "pipedrive": _pipedrive, "xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
+async def _quickbooks(tenant_id, event: str, p: dict) -> None:
+    from . import accounting
+    await accounting.qbo_push(tenant_id, event, p)
+
+
+CONNECTORS = {"quickbooks": _quickbooks, "jobber": _jobber, "salesforce": _salesforce, "zoho": _zoho, "pipedrive": _pipedrive, "xero": _xero, "m365": _m365, "servicem8": _servicem8, "hubspot": _hubspot}
 
 
 async def dispatch(tenant_id, event: str, payload: dict) -> None:
@@ -486,7 +502,9 @@ class ApiKeyIn(BaseModel):
 # signed webhook (out) and the write API / CSV (in), no connector of ours; nothing here claims a two-way sync we do not run.
 CRM_SUPPORT = {
     "xero": {"label": "Xero", "level": "native", "out": "new customers become Xero contacts; accepted quotes become draft invoices (needs our Xero app credentials)",
-             "in": "CSV import; write API", "csv": True},
+             "in": "contacts changed in Xero are pulled in every 5 minutes; an invoice marked paid in Xero marks ours paid; CSV import", "csv": True},
+    "quickbooks": {"label": "QuickBooks Online", "level": "native", "out": "new customers become QuickBooks customers; accepted quotes become invoices (needs our Intuit app credentials; sandbox until Intuit approves production)",
+                   "in": "customers changed in QuickBooks are pulled in every 5 minutes; an invoice paid in QuickBooks marks ours paid; CSV import", "csv": True},
     "servicem8": {"label": "ServiceM8", "level": "native", "out": "enquiries become ServiceM8 clients and Quote jobs (customer pastes their API key)",
                   "in": "CSV import; write API", "csv": True},
     "m365": {"label": "Microsoft 365 Calendar", "level": "native", "out": "bookings written to the calendar", "in": "calendar busy times read back", "csv": False},
@@ -534,7 +552,7 @@ async def list_integrations(user: dict = Depends(owner_auth.current_user)):
 async def connect(provider: str, user: dict = Depends(owner_auth.current_user)):
     owner_auth.require_role(user, "owner")
     _require(provider)
-    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce", "jobber"):
+    if provider not in OAUTH_PROVIDERS:
         raise HTTPException(400, "This integration connects with an API key, not a sign-in")
     return {"authorize_url": authorize_url(user["tenant_id"], provider)}
 
@@ -564,8 +582,9 @@ async def disconnect(provider: str, user: dict = Depends(owner_auth.current_user
 
 @callback_router.get("/{provider}/callback")
 async def oauth_callback(provider: str, code: str = Query(""), state: str = Query(""), error: str = Query(""),
-                         accounts_server: str = Query("", alias="accounts-server")):
-    if provider not in ("xero", "m365", "hubspot", "pipedrive", "zoho", "salesforce", "jobber"):
+                         accounts_server: str = Query("", alias="accounts-server"),
+                         realm_id: str = Query("", alias="realmId")):
+    if provider not in OAUTH_PROVIDERS:
         raise HTTPException(404, "Unknown integration")
     _require(provider)
     tenant_id = read_state(state, provider)
@@ -573,7 +592,7 @@ async def oauth_callback(provider: str, code: str = Query(""), state: str = Quer
     if error or not code:
         return RedirectResponse(f"{home}?integration={provider}&result=denied", status_code=303)
     try:
-        await complete_oauth(tenant_id, provider, code, accounts_server)
+        await complete_oauth(tenant_id, provider, code, accounts_server, realm_id)
     except Exception as exc:  # noqa: BLE001
         log.warning("oauth callback failed for %s: %s", provider, type(exc).__name__)
         return RedirectResponse(f"{home}?integration={provider}&result=failed", status_code=303)

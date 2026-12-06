@@ -241,6 +241,9 @@ class Settings(BaseSettings):
     # hidden and nothing is called. Register an app with the provider, then set these.
     xero_client_id: str = ""
     xero_client_secret: str = ""
+    quickbooks_client_id: str = ""          # Intuit developer app; sandbox keys are free
+    quickbooks_client_secret: str = ""
+    quickbooks_environment: str = "sandbox"  # sandbox | production (production needs Intuit app review)
     ms_client_id: str = ""            # Microsoft 365 / Outlook Calendar (Entra app registration)
     ms_client_secret: str = ""
     ms_tenant: str = "common"
