@@ -381,7 +381,10 @@ async def owner_crm_pipeline(user: dict = Depends(owner_auth.current_user)):
     summary can never disagree about what is in the pipeline.
     """
     tenant = await _main()._require_tenant(user["slug"])
-    return await sales.pipeline(tenant)
+    board = await sales.pipeline(tenant)
+    raw = await db.pool().fetchval("SELECT stage_labels FROM tenants WHERE id=$1", user["tenant_id"])
+    board["labels"] = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+    return board
 
 
 class OpportunityCreate(BaseModel):

@@ -2105,3 +2105,7 @@ CREATE TABLE IF NOT EXISTS dashboard_layouts (
     widgets jsonb NOT NULL DEFAULT '[]'::jsonb,
     updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Starter packs (industry snapshots, structure only), 2026-12-06: owner-chosen labels for the five pipeline stages.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stage_labels jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS starter_pack text NOT NULL DEFAULT '';

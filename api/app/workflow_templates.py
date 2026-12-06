@@ -19,6 +19,7 @@ TRADES = {
     "landscaper": ("We will arrange a time to see the site", "job"),
     "cleaner": ("We will confirm availability and a price shortly", "clean"),
     "mechanic": ("We will confirm a time to look at your vehicle", "service"),
+    "dentist": ("We will confirm your appointment shortly", "visit"),
     "beauty": ("We will confirm your appointment shortly", "visit"),
     "other": ("We will get back to you shortly", "visit"),
 }

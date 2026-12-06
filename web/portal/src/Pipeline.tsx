@@ -45,6 +45,7 @@ type Board = {
   won_value_cents: number;
   average_lead_value_cents: number;
   odds: Record<string, number>;
+  labels?: Record<string, string>;
 };
 
 const STAGES: {value: string; label: string}[] = [
@@ -212,7 +213,8 @@ export function Pipeline({token}: {token: string}) {
       </div>
 
       <div style={{display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 12, alignItems: 'flex-start'}}>
-        {STAGES.map((stage) => {
+        {STAGES.map((base) => {
+          const stage = {...base, label: board.labels?.[base.value] || base.label};
           const bucket = shown.stages[stage.value] || EMPTY;
           const isOver = over === stage.value;
           return (
@@ -290,7 +292,7 @@ export function Pipeline({token}: {token: string}) {
                         onChange={(event) => void move(lead.id, event.target.value)}
                         style={{display: 'block', width: '100%', padding: 5, marginTop: 2, borderRadius: 6}}
                       >
-                        {STAGES.map((option) => (
+                        {STAGES.map((base) => ({...base, label: board?.labels?.[base.value] || base.label})).map((option) => (
                           <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
                       </select>

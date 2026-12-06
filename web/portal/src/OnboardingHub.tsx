@@ -10,6 +10,7 @@ import {createApi} from './api';
 import {copyText} from './clipboard';
 import {useNotify} from './Notify';
 import {ExploreMore} from './ExploreMore';
+import {StarterPacks} from './StarterPacks';
 
 type Brand = {name: string; accent: string; contact: string; logo?: string | null};
 type Suggestion = {
@@ -294,6 +295,8 @@ export function OnboardingHub({
           </HStack>
         </VStack>
       </Card>
+
+      <StarterPacks token={token} />
 
       <ExploreMore token={token} onOpen={onNavigate} />
 
