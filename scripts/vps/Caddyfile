@@ -36,7 +36,7 @@
     # registered. These paths carry tokens, so they are kept out of the website access log.
     @studioapp {
         host trendibizz.com
-        path /studio /studio/* /owner/* /owner-ui /onboarding /quote/* /invoice/* /booking/* /upload/* /receipt/* /api/v1/public-design/* /api/v1/calendar/*.ics
+        path /studio /studio/* /owner/* /owner-ui /onboarding /quote/* /portal/* /invoice/* /booking/* /upload/* /receipt/* /api/v1/public-design/* /api/v1/calendar/*.ics
     }
     log_skip @studioapp
     encode gzip
@@ -107,7 +107,7 @@
     }
     @owner {
         host concierge.trendibizz.com
-        path / /favicon.ico /favicon.svg /apple-touch-icon.png /apple-touch-icon-precomposed.png /webhooks/stripe /webhooks/stripe-connect /webhooks/meta/messaging /receipt/* /privacy /privacy/* /guide/* /owner-ui /onboarding /studio /studio/* /quote/* /invoice/* /booking/* /upload/* /robots.txt /api/v1/public-design/* /owner/* /api/v1/calendar/*.ics /api/v1/inbound/cloudflare /webhooks/brevo /api/v1/social-media/* /api/v1/device-sms/* /api/v1/voice/recordings/shared/* /api/v1/phone/managed/* /api/v1/contacts /api/v1/enquiries /api/v1/appointments /api/v1/events /integrations/*/callback
+        path / /favicon.ico /favicon.svg /apple-touch-icon.png /apple-touch-icon-precomposed.png /webhooks/stripe /webhooks/stripe-connect /webhooks/meta/messaging /receipt/* /privacy /privacy/* /guide/* /owner-ui /onboarding /studio /studio/* /quote/* /portal/* /invoice/* /booking/* /upload/* /robots.txt /api/v1/public-design/* /owner/* /api/v1/calendar/*.ics /api/v1/inbound/cloudflare /webhooks/brevo /api/v1/social-media/* /api/v1/device-sms/* /api/v1/voice/recordings/shared/* /api/v1/phone/managed/* /api/v1/contacts /api/v1/enquiries /api/v1/appointments /api/v1/events /integrations/*/callback
     }
     # Old Studio address. Studio itself still loads here: its own script carries the browser's sign-in
     # across to https://trendibizz.com/studio/ (a plain redirect would sign every owner out, because the
