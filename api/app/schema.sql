@@ -2045,3 +2045,37 @@ CREATE TABLE IF NOT EXISTS tenant_addons (
     enabled_by   text NOT NULL DEFAULT '',
     PRIMARY KEY (tenant_id, addon_key)
 );
+
+-- Jobs / work orders between quote and invoice, 2026-12-06.
+CREATE TABLE IF NOT EXISTS jobs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    number integer NOT NULL,
+    title text NOT NULL,
+    address text NOT NULL DEFAULT '',
+    assignee text NOT NULL DEFAULT '',
+    status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','in_progress','done','cancelled')),
+    scheduled_at timestamptz,
+    notes text NOT NULL DEFAULT '',
+    contact jsonb NOT NULL DEFAULT '{}'::jsonb,
+    case_id uuid REFERENCES customer_cases(id) ON DELETE SET NULL,
+    quotation_id uuid REFERENCES quotations(id) ON DELETE SET NULL,
+    appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+    invoice_id uuid REFERENCES invoices(id) ON DELETE SET NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    done_at timestamptz,
+    UNIQUE (tenant_id, number)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS jobs_one_per_quote ON jobs(quotation_id) WHERE quotation_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS jobs_tenant_idx ON jobs(tenant_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS job_photos (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    job_id uuid NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    content_type text NOT NULL,
+    caption text NOT NULL DEFAULT '',
+    data bytea NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS job_photos_job_idx ON job_photos(job_id);

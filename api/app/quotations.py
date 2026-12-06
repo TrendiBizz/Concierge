@@ -364,6 +364,8 @@ async def change_status(quote_id: UUID, body: QuoteStatus, user=Depends(owner_au
             'SELECT public_token FROM invoices WHERE quotation_id=$1', quote_id)
         if not existing:
             await invoices.issue(result, dict(tenant) if tenant else {}, 'full')
+        from . import jobs
+        await jobs.create_from_quote(user['tenant_id'], result)
         try:
             from . import portability
             await portability.emit(user['tenant_id'], 'quote.accepted', {
@@ -875,6 +877,8 @@ async def _decide(token: str, status: str, payment_option: str = 'full', accepte
             'payment_option': chosen, 'contact': quote.get('contact') or {}})
         tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", quote['tenant_id'])
         tenant = dict(tenant) if tenant else {}
+        from . import jobs
+        await jobs.create_from_quote(quote['tenant_id'], quote)
         try:
             from . import workflows
             await workflows.fire_quote_accepted(tenant, quote)
