@@ -7,6 +7,18 @@ const g = (id: string, group: string, tab: string, keywords = ''): Article => ({
 
 /** Screens added after the first guides were written. Keep one entry per screen: the help test-by-eye is "every menu item has an article". */
 const NEW_SCREENS: Article[] = [
+  {id: 'jobs', group: 'Sell', tab: 'jobs', title: 'Jobs', keywords: 'job work order crew assign address photos schedule done invoice',
+    summary: 'The work after a quote is accepted: where it is, who is doing it, what state it is in, notes and photos, then the invoice.',
+    steps: ['When a customer accepts a quote, its job appears here by itself. You can also add a job for work with no quote.', 'Press "Start job" and "Mark done" as the work moves. Open Details to keep notes and add photos.', 'When a quoted job is done, press "Send invoice". It is issued once, however many times you press.'],
+    tip: 'A job without a quote cannot be invoiced from here; make a quote first.'},
+  {id: 'starterpacks', group: 'Grow', tab: 'starterpacks', title: 'Starter packs', keywords: 'starter pack template snapshot industry trade plumber electrician builder cleaner dentist setup',
+    summary: 'Pick your trade and we set up pipeline stage names, follow-up texts, saved replies, an enquiry form, a price list to fill in and review replies.',
+    steps: ['Press "See what is in it" on your trade to read exactly what will be added.', 'Press "Use the pack". Anything you already have is left alone; nothing is sent and no contacts are added.', 'Open Products and set your prices, then switch the items on.'],
+    tip: 'Price-list items start switched off at $0 so a placeholder price can never reach a customer.'},
+  {id: 'agency', group: 'Grow', tab: 'agency', title: 'Agency', keywords: 'agency client sub account white label brand switch manage several businesses reseller',
+    summary: 'Run several client businesses from one login: a dashboard of all of them, a switcher, and your brand on their Studio.',
+    steps: ['Turn your business into an agency, then add each client business.', 'The dashboard shows enquiries, open pipeline, unanswered messages, bookings and money for every client. Press "Open" to work inside one; "Return to your agency" brings you back.', 'Save your brand name, logo and colour to show them on your clients\' Studios.'],
+    tip: 'Removing a client ends your access at once; their business and data stay theirs. A custom domain is saved only: pointing it needs a domain, DNS and a certificate.'},
   {id: 'workflows', group: 'Automate', tab: 'workflows', title: 'Workflows', keywords: 'automation follow up sms email task alert drip sequence',
     summary: 'Do follow-ups for you: when an enquiry arrives, a booking changes, a call is missed, a quote is accepted or a tag is added, send a text or email, add a to-do, tag the contact, or alert you.',
     steps: ['Fastest start: press your trade at the top to add a ready-made thank-you text and a review request.', 'Or build your own: name the workflow and press the button for when it starts (new enquiry, missed call, appointment booked, completed, cancelled or no-show, quote accepted, or a tag added).', 'Add up to 5 steps. Each is a text, email, to-do, alert to you, add_tag (the text is the tag), voicemail_drop (the text is a recording name), or whatsapp (the text is template|fill-in), with an optional wait in minutes.', 'Stuck? Describe it in your own words and press "Draft it for me"; check the result, then save.', 'Use {first_name} and {business} in the wording; they are filled in for each person.', 'Save. It runs from now on, not on past enquiries. Turn it off any time.'],

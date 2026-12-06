@@ -75,3 +75,16 @@ Sources: help.gohighlevel.com Sub-Account Launchpad (modified 2026-09-11) and Ag
 ## Update 2026-12-05 (all deployed, verify-deploy exit 0)
 Built: workflows v2 (8 triggers, add_tag/voicemail_drop/whatsapp actions, AI draft), e-sign contracts, voicemail drops (OFF until VOICEMAIL_DROPS_ENABLED), A2P registration helper (no submission), AI review replies (draft / auto-approve safe 4-5 star), recurring invoice auto-email + gift cards, newsletter builder with click/open stats, WhatsApp opt-in template sends, add-ons catalogue (ADDONS_ENFORCED off), onboarding "more you can switch on". Coupons dropped by Jo. QA notes: QA/verification/2026-12-05-*.md.
 Still not built: dedicated email IP, HIPAA, premium prospecting, white-label mobile app, hosting, domain purchasing (all cost money; need Jo), surveys/quizzes, conditional form logic, snapshots, agency/sub-account mode, configurable dashboard widgets.
+
+## Update 2026-12-06 (Jo's order: build every missing CRM item; QA notes `QA/verification/2026-12-06-*.md`)
+Built, tested (mutation-checked), documented; deploy status in the last line of each QA note and in HANDOFF:
+1. CRM as source of truth (Phase 2): per-tenant opt-in, CRM wins on 5 fields, read-through with budget + breaker + cache fallback, DNC kept, orphan/merge. Fakes only, no live vendor call.
+2. Jobs / work orders (quote accepted -> job; done -> invoice offer; photos; Studio tab).
+3. Customer portal (passwordless magic link; quotes, bookings, jobs, invoices; accept/pay on existing links).
+4. Accounting: Xero was export-only; now contacts in + paid status back; QuickBooks Online added (sandbox host). Fakes only.
+5. Configurable dashboard widgets, custom date range, previous-period / same-dates-last-year comparison.
+6. Starter packs (plumber, electrician, builder, cleaner, dentist): structure only.
+7. Surveys, quizzes, conditional show-if logic, results view in the form builder.
+8. Agency / sub-account mode: dashboard, switcher, white-label brand + custom-domain field (stored only), isolation tests.
+9. Rough edges: real lead scores (cause: unscored rows), Contacts list first, Bookings opens on appointments, grouped sidebar.
+Still not built (cost money or need Jo): dedicated email IP, HIPAA add-on, buying numbers / number pool, white-label mobile app, hosting, domain purchasing and DNS for agency custom domains, paid prospecting data. Coupons not wanted.
