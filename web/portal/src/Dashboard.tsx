@@ -1,7 +1,9 @@
 import React from 'react';
 import {useEffect, useState} from 'react';
 import NumberFlow from '@number-flow/react';
+import {StatusLine} from './StatusLine';
 import {Card} from '@astryxdesign/core/Card';
+import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Heading} from '@astryxdesign/core/Heading';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell} from 'recharts';
 
@@ -150,7 +152,7 @@ export default function Dashboard({token, accent, onNavigate}: {token: string; a
           <button type="button" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Customise'}</button>
         </span>
       </div>
-      {note ? <p role="status">{note}</p> : null}
+      <StatusLine text={note} />
       <p style={{opacity: 0.75, fontSize: 13}}>
         {d.range.from.slice(0, 10)} to {d.range.to.slice(0, 10)} vs {d.range.compare_from.slice(0, 10)} to {d.range.compare_to.slice(0, 10)}:
         enquiries {c.enquiries} ({pct(c.enquiries, pv.enquiries)}), won {c.won} ({pct(c.won, pv.won)}), calls answered {c.calls_answered} ({pct(c.calls_answered, pv.calls_answered)}),
@@ -161,7 +163,7 @@ export default function Dashboard({token, accent, onNavigate}: {token: string; a
           <Heading level={3}>Choose and order your widgets</Heading>
           {layout.map((w, i) => (
             <div key={w.id} className="c-row" style={{display: 'flex', gap: 8, alignItems: 'center'}}>
-              <label style={{flex: 1}}><input type="checkbox" checked={w.visible} onChange={() => void saveLayout(layout.map((x) => (x.id === w.id ? {...x, visible: !x.visible} : x)))} /> {label(w.id)}</label>
+              <div style={{flex: 1}}><CheckboxInput label={label(w.id)} value={w.visible} onChange={(checked) => void saveLayout(layout.map((x) => (x.id === w.id ? {...x, visible: checked} : x)))} /></div>
               <button type="button" aria-label={`Move ${label(w.id)} up`} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
               <button type="button" aria-label={`Move ${label(w.id)} down`} onClick={() => move(i, 1)} disabled={i === layout.length - 1}>↓</button>
             </div>

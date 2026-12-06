@@ -28,7 +28,7 @@ def test_pipeline_groups_by_stage_and_weights_the_forecast(monkeypatch):
         {"id": uuid.uuid4(), "name": "B", "status": "new", "value_cents": 0},
         {"id": uuid.uuid4(), "name": "C", "status": "won", "value_cents": 5000},
     ]
-    pool = SimpleNamespace(fetch=AsyncMock(return_value=rows))
+    pool = SimpleNamespace(fetch=AsyncMock(return_value=rows), fetchval=AsyncMock(return_value=None))
     monkeypatch.setattr(db, "pool", lambda: pool)
 
     async def auth():
