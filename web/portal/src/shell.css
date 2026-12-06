@@ -686,3 +686,12 @@ section button:not([style*="background"]):hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(148, 163, 184, 0.6);
 }
+
+/* Page-loading skeleton: holds the layout so a slow chunk does not shift the page (respects reduced motion). */
+.c-skeleton { display: grid; gap: 12px; padding: 8px 0; }
+.c-skeleton span { display: block; height: 72px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(124,92,255,.08), rgba(124,92,255,.18), rgba(124,92,255,.08)); background-size: 200% 100%;
+  animation: c-shimmer 1.2s ease-in-out infinite; }
+.c-skeleton span:first-child { height: 120px; }
+@keyframes c-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .c-skeleton span { animation: none; } }
