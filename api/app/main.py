@@ -143,6 +143,7 @@ from .routers.telephony import (  # noqa: F401 - re-exported for tests and tooli
 )
 from . import invoices
 from . import agent_runtime
+from . import routines
 from . import portability
 from . import channel_health, flood_guard, mailer
 from . import asterisk_ami, call_control, call_insights, casetimeline, case_policy, live_calls, missed_calls, provider_readiness, voicemail_fallback, quote_payments, revenue, supervision
@@ -202,6 +203,7 @@ async def lifespan(_: FastAPI):
         asyncio.create_task(whatsapp_outbound.run_forever(stop), name="whatsapp_outbound_worker"),
         asyncio.create_task(social_module.scheduler.run_forever(stop), name="social_scheduler_worker"),
         asyncio.create_task(agent_runtime.run_forever(stop), name="agent_run_worker"),
+        asyncio.create_task(routines.run_forever(stop), name="routine_worker"),
     ]
     if settings.outbox_enabled:
         workers.extend([
@@ -239,6 +241,7 @@ async def lifespan(_: FastAPI):
 
 
 from .routers import agent_runs as agent_runs_router
+from .routers import routines as routines_router
 app = FastAPI(title="Website AI Concierge", lifespan=lifespan)
 app.add_middleware(RequestTelemetry)
 
@@ -270,6 +273,7 @@ app.include_router(workflows.router)
 app.include_router(contracts.router)
 app.include_router(jobs.router)
 app.include_router(agent_runs_router.router)
+app.include_router(routines_router.router)
 app.include_router(agency.router)
 app.include_router(starter_packs.router)
 app.include_router(accounting.router)

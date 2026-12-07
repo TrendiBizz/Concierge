@@ -46,6 +46,7 @@ const StarterPacks = lazy(() => import('./StarterPacks').then((m) => ({default: 
 const Agency = lazy(() => import('./Agency').then((m) => ({default: m.Agency})));
 const Jobs = lazy(() => import('./Jobs').then((m) => ({default: m.Jobs})));
 const AgentRuns = lazy(() => import('./AgentRuns').then((m) => ({default: m.AgentRuns})));
+const Routines = lazy(() => import('./Routines').then((m) => ({default: m.Routines})));
 const Contracts = lazy(() => import('./Contracts').then((m) => ({default: m.Contracts})));
 const VoicemailDrops = lazy(() => import('./VoicemailDrops').then((m) => ({default: m.VoicemailDrops})));
 const A2P = lazy(() => import('./A2P').then((m) => ({default: m.A2P})));
@@ -1850,6 +1851,7 @@ function Shell() {
       {tab: 'contracts', label: 'Contracts', glyph: 'quote', more: true},
       {tab: 'giftcards', label: 'Gift cards', glyph: 'box', more: true},
       {tab: 'workflows', label: 'Workflows', glyph: 'folder', more: true},
+      {tab: 'routines', label: 'Routines', glyph: 'calendar', more: true},
       {tab: 'rotation', label: 'Lead rotation', glyph: 'users', more: true},
       {tab: 'a2p', label: 'US text registration', glyph: 'megaphone', more: true},
       {tab: 'voicemaildrops', label: 'Voicemail drops', glyph: 'megaphone', more: true},
@@ -1898,6 +1900,7 @@ function Shell() {
     media: {title: 'Marketing media', line: 'The photos and clips worth posting, ready to reuse.'},
     reports: {title: 'Reports', line: 'What you earned, what you quoted, and what is still open.'},
     agentruns: {title: 'AI runs', line: 'Bounded background work: a role, a budget, a checklist, and a stop button.'},
+    routines: {title: 'Routines', line: 'Scheduled to-dos and AI runs in your business timezone, with quiet hours.'},
     permissions: {title: 'Channels and permissions', line: 'What Concierge may do for this business, and what it has to work with. Change anything here whenever you like.'},
     setup: {title: 'Quick Setup', line: 'Enter your website to auto-configure Concierge in one click, then launch.'},
     team: {title: 'Team', line: 'Who can get in, and what each of them can do.'},
@@ -1946,6 +1949,7 @@ function Shell() {
     bookings: () => (<Bookings token={token} onBackToSetup={() => setTab('setup')} onNext={() => setTab('permissions')} />),
     reports: () => (<Reports token={token} />),
     agentruns: () => (<AgentRuns token={token} />),
+    routines: () => (<Routines token={token} />),
     quotes: () => (<Quotes token={token} brand={brand} />),
     invoices: () => (<Invoices token={token} />),
     texts: () => (<Texts token={token} />),

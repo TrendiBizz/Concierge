@@ -2182,3 +2182,23 @@ CREATE TABLE IF NOT EXISTS agent_steps (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS agent_steps_run_idx ON agent_steps(run_id, seq);
+
+-- Time-based owner routines (2026-12-07): weekly/monthly/interval/one-off triggers in the
+-- business timezone, quiet hours, and an action that creates a to-do or starts an agent run.
+CREATE TABLE IF NOT EXISTS routines (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    trigger jsonb NOT NULL,
+    action jsonb NOT NULL,
+    enabled boolean NOT NULL DEFAULT true,
+    quiet jsonb NOT NULL DEFAULT '{}'::jsonb,
+    next_run_at timestamptz,
+    last_run_at timestamptz,
+    last_result text NOT NULL DEFAULT '',
+    last_error text NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS routines_due_idx ON routines(next_run_at) WHERE enabled;
+CREATE INDEX IF NOT EXISTS routines_tenant_idx ON routines(tenant_id, created_at DESC);
