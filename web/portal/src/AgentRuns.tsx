@@ -15,6 +15,7 @@ type Run = {
   id: string; profile: string; title: string; status: string; result: string; error: string;
   rounds: number; budget_rounds: number; created_at: string;
   steps?: Array<{seq: number; kind: string; summary: string}>;
+  findings?: Array<{claim: string; url: string; quote: string; verified: boolean}>;
 };
 const LIVE = new Set(['queued', 'running']);
 const LABEL: Record<string, string> = {queued: 'Queued', running: 'Running', done: 'Done', failed: 'Failed', cancelled: 'Cancelled'};
@@ -112,6 +113,12 @@ export function AgentRuns({token}: {token: string}) {
                 {r.steps?.length ? r.steps.map((s) => (
                   <Text key={s.seq} size="sm" color="secondary">{s.seq}. {s.kind}: {s.summary}</Text>
                 )) : <Text size="sm" color="secondary">No steps yet.</Text>}
+                {r.findings?.length ? (
+                  <VStack gap={1}>
+                    <Text weight="semibold">Verified sources</Text>
+                    {r.findings.map((f, i) => <Text key={`${f.url}-${i}`} size="sm" color="secondary">{f.url} — {f.claim}</Text>)}
+                  </VStack>
+                ) : null}
                 {r.result ? <Text style={{whiteSpace: 'pre-wrap'}}>{r.result}</Text> : null}
               </VStack>
             ) : r.result ? <Text size="sm" color="secondary">{r.result.slice(0, 240)}{r.result.length > 240 ? '…' : ''}</Text> : null}

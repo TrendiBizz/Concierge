@@ -151,3 +151,73 @@ def test_cancel_stops_a_queued_run():
             _reset()
             await pool.close()
     asyncio.run(run())
+
+
+def test_researcher_rejects_a_fabricated_quote_and_lists_only_verified_sources(monkeypatch):
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+
+            async def fake_fetch(url):
+                return url, "The council requires a permit for this work."
+
+            monkeypatch.setattr(agent_runtime, "_fetch", fake_fetch)
+            steps = []
+
+            async def fake(messages, **kwargs):
+                steps.append(messages)
+                if len(steps) == 1:
+                    return Reply("", [Call("record_finding", {
+                        "claim": "No permit is needed", "source_url": "https://example.test/a",
+                        "quote": "No permit is needed"})])
+                return Reply("The work does not need a permit.")
+
+            agent_runtime.llm.complete = fake
+            async with _client(tenant) as c:
+                rid = (await c.post("/owner/agent-runs", json={"task": "Does this need a permit?",
+                                                               "profile": "researcher"})).json()["run"]["id"]
+                row = await _wait(pool, rid)
+                assert row["status"] == "done"
+                assert "No verified source was recorded" in row["result"]
+                detail = (await c.get(f"/owner/agent-runs/{rid}")).json()
+                assert detail["findings"] == []
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
+
+
+def test_researcher_appends_a_checked_source_list(monkeypatch):
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+
+            async def fake_fetch(url):
+                return url, "The council requires a permit for this work."
+
+            monkeypatch.setattr(agent_runtime, "_fetch", fake_fetch)
+            calls = []
+
+            async def fake(messages, **kwargs):
+                calls.append(messages)
+                if len(calls) == 1:
+                    return Reply("", [Call("record_finding", {
+                        "claim": "A permit is required", "source_url": "https://example.test/a",
+                        "quote": "council requires a permit"})])
+                return Reply("A permit is required (https://example.test/a).")
+
+            agent_runtime.llm.complete = fake
+            async with _client(tenant) as c:
+                rid = (await c.post("/owner/agent-runs", json={"task": "Does this need a permit?",
+                                                               "profile": "researcher"})).json()["run"]["id"]
+                row = await _wait(pool, rid)
+                assert "Verified sources (quote checked by Concierge)" in row["result"]
+                assert "https://example.test/a" in row["result"]
+                detail = (await c.get(f"/owner/agent-runs/{rid}")).json()
+                assert detail["findings"][0]["verified"] is True
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())

@@ -173,6 +173,18 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").replace("\u00a0", " ")).strip().lower()
 
 
+def _load_checkpoint(value) -> dict:
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+            return parsed if isinstance(parsed, dict) else {}
+        except json.JSONDecodeError:
+            return {}
+    return {}
+
+
 def _clean_page(html: str) -> str:
     """Plain text from HTML with no parser dependency. Script/style/nav noise is removed."""
     text = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|form)[^>]*>.*?</\1>", " ", html or "")
@@ -292,7 +304,8 @@ async def get_run(tenant_id, run_id) -> dict | None:
     steps = await db.pool().fetch(
         "SELECT seq, kind, summary, created_at FROM agent_steps WHERE run_id=$1 ORDER BY seq", run_id)
     d = dict(row)
-    d.pop("checkpoint", None)               # internal conversation; never returned
+    checkpoint = _load_checkpoint(d.pop("checkpoint", None))
+    d["findings"] = checkpoint.get("findings") or []
     out = []
     for step in steps:
         item = dict(step)
@@ -355,6 +368,27 @@ async def _finish(run_id, status: str, *, result: str = "", error: str = "") -> 
                finished_at=datetime.now(timezone.utc))
 
 
+def _research_result(profile: dict, result: str, findings: list[dict]) -> str:
+    """Append the runner-checked sources; warn when the report cites none of them."""
+    if profile.get("name") != "researcher":
+        return result
+    text = (result or "").strip()
+    if not findings:
+        return (text + "\n\nNo verified source was recorded for this report. Treat it as unverified.").strip()
+    cited = any(f.get("url") and f["url"] in text for f in findings)
+    if not cited:
+        text = "This report did not cite a recorded source.\n\n" + text
+    lines = ["", "", "Verified sources (quote checked by Concierge):"]
+    seen = set()
+    for i, f in enumerate(findings, 1):
+        url = f.get("url") or ""
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        lines.append(f"{len(seen)}. {url} — \"{str(f.get('quote') or '')[:240]}\"")
+    return (text + "\n".join(lines)).strip()
+
+
 async def execute_run(run_id, tenant_id) -> None:
     """Run one job to completion, checkpointing after every model turn. Safe to call twice."""
     try:
@@ -370,7 +404,7 @@ async def execute_run(run_id, tenant_id) -> None:
         if profile is None:
             await _finish(run_id, "failed", error="agent profile is no longer available")
             return
-        checkpoint = row["checkpoint"] if isinstance(row["checkpoint"], dict) else {}
+        checkpoint = _load_checkpoint(row["checkpoint"])
         messages = list(checkpoint.get("messages") or [])
         if not messages:
             messages = [{"role": "user", "content": row["task"]}]
@@ -415,7 +449,9 @@ async def execute_run(run_id, tenant_id) -> None:
                     "UPDATE agent_runs SET checkpoint=$2, rounds=$3, used_seconds=$4 WHERE id=$1",
                     run_id, json.dumps({"messages": messages[-MAX_MESSAGES:], "pages": checkpoint.get("pages", {}),
                                         "findings": checkpoint.get("findings", [])}), rounds, used)
-                await _finish(run_id, "done", result=reply.content or "Finished without a written result.")
+                result = _research_result(profile, reply.content or "Finished without a written result.",
+                                          checkpoint.get("findings") or [])
+                await _finish(run_id, "done", result=result)
                 return
             for call in calls:
                 name = call.function.name
@@ -439,7 +475,9 @@ async def execute_run(run_id, tenant_id) -> None:
             messages.append({"role": "user", "content": "The budget is spent. Write the final result now, with no tool call."})
             reply = await llm.complete([{"role": "system", "content": system}] + messages[-MAX_MESSAGES:],
                                        temperature=0.2, max_tokens=1200)
-            await _finish(run_id, "done", result=reply.content or "Stopped at the budget without a written result.")
+            result = _research_result(profile, reply.content or "Stopped at the budget without a written result.",
+                                      checkpoint.get("findings") or [])
+            await _finish(run_id, "done", result=result)
         except Exception as e:
             await _finish(run_id, "failed", error=f"final answer failed: {str(e)[:300]}")
     except asyncio.CancelledError:
