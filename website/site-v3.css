@@ -128,3 +128,9 @@ p a:not(.btn),li a:not(.btn),figcaption a,a[href^="mailto:"],.related a,.reading
 
 /* tap targets >=44px on phones (2026-12-02) */
 @media(max-width:719px){footer.site a,a[href^="mailto:"],.refresh-text-link,.crumbs a,.breadcrumb a,.rollout .reading-rail>a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding-block:12px;box-sizing:border-box}}
+
+/* design-toolkit audit fixes (2026-12-08): skip-link contrast (was 1:1 accent-on-accent),
+   >=12px floor for fine/ribbon/walkthrough micro-text on mobile, and lighter header backdrop blur */
+.skip{background:var(--btn);color:var(--on-accent)}
+header.site{backdrop-filter:blur(8px)}
+.refresh-home .fine,.channel-ribbon small,.walkthrough-count,.walkthrough-connector-arrow,.walkthrough-steps .walkthrough-step-num{font-size:max(.75rem,12px)}
