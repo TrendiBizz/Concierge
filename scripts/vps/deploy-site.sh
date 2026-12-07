@@ -57,6 +57,26 @@ rsync -a --delete --exclude '._*' --exclude '.deploy-manifest.json' \
   -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $KEY" \
   "$SRC/" "$HOST:$REMOTE/"
 
+# 2b. The Cloudflare-era worker that website.mjs imports lives beside the site, not inside it, and was
+#     untracked until 2026-12-07: production ran 47 KB of routing/410 logic that no commit described,
+#     and a hand edit there would never have shown up in the deploy manifest. Ship it from the repo and
+#     prove the box holds the committed bytes.
+WORKER_SRC="$REPO_ROOT/scripts/vps/deploy_known_good/_worker.js"
+WORKER_DST="$RELEASE/website/deploy_known_good/_worker.js"
+if [ -f "$WORKER_SRC" ]; then
+  rsync -a -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $KEY" "$WORKER_SRC" "$HOST:$WORKER_DST"
+  WANT="$(shasum -a 256 "$WORKER_SRC" 2>/dev/null | cut -d' ' -f1)"
+  [ -n "$WANT" ] || WANT="$(sha256sum "$WORKER_SRC" | cut -d' ' -f1)"
+  GOT="$("${SSH[@]}" "$HOST" "sha256sum '$WORKER_DST'" | cut -d' ' -f1)"
+  if [ "$WANT" != "$GOT" ]; then
+    echo "FAILED: $WORKER_DST does not match the committed worker ($WANT vs $GOT)" >&2
+    exit 1
+  fi
+  echo "worker synced: $WANT"
+else
+  echo "WARNING: scripts/vps/deploy_known_good/_worker.js is missing; the box keeps its current worker" >&2
+fi
+
 # 3. Stamp the manifest: commit, time, and a hash per file. The health check compares the deployed
 #    tree against this, so an edit made directly on the box is reported instead of silently living on.
 "${SSH[@]}" "$HOST" "cd '$REMOTE' && python3 - '$COMMIT' <<'PY'

@@ -48,7 +48,7 @@ SITE = "https://trendibizz.com"
 
 # Pages that are deliberately excluded from search. Everything else is expected to be reachable,
 # canonical and listed in the sitemap.
-NOINDEX_ALLOWED = {"404.html", "concierge-welcome.html"}
+NOINDEX_ALLOWED = {"404.html", "concierge-welcome.html", "concierge-start.html"}
 DESCRIPTION_LIMIT = 160
 TITLE_LIMIT = 60  # longer titles truncate in the SERP (claude-seo audit 2026-11-27)
 DEPRECATED_SCHEMA = {"HowTo"}  # Google retired HowTo rich results
@@ -489,9 +489,9 @@ def build_sitemap(root: Path = SITE_ROOT, site: str = SITE) -> str:
             continue
         html = path.read_text(encoding="utf-8", errors="replace")
         rows.append((site + page_url(rel), date_modified(html) or ""))
-    # rss.xml is a discovery file, not an HTML page, but it should be listed beside the pages it covers.
-    if (root / "rss.xml").is_file():
-        rows.append((site + "/rss.xml", rss_sitemap_lastmod(root)))
+    # rss.xml is a discovery file, not an HTML page. It is advertised in robots.txt and linked from
+    # the news page instead: a feed in the sitemap only produces a "Crawled - currently not indexed"
+    # row in Search Console (seen 2026-12-07), because Google will not index a feed as a page.
     rows.sort(key=lambda row: (row[0] != site + "/", row[0]))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
