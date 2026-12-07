@@ -2,8 +2,6 @@
 
 ## What changed
 
-- **First-run tour**: new step "Let AI do one job" explaining bounded AI runs and timezone routines,
-  with an **Open AI runs** button. The intro no longer says "four things" as the tour grew.
 - **Onboarding checklist** (`/owner/onboarding/explore`): two real-use items, `agentruns` and
   `routines`. They mark done only when a row exists in `agent_runs` / `routines`, not on a click.
   Both point at the real Studio tabs and have help articles, so the existing onboarding/menu/help
