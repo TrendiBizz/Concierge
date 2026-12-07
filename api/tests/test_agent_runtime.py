@@ -281,3 +281,19 @@ def test_message_trim_does_not_orphan_a_tool_result():
     trimmed = agent_runtime._trim(messages)
     assert not any(m.get("role") == "tool" for m in trimmed[:1])
     assert len(trimmed) <= agent_runtime.MAX_MESSAGES
+
+
+def test_search_results_are_parsed_and_returned_to_the_model(monkeypatch):
+    html = ('<a class="result__a" href="https://example.test/a">First <b>result</b></a>'
+            '<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.test%2Fb">Second</a>'
+            '<a class="result__a" href="https://example.test/a">Duplicate</a>')
+    assert agent_runtime._parse_search(html) == [
+        ("https://example.test/a", "First result"), ("https://example.test/b", "Second")]
+
+    async def fake_search(query):
+        assert query == "roof repair"
+        return [("https://example.test/a", "First")]
+
+    monkeypatch.setattr(agent_runtime, "_search_web", fake_search)
+    out = asyncio.run(agent_runtime._run_tool("search_web", {"query": "roof repair"}, {}, {}))
+    assert "1. https://example.test/a — First" in out

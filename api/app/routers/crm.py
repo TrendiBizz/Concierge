@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .. import (
     automation, calendar_connection, casetimeline, dashboard, db, demo_data, case_policy, ical, llm,
     owner_ask, owner_auth, portability, public_fetch, quotations, quote_payments, revenue, sales, scoring,
-    sla, tasks, tenants, voice_records,
+    sla, tasks, tenants, undo, voice_records,
 )
 from ..security import require_admin
 
@@ -773,7 +773,23 @@ async def owner_crm_update(lead_id: str, body: LeadUpdate, user: dict = Depends(
         raise HTTPException(404, "Enquiry not found")
     if not exists:
         raise HTTPException(404, "Enquiry not found")
+    fields = ("status", "value_cents", "notes", "lost_reason", "next_action_at")
+    before_row = await db.pool().fetchrow(
+        "SELECT status,value_cents,notes,lost_reason,next_action_at FROM leads WHERE id=$1::uuid AND tenant_id=$2",
+        lead_id, user["tenant_id"])
+    before = {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in dict(before_row).items()}
     updated = await admin_update_lead(lead_id, body)
+    after_row = await db.pool().fetchrow(
+        "SELECT status,value_cents,notes,lost_reason,next_action_at FROM leads WHERE id=$1::uuid AND tenant_id=$2",
+        lead_id, user["tenant_id"])
+    after = {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in dict(after_row).items()}
+    changed = {k for k in fields if before[k] != after[k]}
+    if changed:
+        await undo.push(user["tenant_id"], actor=user.get("email") or "owner",
+                        label="Enquiry: " + ", ".join(sorted(changed)), kind="restore_lead",
+                        payload={"id": lead_id,
+                                 "before": {k: before[k] for k in changed},
+                                 "after": {k: after[k] for k in changed}})
     if body.status:
         await db.pool().execute(
             "UPDATE lead_events SET actor=$2 WHERE lead_id=$1::uuid AND actor='' "

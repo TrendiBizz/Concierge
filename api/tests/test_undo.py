@@ -90,3 +90,30 @@ def test_undo_refuses_when_the_to_do_changed_and_is_tenant_scoped():
             _reset()
             await pool.close()
     asyncio.run(run())
+
+
+def test_job_status_and_lead_status_are_reversible():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+            async with _client(tenant) as c:
+                job = (await c.post("/owner/jobs", json={"title": "Fix tap", "address": "1 High St"})).json()
+                moved = await c.patch(f"/owner/jobs/{job['id']}", json={"status": "in_progress"})
+                assert moved.status_code == 200
+                entries = (await c.get("/owner/undo")).json()["entries"]
+                job_entry = next(e for e in entries if e["kind"] == "restore_job")
+                assert (await c.post(f"/owner/undo/{job_entry['id']}")).status_code == 200
+                assert (await c.get(f"/owner/jobs/{job['id']}")).json()["status"] == "scheduled"
+
+                lead = await pool.fetchval(
+                    "INSERT INTO leads (tenant_id,channel,status) VALUES ($1,'chat','new') RETURNING id", tenant)
+                assert (await c.patch(f"/owner/crm/leads/{lead}", json={"status": "won"})).status_code == 200
+                entries = (await c.get("/owner/undo")).json()["entries"]
+                lead_entry = next(e for e in entries if e["kind"] == "restore_lead")
+                assert (await c.post(f"/owner/undo/{lead_entry['id']}")).status_code == 200
+                assert await pool.fetchval("SELECT status FROM leads WHERE id=$1", lead) == "new"
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())

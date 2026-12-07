@@ -7,8 +7,8 @@ invent a quote or a source, and a plain prompt cannot stop that.
 
 ## What changed
 
-- The `researcher` profile fetches public HTTPS pages and records findings as
-  `claim + source_url + exact quote`.
+- The `researcher` profile can search with `search_web` (DuckDuckGo's no-JS page, no key or paid API),
+  then fetches public HTTPS pages and records findings as `claim + source_url + exact quote`.
 - `record_finding` checks the quote against the fetched page text (whitespace/case normalised). A quote
   that is not on the page is rejected and never stored.
 - A rejected finding cannot silently become a source. At the end the runner appends
@@ -34,7 +34,7 @@ Studio: `tsc -b` + `vite build` pass.
 
 ## Not covered
 
-- No search engine. The model supplies URLs; it does not discover them from a query. That is deliberate
-  (no paid search service and no scraping of a search page).
+- Search is DuckDuckGo's no-JS results page, not a contracted search API. It can rate-limit or change
+  markup; the tool then returns a clear failure and the model can still use URLs it was given.
 - The runner checks quotes, not the truth of the claim. It proves "the page says this", not "this is
   correct".

@@ -134,8 +134,8 @@ export function AgentRuns({token}: {token: string}) {
         ))}
       </VStack>
 
-      <Heading level={3}>Recent AI changes</Heading>
-      <Text size="sm" color="secondary">Only reversible changes appear here. Concierge checks that the target has not changed since the AI made it.</Text>
+      <Heading level={3}>Recent reversible changes</Heading>
+      <Text size="sm" color="secondary">Job, enquiry and AI-created to-do changes that support undo. Concierge checks the record has not changed again before it restores it.</Text>
       {changes.length === 0 ? <Text size="sm" color="secondary">No AI changes recorded yet.</Text> : null}
       <VStack gap={2}>
         {changes.map((c) => (

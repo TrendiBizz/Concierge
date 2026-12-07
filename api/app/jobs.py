@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import db, owner_auth
+from . import db, owner_auth, undo
 
 router = APIRouter(prefix="/owner/jobs", tags=["jobs"])
 STATUSES = ("scheduled", "in_progress", "done", "cancelled")
@@ -24,6 +24,14 @@ MOVES = {"scheduled": ("in_progress", "done", "cancelled"), "in_progress": ("sch
 PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_PHOTO = 4_000_000
 MAX_PHOTOS_PER_JOB = 30
+
+
+def _snap(value):
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, UUID):
+        return str(value)
+    return value
 
 
 def _view(r, photos: int = 0, invoice: dict | None = None) -> dict:
@@ -185,8 +193,16 @@ async def update(job_id: UUID, body: JobPatch, user: dict = Depends(owner_auth.c
         sets.append("done_at=now()" if st == "done" else "done_at=NULL")
     if not sets:
         return _view(cur)
+    touched = set(changes)
+    if st:
+        touched |= {"status", "done_at"}
+    before = {k: _snap(cur[k]) for k in touched}
     r = await db.pool().fetchrow(
         f"UPDATE jobs SET {', '.join(sets)}, updated_at=now() WHERE id=$1 AND tenant_id=$2 RETURNING *", *args)
+    after = {k: _snap(r[k]) for k in touched}
+    await undo.push(user["tenant_id"], actor=user.get("email") or "owner",
+                    label=f"Job {r['number']}: " + ", ".join(sorted(touched)),
+                    kind="restore_job", payload={"job_id": str(job_id), "before": before, "after": after})
     n = await db.pool().fetchval("SELECT count(*) FROM job_photos WHERE job_id=$1", job_id)
     return _view(r, n)
 

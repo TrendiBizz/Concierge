@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+from urllib.parse import parse_qs, quote_plus, urlparse
 import secrets
 import socket
 import time
@@ -30,7 +31,7 @@ log = logging.getLogger("concierge.agent_runtime")
 
 PROFILE_DIR = Path(__file__).parent / "agent_profiles"
 PROFILE_NAME = re.compile(r"^[a-z][a-z0-9_-]{1,31}$")
-TOOL_NAMES = ("business_context", "list_tasks", "create_task", "fetch_url", "record_finding")
+TOOL_NAMES = ("business_context", "list_tasks", "create_task", "fetch_url", "search_web", "record_finding")
 STATUSES = ("queued", "running", "done", "failed", "cancelled")
 LIVE = ("queued", "running")
 MAX_TASK_CHARS = 8000
@@ -154,6 +155,18 @@ def _tool_schemas(profile: dict) -> list[dict]:
                 },
             },
         },
+        "search_web": {
+            "type": "function",
+            "function": {
+                "name": "search_web",
+                "description": "Search the public web and return up to six result URLs with titles. Follow a result with fetch_url before using it.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"query": {"type": "string", "description": "Search words."}},
+                    "required": ["query"],
+                },
+            },
+        },
         "record_finding": {
             "type": "function",
             "function": {
@@ -219,6 +232,47 @@ def _clean_page(html: str) -> str:
     return "\n".join(line for line in lines if line)[:MAX_PAGE_CHARS]
 
 
+def _parse_search(html: str) -> list[tuple[str, str]]:
+    """Extract result URLs/titles from DuckDuckGo's no-JS page (no key, no paid API)."""
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html or "", re.I | re.S):
+        href = html_lib.unescape(m.group(1))
+        if href.startswith("//"):
+            href = "https:" + href
+        parsed = urlparse(href)
+        if parsed.hostname and parsed.hostname.endswith("duckduckgo.com"):
+            if not parsed.path.startswith("/l/"):
+                continue
+            target = parse_qs(parsed.query).get("uddg", [""])[0]
+            if not target:
+                continue
+            href = html_lib.unescape(target)
+        title = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", m.group(2))).split())
+        if href.startswith("https://") and title and href not in seen:
+            seen.add(href)
+            out.append((href, title[:160]))
+    return out[:6]
+
+
+async def _search_web(query: str) -> list[tuple[str, str]]:
+    q = " ".join(str(query or "").split())[:300]
+    if not q:
+        raise ValueError("the search query is empty")
+    url = "https://lite.duckduckgo.com/lite/?q=" + quote_plus(q)
+    parts = public_fetch.validate_public_https_url(url)
+    await public_fetch.public_addresses(parts.hostname)
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=False, verify=True,
+                                 headers={"User-Agent": "Mozilla/5.0"}) as client:
+        response = await public_fetch.PublicClient(client, parts.hostname).get(url)
+    if response.status_code >= 400:
+        raise ValueError(f"the search engine returned HTTP {response.status_code}")
+    results = _parse_search(response.text)
+    if not results:
+        raise ValueError("the search engine returned no results")
+    return results
+
+
 async def _fetch(url: str) -> tuple[str, str]:
     parts = public_fetch.validate_public_https_url(url)
     await public_fetch.public_addresses(parts.hostname)
@@ -253,6 +307,13 @@ async def _run_tool(name: str, args: dict, tenant: dict, checkpoint: dict) -> st
         await undo.push(tenant["id"], actor="agent", label=f"Created to-do: {row['title']}",
                         kind="delete_task", payload={"task_id": row["id"], "title": row["title"]})
         return f"CREATED to-do {row['id']}: {row['title']}"
+    if name == "search_web":
+        try:
+            results = await _search_web(str(args.get("query") or ""))
+        except Exception as e:
+            return f"FAILED to search: {str(e)[:300]}"
+        return "SEARCH RESULTS (fetch a URL before trusting it):\n" + "\n".join(
+            f"{i}. {url} — {title}" for i, (url, title) in enumerate(results, 1))
     if name == "fetch_url":
         url = str(args.get("url") or "").strip()
         if not url:
