@@ -249,3 +249,25 @@ def test_a_run_resumes_from_its_saved_checkpoint():
             _reset()
             await pool.close()
     asyncio.run(run())
+
+
+def test_a_live_lease_blocks_a_second_worker_and_an_expired_one_is_reclaimed():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+            rid = await pool.fetchval(
+                "INSERT INTO agent_runs (tenant_id,profile,title,task,status) VALUES ($1,'general','Lease','x','queued') RETURNING id",
+                tenant)
+            await pool.execute(
+                "UPDATE agent_runs SET lease_owner='other-worker', lease_until=now() + interval '5 minutes' WHERE id=$1", rid)
+            assert await agent_runtime._claim(rid) is None
+            await pool.execute(
+                "UPDATE agent_runs SET lease_until=now() - interval '1 second' WHERE id=$1", rid)
+            claimed = await agent_runtime._claim(rid)
+            assert claimed and claimed["lease_owner"] == agent_runtime.WORKER_ID
+            assert (await agent_runtime._heartbeat(rid))["status"] == "running"
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())

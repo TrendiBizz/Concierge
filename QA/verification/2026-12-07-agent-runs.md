@@ -20,13 +20,14 @@ survive a restart. Long work either died with the request or had to be re-run fr
 
 ```
 api$ TEST_DATABASE_URL=… pytest -q tests/test_agent_runtime.py
-8 passed
+9 passed
 ```
 
 Covers: profile parsing, tenant isolation (other business gets 404), viewer role cannot start,
 tool call creates exactly one to-do and records a step, a fabricated quote is rejected while a real
-one is recorded, cancel changes a live run to cancelled, and a run with a saved checkpoint resumes
-from the prior conversation instead of starting over.
+one is recorded, cancel changes a live run to cancelled, a run with a saved checkpoint resumes from
+the prior conversation instead of starting over, and a live Postgres lease blocks a second worker
+while an expired lease can be reclaimed.
 
 Studio: `tsc -b && vite build` passes; new lazy page builds.
 
@@ -34,4 +35,6 @@ Studio: `tsc -b && vite build` passes; new lazy page builds.
 
 - No web search provider. The researcher fetches pages the model chooses by URL; it does not discover
   URLs itself.
-- A run lives in the API process. A restart resumes it; two API replicas are not coordinated.
+- A run is leased in Postgres for 120 seconds and renewed every round, so several API processes can
+  share the queue. A hard crash leaves a stale lease for up to 120 seconds before another process
+  resumes the run. Five interrupted attempts fail it rather than looping forever.

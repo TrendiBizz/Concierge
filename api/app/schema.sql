@@ -2217,3 +2217,10 @@ CREATE TABLE IF NOT EXISTS undo_log (
     undone_by text NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS undo_log_tenant_idx ON undo_log(tenant_id, created_at DESC);
+
+-- Cross-process leases for agent runs (2026-12-07). A run is owned by one API process at a time;
+-- an expired lease lets another process resume it from the checkpoint after a crash.
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS lease_owner text NOT NULL DEFAULT '';
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS lease_until timestamptz;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS agent_runs_lease_idx ON agent_runs(lease_until) WHERE status IN ('queued','running');

@@ -13,7 +13,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
+import secrets
+import socket
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +39,9 @@ MAX_PAGE_CHARS = 30_000
 MAX_PAGES = 6
 MAX_FINDINGS = 40
 MAX_MESSAGES = 30
+LEASE_SECONDS = 120
+MAX_ATTEMPTS = 5
+WORKER_ID = f"{socket.gethostname()}:{os.getpid()}:{secrets.token_hex(4)}"
 
 _TASKS: dict[str, asyncio.Task] = {}
 
@@ -323,8 +329,9 @@ async def get_run(tenant_id, run_id) -> dict | None:
 
 async def cancel(tenant_id, run_id) -> bool:
     n = await db.pool().execute(
-        "UPDATE agent_runs SET status='cancelled', finished_at=now(), updated_at=now() "
-        "WHERE id=$1 AND tenant_id=$2 AND status IN ('queued','running')", run_id, tenant_id)
+        "UPDATE agent_runs SET status='cancelled', finished_at=now(), updated_at=now(), "
+        "lease_owner='', lease_until=NULL WHERE id=$1 AND tenant_id=$2 AND status IN ('queued','running')",
+        run_id, tenant_id)
     return n.endswith(" 1")
 
 
@@ -366,8 +373,10 @@ def _system_prompt(profile: dict, tenant: dict) -> str:
 
 
 async def _finish(run_id, status: str, *, result: str = "", error: str = "") -> None:
-    await _set(run_id, status=status, result=result[:MAX_RESULT_CHARS], error=error[:2000],
-               finished_at=datetime.now(timezone.utc))
+    await db.pool().execute(
+        "UPDATE agent_runs SET status=$2, result=$3, error=$4, finished_at=$5, updated_at=now(), "
+        "lease_owner='', lease_until=NULL WHERE id=$1",
+        run_id, status, result[:MAX_RESULT_CHARS], error[:2000], datetime.now(timezone.utc))
 
 
 def _research_result(profile: dict, result: str, findings: list[dict]) -> str:
@@ -391,11 +400,39 @@ def _research_result(profile: dict, result: str, findings: list[dict]) -> str:
     return (text + "\n".join(lines)).strip()
 
 
+async def _claim(run_id) -> dict | None:
+    """Take the cross-process lease for a run. Returns the row, or None when another worker owns it."""
+    row = await db.pool().fetchrow(
+        "UPDATE agent_runs SET lease_owner=$2, lease_until=now() + ($3 * interval '1 second'), "
+        "attempts=attempts+1, status='running', updated_at=now() "
+        "WHERE id=$1 AND status IN ('queued','running') "
+        "AND (lease_until IS NULL OR lease_until < now() OR lease_owner=$2) RETURNING *",
+        run_id, WORKER_ID, LEASE_SECONDS)
+    if row is None:
+        return None
+    if int(row["attempts"]) > MAX_ATTEMPTS:
+        await db.pool().execute(
+            "UPDATE agent_runs SET status='failed', error=$2, finished_at=now(), lease_owner='', "
+            "lease_until=NULL WHERE id=$1", run_id,
+            f"stopped after {MAX_ATTEMPTS} interrupted attempts")
+        return None
+    return dict(row)
+
+
+async def _heartbeat(run_id) -> dict | None:
+    """Extend the lease and return the live control fields. None means the lease was lost."""
+    return await db.pool().fetchrow(
+        "UPDATE agent_runs SET lease_until=now() + ($2 * interval '1 second'), updated_at=now() "
+        "WHERE id=$1 AND lease_owner=$3 AND status IN ('queued','running') "
+        "RETURNING status, steer, budget_minutes, budget_rounds",
+        run_id, LEASE_SECONDS, WORKER_ID)
+
+
 async def execute_run(run_id, tenant_id) -> None:
     """Run one job to completion, checkpointing after every model turn. Safe to call twice."""
     try:
-        row = await db.pool().fetchrow("SELECT * FROM agent_runs WHERE id=$1", run_id)
-        if not row or row["status"] in ("done", "failed", "cancelled"):
+        row = await _claim(run_id)
+        if not row:
             return
         tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", tenant_id)
         if not tenant:
@@ -410,7 +447,6 @@ async def execute_run(run_id, tenant_id) -> None:
         messages = list(checkpoint.get("messages") or [])
         if not messages:
             messages = [{"role": "user", "content": row["task"]}]
-        await _set(run_id, status="running")
         started = time.monotonic()
         rounds = int(row["rounds"] or 0)
         seq = int(await db.pool().fetchval("SELECT COALESCE(max(seq),0) FROM agent_steps WHERE run_id=$1", run_id))
@@ -418,7 +454,7 @@ async def execute_run(run_id, tenant_id) -> None:
         schemas = _tool_schemas(profile)
 
         while True:
-            fresh = await db.pool().fetchrow("SELECT status, steer, budget_minutes, budget_rounds FROM agent_runs WHERE id=$1", run_id)
+            fresh = await _heartbeat(run_id)
             if not fresh or fresh["status"] == "cancelled":
                 return
             elapsed = time.monotonic() - started
@@ -494,7 +530,8 @@ async def execute_run(run_id, tenant_id) -> None:
 
 async def resume_pending() -> int:
     rows = await db.pool().fetch(
-        "SELECT id, tenant_id FROM agent_runs WHERE status IN ('queued','running') ORDER BY created_at LIMIT 25")
+        "SELECT id, tenant_id FROM agent_runs WHERE status IN ('queued','running') "
+        "AND (lease_until IS NULL OR lease_until < now()) ORDER BY created_at LIMIT 25")
     for row in rows:
         start(row["id"], row["tenant_id"])
     return len(rows)
