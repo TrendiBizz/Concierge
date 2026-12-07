@@ -16,6 +16,7 @@ from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from . import db
+from . import undo
 
 log = logging.getLogger("concierge.routines")
 
@@ -244,6 +245,8 @@ async def _execute(tenant_id, routine: dict) -> str:
     if action["type"] == "task":
         from . import tasks
         row = await tasks.create(tenant_id, action["title"], action.get("notes") or "", source="routine", kind="manual")
+        await undo.push(tenant_id, actor=f"routine:{routine['name']}", label=f"Created to-do: {row['title']}",
+                        kind="delete_task", payload={"task_id": row["id"], "title": row["title"]})
         return f"created to-do {row['id']}: {row['title']}"
     from . import agent_runtime
     run = await agent_runtime.create_run(tenant_id, action.get("profile") or "general", action["task"],

@@ -74,6 +74,7 @@ def test_tick_fires_once_and_creates_the_to_do():
             assert await pool.fetchval("SELECT count(*) FROM tasks WHERE tenant_id=$1", tenant) == 1
             row = await pool.fetchrow("SELECT next_run_at,last_result FROM routines WHERE id=$1", rid)
             assert row["next_run_at"] is None and "created to-do" in row["last_result"]
+            assert await pool.fetchval("SELECT count(*) FROM undo_log WHERE tenant_id=$1", tenant) == 1
             assert await routines.tick() == 0
         finally:
             _reset()

@@ -21,7 +21,7 @@ from pathlib import Path
 import html as html_lib
 import httpx
 
-from . import db, llm, owner_ask, public_fetch, sales, tasks
+from . import db, llm, owner_ask, public_fetch, sales, tasks, undo
 
 log = logging.getLogger("concierge.agent_runtime")
 
@@ -225,6 +225,8 @@ async def _run_tool(name: str, args: dict, tenant: dict, checkpoint: dict) -> st
             return "REJECTED: title is required"
         row = await tasks.create(tenant["id"], title, str(args.get("notes") or "")[:2000],
                                  source="agent", kind="manual")
+        await undo.push(tenant["id"], actor="agent", label=f"Created to-do: {row['title']}",
+                        kind="delete_task", payload={"task_id": row["id"], "title": row["title"]})
         return f"CREATED to-do {row['id']}: {row['title']}"
     if name == "fetch_url":
         url = str(args.get("url") or "").strip()

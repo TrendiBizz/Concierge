@@ -2202,3 +2202,18 @@ CREATE TABLE IF NOT EXISTS routines (
 );
 CREATE INDEX IF NOT EXISTS routines_due_idx ON routines(next_run_at) WHERE enabled;
 CREATE INDEX IF NOT EXISTS routines_tenant_idx ON routines(tenant_id, created_at DESC);
+
+-- Undo log for changes made by AI runs and routines (2026-12-07). Only reversible, explicitly
+-- supported kinds are recorded; the target row is re-checked before the undo runs.
+CREATE TABLE IF NOT EXISTS undo_log (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    actor text NOT NULL DEFAULT 'agent',
+    label text NOT NULL,
+    kind text NOT NULL,
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    undone_at timestamptz,
+    undone_by text NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS undo_log_tenant_idx ON undo_log(tenant_id, created_at DESC);

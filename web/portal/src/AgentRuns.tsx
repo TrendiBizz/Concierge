@@ -17,6 +17,7 @@ type Run = {
   steps?: Array<{seq: number; kind: string; summary: string}>;
   findings?: Array<{claim: string; url: string; quote: string; verified: boolean}>;
 };
+type Change = {id: string; label: string; kind: string; created_at: string; undone_at: string | null};
 const LIVE = new Set(['queued', 'running']);
 const LABEL: Record<string, string> = {queued: 'Queued', running: 'Running', done: 'Done', failed: 'Failed', cancelled: 'Cancelled'};
 
@@ -30,15 +31,18 @@ export function AgentRuns({token}: {token: string}) {
   const [open, setOpen] = useState('');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [changes, setChanges] = useState<Change[]>([]);
 
   async function load() {
     try {
-      const [p, r] = await Promise.all([
+      const [p, r, u] = await Promise.all([
         api('/owner/agent-runs/profiles') as Promise<{profiles: Profile[]}>,
         api('/owner/agent-runs') as Promise<{runs: Run[]}>,
+        api('/owner/undo') as Promise<{entries: Change[]}>,
       ]);
       setProfiles(p.profiles);
       setRuns(r.runs);
+      setChanges(u.entries);
       if (open) {
         const one = await api(`/owner/agent-runs/${open}`) as Run;
         setRuns((cur) => cur.map((x) => x.id === one.id ? one : x));
@@ -65,6 +69,10 @@ export function AgentRuns({token}: {token: string}) {
   async function cancel(id: string) {
     try { await api(`/owner/agent-runs/${id}/cancel`, 'POST'); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not cancel'); }
+  }
+  async function undoChange(id: string) {
+    try { await api(`/owner/undo/${id}`, 'POST'); setStatus('Change undone.'); await load(); }
+    catch (e) { setStatus(e instanceof Error ? e.message : 'Could not undo that change'); }
   }
   async function show(id: string) {
     if (open === id) { setOpen(''); return; }
@@ -123,6 +131,18 @@ export function AgentRuns({token}: {token: string}) {
               </VStack>
             ) : r.result ? <Text size="sm" color="secondary">{r.result.slice(0, 240)}{r.result.length > 240 ? '…' : ''}</Text> : null}
           </div>
+        ))}
+      </VStack>
+
+      <Heading level={3}>Recent AI changes</Heading>
+      <Text size="sm" color="secondary">Only reversible changes appear here. Concierge checks that the target has not changed since the AI made it.</Text>
+      {changes.length === 0 ? <Text size="sm" color="secondary">No AI changes recorded yet.</Text> : null}
+      <VStack gap={2}>
+        {changes.map((c) => (
+          <HStack key={c.id} gap={2} style={{justifyContent: 'space-between', flexWrap: 'wrap'}}>
+            <Text size="sm">{c.label}{c.undone_at ? ' · undone' : ''}</Text>
+            {!c.undone_at ? <Button label="Undo" variant="secondary" onClick={() => void undoChange(c.id)} /> : null}
+          </HStack>
         ))}
       </VStack>
     </Card>

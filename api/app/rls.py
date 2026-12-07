@@ -94,6 +94,7 @@ TENANT_RLS_TABLES: tuple[str, ...] = (
     "agent_runs",
     "agent_steps",
     "routines",
+    "undo_log",
 )
 
 

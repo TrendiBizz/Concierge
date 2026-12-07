@@ -242,6 +242,7 @@ async def lifespan(_: FastAPI):
 
 from .routers import agent_runs as agent_runs_router
 from .routers import routines as routines_router
+from .routers import undo as undo_router
 app = FastAPI(title="Website AI Concierge", lifespan=lifespan)
 app.add_middleware(RequestTelemetry)
 
@@ -274,6 +275,7 @@ app.include_router(contracts.router)
 app.include_router(jobs.router)
 app.include_router(agent_runs_router.router)
 app.include_router(routines_router.router)
+app.include_router(undo_router.router)
 app.include_router(agency.router)
 app.include_router(starter_packs.router)
 app.include_router(accounting.router)
