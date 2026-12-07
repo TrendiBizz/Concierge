@@ -18,6 +18,15 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 2. Outstanding
 
+### Agent ops follow-ups
+
+- Agent-run and routine workers live in one API process. A restart resumes queued/running runs from
+  their checkpoint, but two API replicas are not coordinated (the routine claim is compare-and-set;
+  the run worker is not).
+- Research has no search provider: the model must supply public URLs. Quote checking is real; it
+  proves the page says it, not that the claim is true.
+- Undo covers AI-created to-dos only. CRM field edits and job status changes are not in the log.
+
 ### Blocked / needs Jo
 
 0. **Pukeko — one unanswered question (asked 2026-12-02).** Does "code for Pukeko" mean
@@ -94,6 +103,9 @@ DeepSeek-only picker. Each has cause/fix/proof in `QA/verification/2026-12-04-*.
 
 ### 2026-12-07
 
+- Agent ops shipped from `feat/agent-runtime-routines-research` (`41ee4c00`, merged to `main`):
+  durable AI runs, routines, quote-checked research and undo for AI to-dos. Deployed; verify exit 0,
+  seo-gate PASS. Suite **2234 passed, 19 skipped**. QA: `QA/verification/2026-12-07-agent-*.md`, `-routines.md`, `-research-verified.md`, `-undo-trust.md`.
 - Full suite green on `ef8e68d`: **2221 passed, 19 skipped, 179 s**, no hang. The old
   "hang at 93%" was the test Postgres cluster sitting in `/tmp` when midnight cleanup
   removed `PG_VERSION`/`postmaster.pid`; the default `~/work-staging/pgdata-concierge-test`
@@ -102,15 +114,11 @@ DeepSeek-only picker. Each has cause/fix/proof in `QA/verification/2026-12-04-*.
   `main` (`8367c01`) and pushed. Deployed Studio only; API app unchanged.
 - `verify-deploy.sh` exit 0 (`OK: repo and box agree`); `seo-gate.sh` `PASS=22 FAIL=0`,
   `GATE RESULT: PASS`.
-- Live browser: `/studio` 200 with new bundle `index-Cfm20A0m.js`; Home, Contacts, Bookings,
-  Jobs, Pipeline, Quotes, Agency, Starter packs, Customise and sidebar `More` all loaded
-  without errors. `/portal/*` and `/quote/*` now reach FastAPI (JSON 404 for an unknown
-  slug/token, not the static site's 404).
 - Proof: `QA/verification/2026-12-07-crm-roadmap-deploy.md`.
 
 ## 4. Next action
 
-Jo: open a **new** Chief chat (old one poisoned) and restart T3 Code (Antigravity provider).
-Then sign into LinkedIn, connect page 147051434 (item 3) and publish the Bordeaux draft. Waiting
-on Pukeko (item 0) and the voice mic test + spend approval (item 5). If Jo is away, item 6
-(hero/mobile) needs no accounts.
+Open Studio -> **AI runs**, start a General run with a real task, and check the steps + result.
+Then create one **Routine** (weekly to-do) and confirm it appears with a next-run time. The first
+LLM run is unproven: tests use a fake model. Still waiting on Pukeko (item 0),
+the voice mic test + spend approval (item 5), and the LinkedIn page connection (item 3).
