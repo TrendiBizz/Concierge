@@ -12,6 +12,10 @@ router = APIRouter(prefix="/owner/onboarding", tags=["onboarding"])
 
 # key, label, why it helps, Studio tab, SQL that is true (non-zero) once this business has used it, {args: tenant_id}
 FEATURES = [
+    ("agentruns", "AI runs", "Give Concierge one bounded job, see every step, stop it, and undo a to-do it made.",
+     "agentruns", "SELECT count(*) FROM agent_runs WHERE tenant_id=$1"),
+    ("routines", "Scheduled routines", "To-dos and AI runs that happen on a weekly, monthly or interval schedule in your timezone.",
+     "routines", "SELECT count(*) FROM routines WHERE tenant_id=$1"),
     ("workflows", "Automatic follow-ups", "Texts, emails and to-dos that happen on their own when an enquiry, booking, missed call or accepted quote arrives.",
      "workflows", "SELECT count(*) FROM workflows WHERE tenant_id=$1"),
     ("reviews", "Review replies", "Collect reviews, get AI-drafted replies, and show the best on your website.",

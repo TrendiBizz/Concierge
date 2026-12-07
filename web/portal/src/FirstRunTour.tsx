@@ -11,12 +11,13 @@ import {VStack} from '@astryxdesign/core/VStack';
 // marks it done. "Guide" in the top bar and the Setup tab (7-stage hub) stay the reference.
 const KEY = 'concierge.tour';
 
-type Step = {title: string; body: string; action?: {label: string; run: 'alerts' | 'setup'}};
+type Step = {title: string; body: string; action?: {label: string; run: 'alerts' | 'setup' | 'agentruns'}};
 
 const STEPS: Step[] = [
-  {title: 'Welcome to your Studio', body: 'This takes about a minute. Tap Next and we will walk you through the four things worth knowing. You can skip any time, and the Help button at the top has a checklist and answers.'},
+  {title: 'Welcome to your Studio', body: 'This takes about a minute. Tap Next and we will walk you through the few things worth knowing. You can skip any time, and the Help button at the top has a checklist and answers.'},
   {title: 'Turn on alerts', body: 'Alerts buzz your phone the moment a customer messages, so you can step in or just watch. Tap the button below and allow notifications when your phone asks.', action: {label: 'Turn on alerts', run: 'alerts'}},
   {title: 'Where your customers land', body: 'Inbox holds every chat, text and call. Enquiries lists each new customer with their name and number filled in. Quotes holds the prices Concierge drafts for you to approve. Open the menu to move between them.'},
+  {title: 'Let AI do one job', body: 'AI runs give Concierge one bounded job, save each step, and stop at its budget. Routines put a to-do or an AI run on a schedule in your timezone. Open AI runs to try one.', action: {label: 'Open AI runs', run: 'agentruns'}},
   {title: 'Pause everything', body: 'The Pause everything card on Home is your one big switch. Tap it and Concierge stops answering customers until you turn it back on. Use it when you want to reply yourself.'},
   {title: 'Finish setting up', body: 'Setup is seven short stages: your business details, what Concierge may say, your channels, then a test. Your progress saves, so you can stop and come back from any device.', action: {label: 'Open Setup', run: 'setup'}},
 ];
@@ -81,7 +82,7 @@ export function FirstRunTour({token, enableAlerts, goto}: {token: string; enable
             <Button label={cur.action.label} variant="secondary" onClick={() => {
               if (cur.action!.run === 'alerts') {
                 void enableAlerts().then((ok) => setNote(ok ? 'Alerts are on.' : 'Alerts did not turn on. On iPhone, open the app from the Home Screen icon, then try again. You can skip this.'));
-              } else { finish(); goto('setup'); }
+              } else { finish(); goto(cur.action!.run === 'setup' ? 'setup' : 'agentruns'); }
             }} />
           ) : null}
           {note ? <p role="status" style={{margin: 0, fontSize: 14, color: '#93c5fd'}}>{note}</p> : null}

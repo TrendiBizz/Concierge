@@ -271,3 +271,13 @@ def test_a_live_lease_blocks_a_second_worker_and_an_expired_one_is_reclaimed():
             _reset()
             await pool.close()
     asyncio.run(run())
+
+
+def test_message_trim_does_not_orphan_a_tool_result():
+    call = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function",
+                                                                "function": {"name": "list_tasks", "arguments": "{}"}}]}
+    messages = [{"role": "user", "content": "start"}, call] + [{"role": "tool", "tool_call_id": "c1", "content": "ok"}]
+    messages += [{"role": "assistant", "content": str(i)} for i in range(40)]
+    trimmed = agent_runtime._trim(messages)
+    assert not any(m.get("role") == "tool" for m in trimmed[:1])
+    assert len(trimmed) <= agent_runtime.MAX_MESSAGES

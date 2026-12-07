@@ -179,6 +179,25 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").replace("\u00a0", " ")).strip().lower()
 
 
+def _trim(messages: list[dict]) -> list[dict]:
+    """Keep the recent turns without orphaning a tool result from its assistant call."""
+    keep = list(messages[-MAX_MESSAGES:])
+    while keep and keep[0].get("role") == "tool":
+        keep.pop(0)
+    # An assistant tool call whose results were cut away is invalid on the next request.
+    i = 0
+    while i < len(keep):
+        m = keep[i]
+        if m.get("role") == "assistant" and m.get("tool_calls"):
+            wanted = {c.get("id") for c in m["tool_calls"]}
+            got = {x.get("tool_call_id") for x in keep[i + 1:] if x.get("role") == "tool"}
+            if not wanted <= got:
+                del keep[i]
+                continue
+        i += 1
+    return keep
+
+
 def _load_checkpoint(value) -> dict:
     if isinstance(value, dict):
         return value
@@ -488,7 +507,7 @@ async def execute_run(run_id, tenant_id) -> None:
             if not calls:
                 await db.pool().execute(
                     "UPDATE agent_runs SET checkpoint=$2, rounds=$3, used_seconds=$4 WHERE id=$1",
-                    run_id, json.dumps({"messages": messages[-MAX_MESSAGES:], "pages": checkpoint.get("pages", {}),
+                    run_id, json.dumps({"messages": _trim(messages), "pages": checkpoint.get("pages", {}),
                                         "findings": checkpoint.get("findings", [])}), rounds, used)
                 result = _research_result(profile, reply.content or "Finished without a written result.",
                                           checkpoint.get("findings") or [])
@@ -505,7 +524,7 @@ async def execute_run(run_id, tenant_id) -> None:
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
                 await _step(run_id, tenant_id, seq, "tool", f"{name}: {output[:120]}", {"name": name,
                                                                                         "arguments": args})
-            messages = messages[-MAX_MESSAGES:]
+            messages = _trim(messages)
             await db.pool().execute(
                 "UPDATE agent_runs SET checkpoint=$2, rounds=$3, used_seconds=$4 WHERE id=$1",
                 run_id, json.dumps({"messages": messages, "pages": checkpoint.get("pages", {}),
@@ -514,7 +533,7 @@ async def execute_run(run_id, tenant_id) -> None:
         # Budget spent: one last answer with no tools, from what has been gathered.
         try:
             messages.append({"role": "user", "content": "The budget is spent. Write the final result now, with no tool call."})
-            reply = await llm.complete([{"role": "system", "content": system}] + messages[-MAX_MESSAGES:],
+            reply = await llm.complete([{"role": "system", "content": system}] + _trim(messages),
                                        temperature=0.2, max_tokens=1200)
             result = _research_result(profile, reply.content or "Stopped at the budget without a written result.",
                                       checkpoint.get("findings") or [])

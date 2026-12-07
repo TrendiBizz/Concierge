@@ -23,7 +23,7 @@ function when(r: Routine) {
   const t = r.trigger as {type?: string; time?: string; days?: number[]; minutes?: number; day?: number; at?: string};
   if (t.type === 'weekly') return `Every ${(t.days || []).map((d) => DAY_LABEL[d - 1]).join(', ') || 'day'} at ${t.time}`;
   if (t.type === 'monthly') return `Day ${t.day || 1} at ${t.time}`;
-  if (t.type === 'interval') return `Every ${t.minutes || 30} min, ${t.time || ''}`;
+  if (t.type === 'interval') return `Every ${t.minutes || 30} min, ${(t as {start?: string}).start || '08:00'}–${(t as {end?: string}).end || '17:00'}`;
   if (t.type === 'once') return `Once at ${t.at}`;
   return String(t.type || '');
 }
@@ -38,6 +38,8 @@ export function Routines({token}: {token: string}) {
   const [days, setDays] = useState('1,2,3,4,5');
   const [monthDay, setMonthDay] = useState('1');
   const [minutes, setMinutes] = useState('30');
+  const [windowStart, setWindowStart] = useState('08:00');
+  const [windowEnd, setWindowEnd] = useState('17:00');
   const [kind, setKind] = useState<'task' | 'agent_run'>('task');
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -89,7 +91,12 @@ export function Routines({token}: {token: string}) {
         <HStack gap={2} style={{flexWrap: 'wrap'}}>
           {FREQ.map((f) => <Button key={f} label={f[0].toUpperCase() + f.slice(1)} variant={freq === f ? 'primary' : 'secondary'} onClick={() => setFreq(f)} />)}
         </HStack>
-        <TextInput label="Time (HH:MM)" value={time} onChange={setTime} />
+        {freq === 'interval' ? (
+          <HStack gap={2}>
+            <TextInput label="Window start (HH:MM)" value={windowStart} onChange={setWindowStart} />
+            <TextInput label="Window end (HH:MM)" value={windowEnd} onChange={setWindowEnd} />
+          </HStack>
+        ) : <TextInput label="Time (HH:MM)" value={time} onChange={setTime} />}
         {freq === 'weekly' ? <TextInput label="Days (1=Mon … 7=Sun)" value={days} onChange={setDays} /> : null}
         {freq === 'monthly' ? <TextInput label="Day of month" value={monthDay} onChange={setMonthDay} /> : null}
         {freq === 'interval' ? <TextInput label="Every N minutes (working hours)" value={minutes} onChange={setMinutes} /> : null}
