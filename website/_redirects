@@ -42,15 +42,41 @@
 /how-does-an-ai-receptionist-work.html /how-does-an-ai-office-work 301
 
 # Removed pages: 410 Gone (served with the 404 page body). Removed 20 Nov 2026.
-/trendi-vs-smith-ai /404.html 410
-/trendi-vs-smith-ai/ /404.html 410
-/trendi-vs-smith-ai.html /404.html 410
-/trendi-vs-goodcall /404.html 410
-/trendi-vs-goodcall/ /404.html 410
-/trendi-vs-goodcall.html /404.html 410
-/trendi-vs-upfirst /404.html 410
-/trendi-vs-upfirst/ /404.html 410
-/trendi-vs-upfirst.html /404.html 410
+# 2026-12-07: these three had 410 but their replacement pages exist - 301 keeps the link equity.
+/trendi-vs-smith-ai /smith-ai-alternative 301
+/trendi-vs-smith-ai/ /smith-ai-alternative 301
+/trendi-vs-smith-ai.html /smith-ai-alternative 301
+/trendi-vs-goodcall /goodcall-alternative 301
+/trendi-vs-goodcall/ /goodcall-alternative 301
+/trendi-vs-goodcall.html /goodcall-alternative 301
+/trendi-vs-upfirst /best-ai-office 301
+/trendi-vs-upfirst/ /best-ai-office 301
+/trendi-vs-upfirst.html /best-ai-office 301
 /ai-office-nz /ai-office 301
 /ai-office-nz/ /ai-office 301
 /ai-office-nz.html /ai-office 301
+/nz-ai-seo.html /ai-seo-services 301
+
+# News desk: legacy URL shapes (old site / renamed slugs) -> one canonical URL per article.
+/news.html /news 301
+/newsroom /news 301
+/newsroom/ /news 301
+/blog /news 301
+/blog/ /news 301
+/news/1password-breach-2026 /news/1password-breach-what-to-do 301
+/news/1password-breach-2026/ /news/1password-breach-what-to-do 301
+/news/boston-scientific-vishing /news/boston-scientific-vishing-2026 301
+/news/boston-scientific-vishing/ /news/boston-scientific-vishing-2026 301
+/news/securing-the-ai-stack /news 301
+/news/securing-the-ai-stack/ /news 301
+/news/securing-the-ai-stack.html /news 301
+
+# Sitemap and feed aliases search engines keep retrying -> the real files.
+/sitemap_index.xml /sitemap.xml 301
+/sitemap_index.xml/ /sitemap.xml 301
+/sitemaps.xml /sitemap.xml 301
+/sitemap.txt /sitemap.xml 301
+/sitemap.xml.gz /sitemap.xml 301
+/sitemap/sitemap-index.xml /sitemap.xml 301
+/rss.xml.html /rss.xml 301
+/llms.txt.html /llms.txt 301
