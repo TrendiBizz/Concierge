@@ -39,7 +39,7 @@ MAX_PAGE_CHARS = 30_000
 MAX_PAGES = 6
 MAX_FINDINGS = 40
 MAX_MESSAGES = 30
-LEASE_SECONDS = 120
+LEASE_SECONDS = 300
 MAX_ATTEMPTS = 5
 WORKER_ID = f"{socket.gethostname()}:{os.getpid()}:{secrets.token_hex(4)}"
 
@@ -472,6 +472,9 @@ async def execute_run(run_id, tenant_id) -> None:
             except Exception as e:
                 log.warning("Agent run %s model call failed: %s", run_id, e)
                 await _finish(run_id, "failed", error=f"model call failed: {str(e)[:300]}")
+                return
+            live = await _heartbeat(run_id)
+            if not live or live["status"] == "cancelled":
                 return
             rounds += 1
             used = time.monotonic() - started

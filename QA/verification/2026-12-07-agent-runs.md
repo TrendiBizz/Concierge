@@ -35,6 +35,6 @@ Studio: `tsc -b && vite build` passes; new lazy page builds.
 
 - No web search provider. The researcher fetches pages the model chooses by URL; it does not discover
   URLs itself.
-- A run is leased in Postgres for 120 seconds and renewed every round, so several API processes can
-  share the queue. A hard crash leaves a stale lease for up to 120 seconds before another process
+- A run is leased in Postgres for 300 seconds and renewed every round, so several API processes can
+  share the queue. A hard crash leaves a stale lease for up to 300 seconds before another process
   resumes the run. Five interrupted attempts fail it rather than looping forever.
