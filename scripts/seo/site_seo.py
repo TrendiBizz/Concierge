@@ -489,9 +489,10 @@ def build_sitemap(root: Path = SITE_ROOT, site: str = SITE) -> str:
             continue
         html = path.read_text(encoding="utf-8", errors="replace")
         rows.append((site + page_url(rel), date_modified(html) or ""))
-    # rss.xml is a discovery file, not an HTML page. It is advertised in robots.txt and linked from
-    # the news page instead: a feed in the sitemap only produces a "Crawled - currently not indexed"
-    # row in Search Console (seen 2026-12-07), because Google will not index a feed as a page.
+    # rss.xml is a discovery file, not an HTML page. Every page already advertises it with a
+    # <link rel="alternate" type="application/rss+xml">, which is how feed readers and search engines
+    # find it: listing it in the sitemap only produces a "Crawled - currently not indexed" row in
+    # Search Console (seen 2026-12-07), because Google will not index a feed as a page.
     rows.sort(key=lambda row: (row[0] != site + "/", row[0]))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
