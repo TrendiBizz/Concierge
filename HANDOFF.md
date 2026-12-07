@@ -22,9 +22,10 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 - Agent runs are leased in Postgres (300 s, heartbeat every round); a hard crash delays another
   worker by up to 300 s. Routines use a compare-and-set claim. Five interrupted attempts fail a run.
-- Research has no search provider: the model must supply public URLs. Quote checking is real; it
+- Research searches DuckDuckGo's no-JS page (no key, no paid API); it can rate-limit. Quote checking
   proves the page says it, not that the claim is true.
-- Undo covers AI-created to-dos only. CRM field edits and job status changes are not in the log.
+- Undo covers AI-created to-dos, job fields/status and enquiry fields/status. Photos, sends and
+  invoices are not reversed.
 
 ### Blocked / needs Jo
 
