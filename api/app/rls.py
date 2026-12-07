@@ -91,6 +91,8 @@ TENANT_RLS_TABLES: tuple[str, ...] = (
     "gift_card_ledger",
     "whatsapp_outbound",
     "tenant_addons",
+    "agent_runs",
+    "agent_steps",
 )
 
 

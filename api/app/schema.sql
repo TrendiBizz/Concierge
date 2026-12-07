@@ -2146,3 +2146,39 @@ CREATE TABLE IF NOT EXISTS agency_clients (
 );
 ALTER TABLE tenant_users ADD COLUMN IF NOT EXISTS delegated_agency uuid REFERENCES agencies(id) ON DELETE CASCADE;
 ALTER TABLE tenant_sessions ADD COLUMN IF NOT EXISTS delegated_by uuid REFERENCES tenant_users(id) ON DELETE CASCADE;
+
+-- Durable agent runs (2026-12-07): resumable, budgeted AI work with role profiles.
+CREATE TABLE IF NOT EXISTS agent_runs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    profile text NOT NULL,
+    title text NOT NULL,
+    task text NOT NULL,
+    status text NOT NULL DEFAULT 'queued',
+    budget_minutes integer NOT NULL DEFAULT 10,
+    budget_rounds integer NOT NULL DEFAULT 20,
+    used_seconds double precision NOT NULL DEFAULT 0,
+    rounds integer NOT NULL DEFAULT 0,
+    checkpoint jsonb NOT NULL DEFAULT '{}'::jsonb,
+    result text NOT NULL DEFAULT '',
+    error text NOT NULL DEFAULT '',
+    steer text NOT NULL DEFAULT '',
+    created_by uuid,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    finished_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS agent_runs_tenant_idx ON agent_runs(tenant_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS agent_runs_live_idx ON agent_runs(status) WHERE status IN ('queued','running');
+
+CREATE TABLE IF NOT EXISTS agent_steps (
+    id bigserial PRIMARY KEY,
+    tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    run_id uuid NOT NULL REFERENCES agent_runs(id) ON DELETE CASCADE,
+    seq integer NOT NULL,
+    kind text NOT NULL,
+    summary text NOT NULL DEFAULT '',
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agent_steps_run_idx ON agent_steps(run_id, seq);

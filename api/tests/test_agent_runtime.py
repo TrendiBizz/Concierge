@@ -1,0 +1,153 @@
+"""Agent runs: profiles, durable checkpoints, tool allowlist, quote verification, tenant isolation."""
+import asyncio
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from app import agent_runtime
+from tests.test_crm_owner_tools import DSN, _client, _pool, _reset, _tenant
+
+pytestmark = pytest.mark.skipif(not DSN, reason="needs TEST_DATABASE_URL (a real Postgres)")
+
+
+@pytest.fixture(autouse=True)
+def _restore_llm(monkeypatch):
+    """Each test replaces llm.complete; restore the real one for every other test file."""
+    monkeypatch.setattr(agent_runtime.llm, "complete", agent_runtime.llm.complete)
+
+
+class Reply:
+    def __init__(self, content="", calls=None):
+        self.content = content
+        self.tool_calls = calls or []
+
+
+class Call:
+    def __init__(self, name, arguments, cid="call-1"):
+        self.id = cid
+        self.function = SimpleNamespace(name=name, arguments=json.dumps(arguments))
+
+
+async def _wait(pool, run_id, timeout=5.0):
+    for _ in range(100):
+        row = await pool.fetchrow("SELECT status, result, error FROM agent_runs WHERE id=$1", run_id)
+        if row["status"] in ("done", "failed", "cancelled"):
+            return row
+        await asyncio.sleep(0.05)
+    raise AssertionError(f"run {run_id} did not finish")
+
+
+def test_profile_parser_rejects_unknown_tools_and_bad_name():
+    good = "---\nname: helper\ntools: business_context, create_task\nminutes: 5\nrounds: 4\n---\nDo it."
+    p = agent_runtime.parse_profile(good)
+    assert p["tools"] == ["business_context", "create_task"] and p["minutes"] == 5
+    with pytest.raises(ValueError):
+        agent_runtime.parse_profile(good.replace("create_task", "run_shell"))
+    with pytest.raises(ValueError):
+        agent_runtime.parse_profile(good.replace("helper", "Bad Name"))
+
+
+def test_run_is_tenant_scoped_and_writes_the_final_result():
+    async def run():
+        pool = await _pool()
+        try:
+            mine, theirs = await _tenant("acme", "pk1"), await _tenant("other", "pk2")
+            seen = {}
+
+            async def fake(messages, **kwargs):
+                seen["messages"] = messages
+                return Reply("Final answer from the agent.")
+
+            agent_runtime.llm.complete = fake
+            async with _client(mine) as c:
+                profiles = (await c.get("/owner/agent-runs/profiles")).json()["profiles"]
+                assert {p["name"] for p in profiles} >= {"general", "researcher", "quote_chaser"}
+                created = await c.post("/owner/agent-runs", json={"task": "Summarise the week", "profile": "general", "rounds": 3})
+                assert created.status_code == 200, created.text
+                rid = created.json()["run"]["id"]
+                row = await _wait(pool, rid)
+                assert row["status"] == "done" and row["result"] == "Final answer from the agent."
+                detail = (await c.get(f"/owner/agent-runs/{rid}")).json()
+                assert detail["profile"] == "general" and detail["rounds"] == 1 and "checkpoint" not in detail
+            async with _client(theirs, "owner@other.test") as c:
+                assert (await c.get(f"/owner/agent-runs/{rid}")).status_code == 404
+                assert (await c.post(f"/owner/agent-runs/{rid}/cancel")).status_code == 404
+            async with _client(mine, role="viewer") as c:
+                assert (await c.get("/owner/agent-runs")).status_code == 200
+                assert (await c.post("/owner/agent-runs", json={"task": "x"})).status_code == 403
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
+
+
+def test_tool_call_creates_one_to_do_and_is_recorded_as_a_step():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+            calls = []
+
+            async def fake(messages, **kwargs):
+                calls.append(messages)
+                if len(calls) == 1:
+                    return Reply("", [Call("create_task", {"title": "Call the customer", "notes": "quote 42"})])
+                return Reply("Created the follow-up.")
+
+            agent_runtime.llm.complete = fake
+            async with _client(tenant) as c:
+                rid = (await c.post("/owner/agent-runs", json={"task": "Make the follow-up", "profile": "general"})).json()["run"]["id"]
+                row = await _wait(pool, rid)
+                assert row["status"] == "done" and row["result"] == "Created the follow-up."
+                assert await pool.fetchval("SELECT count(*) FROM tasks WHERE tenant_id=$1", tenant) == 1
+                step = await pool.fetchrow("SELECT kind, summary, payload FROM agent_steps WHERE run_id=$1", rid)
+                assert step["kind"] == "tool" and json.loads(step["payload"])["name"] == "create_task"
+                assert any(m.get("role") == "tool" and "CREATED to-do" in m.get("content", "") for m in calls[-1])
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
+
+
+def test_quote_verification_rejects_a_fabricated_quote_and_accepts_a_real_one():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+            checkpoint = {"pages": {"https://example.test/page": "The council requires a permit for this work."}}
+            tenant_row = dict(await pool.fetchrow("SELECT * FROM tenants WHERE id=$1", tenant))
+            bad = await agent_runtime._run_tool(
+                "record_finding", {"claim": "A permit is required", "source_url": "https://example.test/page",
+                                   "quote": "No permit is needed"}, tenant_row, checkpoint)
+            assert bad.startswith("REJECTED") and not checkpoint.get("findings")
+            good = await agent_runtime._run_tool(
+                "record_finding", {"claim": "A permit is required", "source_url": "https://example.test/page",
+                                   "quote": "council requires a permit"}, tenant_row, checkpoint)
+            assert good.startswith("RECORDED") and checkpoint["findings"][0]["verified"] is True
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
+
+
+def test_cancel_stops_a_queued_run():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+
+            async def slow(messages, **kwargs):
+                await asyncio.sleep(30)
+                return Reply("late")
+
+            agent_runtime.llm.complete = slow
+            async with _client(tenant) as c:
+                rid = (await c.post("/owner/agent-runs", json={"task": "long job"})).json()["run"]["id"]
+                assert (await c.post(f"/owner/agent-runs/{rid}/cancel")).status_code == 200
+                row = await _wait(pool, rid)
+                assert row["status"] == "cancelled"
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
