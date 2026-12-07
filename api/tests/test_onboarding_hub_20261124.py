@@ -159,7 +159,7 @@ def test_auto_configure_shows_a_spinner_and_a_live_counter_while_it_runs():
     """
     hub = (REPO_ROOT / "web/portal/src/OnboardingHub.tsx").read_text(encoding="utf-8")
     css = (REPO_ROOT / "web/portal/src/shell.css").read_text(encoding="utf-8")
-    assert hub.count('className="c-spinner"') == 3, "each busy button needs one spinner"
+    assert hub.count('className="c-spinner"') == 4, "each busy button needs one spinner"
     assert "busy === 'configure'" in hub and "busy === 'save'" in hub and "busy === 'verify'" in hub
     assert "Configuring…{elapsed > 0 ? ` ${elapsed}s` : ''}" in hub, "no visible sign of progress"
     assert "@keyframes c-spin" in css and "c-spinner" in css

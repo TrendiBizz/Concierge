@@ -951,29 +951,128 @@ async def suggest(website: str) -> dict:
     }
 
 
+def _csp_blocks_widget(csp_header: str, widget_host: str = "chat.trendibizz.com") -> list[str]:
+    """Return directives in a Content-Security-Policy header that would block the widget."""
+    if not csp_header:
+        return []
+    directives: dict[str, list[str]] = {}
+    for raw in csp_header.split(";"):
+        parts = raw.strip().split()
+        if not parts:
+            continue
+        directives[parts[0].lower()] = [p.lower() for p in parts[1:]]
+
+    def allows(sources: list[str]) -> bool:
+        for src in sources:
+            if src in ("*", "https:", "https://*"):
+                return True
+            clean = src.removeprefix("https://").removeprefix("http://").split("/", 1)[0]
+            if clean == widget_host or (clean.startswith("*.") and widget_host.endswith(clean[1:])):
+                return True
+        return False
+
+    blocked: list[str] = []
+    default_src = directives.get("default-src")
+    for directive in ("script-src", "connect-src"):
+        sources = directives.get(directive, default_src)
+        if sources is not None and not allows(sources):
+            blocked.append(directive)
+    return blocked
+
+
+async def _fetch_page_with_headers(client, url: str) -> tuple[str, dict[str, str]]:
+    if client is None or not hasattr(client, "get"):
+        return await _fetch_page(client, url), {}
+    response = await client.get(url)
+    if response.status_code != 200:
+        raise ValueError("That website did not answer with a page we can read")
+    if len(response.content) > MAX_HTML_BYTES:
+        raise ValueError("That page is too large to read")
+    headers = {k.lower(): v for k, v in response.headers.items()}
+    return response.text, headers
+
+
 async def check_install(site_url: str, public_key: str) -> dict:
     """Whether the chat widget is actually on the customer's live page.
 
-    Read through the same public-only path as the brand read. This proves the
-    snippet is present and names this business's key; it does not prove a
-    visitor sees the bubble, and it says so rather than implying more.
+    Checks apex and www. fallback, retries once with a cache-busting query string if the first
+    read misses the snippet, and inspects Content-Security-Policy headers so CSP blocks are
+    surfaced instead of hidden behind a false green check.
     """
+    import time  # noqa: PLC0415
+
     url = normalise_site(site_url)
     if not public_key:
         raise ValueError("This business has no chat key yet.")
-    async with _public_client(url) as client:
-        html = await _fetch_page(client, url)
-    has_script = bool(re.search(r'src\s*=\s*["\'][^"\']*widget\.js', html, re.I))
-    has_key = public_key in html
-    found = has_script and has_key
-    if found:
+
+    candidates = [url]
+    parts = urlsplit(url)
+    if parts.hostname and not parts.hostname.startswith("www."):
+        candidates.append(f"https://www.{parts.hostname}{parts.path or '/'}")
+
+    html = ""
+    headers: dict[str, str] = {}
+    checked_url = url
+    last_err: Exception | None = None
+    for candidate in candidates:
+        try:
+            async with _public_client(candidate) as client:
+                html, headers = await _fetch_page_with_headers(client, candidate)
+            checked_url = candidate
+            last_err = None
+            break
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+    if last_err is not None:
+        raise last_err
+
+    def _scan_html(text: str) -> tuple[bool, bool]:
+        s = bool(re.search(r'src\s*=\s*["\'][^"\']*widget\.js', text, re.I))
+        k = public_key in text
+        return s, k
+
+    has_script, has_key = _scan_html(html)
+    cache_stale = False
+    if not (has_script and has_key):
+        sep = "&" if "?" in checked_url else "?"
+        bust_url = f"{checked_url}{sep}_tc={int(time.time())}"
+        try:
+            async with _public_client(checked_url) as client:
+                fresh_html, fresh_headers = await _fetch_page_with_headers(client, bust_url)
+            fresh_script, fresh_key = _scan_html(fresh_html)
+            if fresh_script and fresh_key:
+                has_script, has_key = fresh_script, fresh_key
+                headers = fresh_headers
+                cache_stale = True
+        except Exception:  # noqa: BLE001 - cache-bust probe is best-effort
+            pass
+
+    csp_blocks = _csp_blocks_widget(headers.get("content-security-policy", ""))
+    found = has_script and has_key and not csp_blocks
+    if has_script and has_key and csp_blocks:
+        detail = (
+            "The chat script is on the page, but the site's Content-Security-Policy blocks "
+            f"chat.trendibizz.com ({', '.join(csp_blocks)}). Allow https://chat.trendibizz.com "
+            "or ask Trendi to handle it."
+        )
+    elif found and cache_stale:
+        detail = "Your chat window is installed, but your site cache served an older copy. Clear your page cache so visitors see it right away."
+    elif found:
         detail = "Your chat window is installed on this page."
     elif has_script:
         detail = ("We found the chat script but not this business's key. The snippet "
                   "belongs to another business.")
     else:
         detail = "We could not find the chat script on this page."
-    return {"url": url, "found": found, "script": has_script, "key": has_key, "detail": detail}
+    return {
+        "url": checked_url,
+        "found": found,
+        "script": has_script,
+        "key": has_key,
+        "csp_blocks": csp_blocks,
+        "cache_stale": cache_stale,
+        "detail": detail,
+    }
 
 
 def normalise_site(website: str) -> str:

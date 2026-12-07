@@ -85,18 +85,23 @@ export function OnboardingHub({
 
   const [platformTab, setPlatformTab] = useState('wordpress');
   const [configured, setConfigured] = useState(false);
+  const [showDiyInstall, setShowDiyInstall] = useState(false);
   const [showManualSteps, setShowManualSteps] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
-  const [installCheck, setInstallCheck] = useState<{found: boolean; detail: string} | null>(null);
+  const [widgetVerified, setWidgetVerified] = useState(false);
+  const [widgetOrigin, setWidgetOrigin] = useState('');
+  const [installRequests, setInstallRequests] = useState<Array<{id: string; status: string; platform: string; created_at: string}>>([]);
+  const [installCheck, setInstallCheck] = useState<{found: boolean; detail: string; csp_blocks?: string[]; cache_stale?: boolean; live_heartbeat?: boolean} | null>(null);
   const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState<'configure' | 'save' | 'verify' | null>(null);
+  const [busy, setBusy] = useState<'configure' | 'save' | 'verify' | 'install_req' | null>(null);
   const [elapsed, setElapsed] = useState(0);
 
   async function loadAll() {
     try {
-      const [ob, prog] = await Promise.all([
-        api('/owner/onboarding') as Promise<{business?: Record<string, unknown>; brand?: Record<string, unknown>}>,
+      const [ob, prog, reqs] = await Promise.all([
+        api('/owner/onboarding') as Promise<{business?: Record<string, unknown>; brand?: Record<string, unknown>; channels?: {website_chat?: {verified?: boolean; seen_origin?: string}}}>,
         api('/owner/onboarding/progress') as Promise<{launched_at?: string | null}>,
+        (api('/owner/install-requests') as Promise<Array<{id: string; status: string; platform: string; created_at: string}>>).catch(() => []),
       ]);
       const b = ob.business || {};
       const br = ob.brand || {};
@@ -111,6 +116,9 @@ export function OnboardingHub({
       setSlug(String(b.slug || ''));
       setLogoData(typeof br.logo === 'string' ? br.logo : null);
       setLaunchedAt(prog.launched_at || null);
+      setWidgetVerified(Boolean(ob.channels?.website_chat?.verified));
+      setWidgetOrigin(String(ob.channels?.website_chat?.seen_origin || ''));
+      setInstallRequests(Array.isArray(reqs) ? reqs : []);
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not load setup');
     }
@@ -161,11 +169,27 @@ export function OnboardingHub({
         ...(nextLogo ? {logo: nextLogo} : {}),
       });
       // The importer reads the tenant's own site_url, so it must run after the PATCH above.
-      await api('/owner/knowledge/import-website', 'POST', {}).catch(() => undefined);
+      let importOk = true;
+      try {
+        await api('/owner/knowledge/import-website', 'POST', {});
+      } catch {
+        importOk = false;
+      }
+      // Best-effort auto-fill opening hours from the site so Bookings is ready without extra typing.
+      try {
+        const hrs = await api('/owner/onboarding/booking-suggestion') as {business_hours?: Record<string, string[][]>};
+        if (hrs?.business_hours && Object.values(hrs.business_hours).some((w) => Array.isArray(w) && w.length > 0)) {
+          await api('/owner/onboarding/profile', 'PATCH', {business_hours: hrs.business_hours});
+        }
+      } catch { /* non-fatal; owner can still set hours in Bookings */ }
       setBrand({name: nextName.trim() || brand.name, accent: nextAccent, contact: nextContact.trim(), logo: nextLogo});
       setConfigured(true);
-      setStatus('Your Concierge has been auto-configured from your website. Review the basics below and click Save & Launch.');
-      notify('Auto-configured from your website.');
+      if (importOk) {
+        setStatus('Your Concierge has been auto-configured from your website. Review the basics below and click Save & Launch.');
+        notify('Auto-configured from your website.');
+      } else {
+        setStatus('Saved your details, but your website blocked our automatic reader. Click "Have Trendi install & set it up for me" below and we will load it for you, or add a note in What Concierge knows.');
+      }
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not scan website');
     }
@@ -215,13 +239,35 @@ export function OnboardingHub({
     setBusy(null);
   }
 
+  async function requestInstallForMe() {
+    setBusy('install_req');
+    setStatus('Sending your install request to the Trendi team…');
+    try {
+      const created = await api('/owner/install-request', 'POST', {
+        website: website.trim(),
+        platform: platformTab || 'unsure',
+        contact_name: name.trim(),
+        contact_phone: notifyPhone.trim(),
+        note: 'Requested from Studio Quick Setup (done-for-you install + live verification).',
+      }) as {id: string; status: string; created_at: string};
+      setInstallRequests((prev) => [{...created, platform: platformTab || 'unsure'}, ...prev]);
+      setStatus('Done — Trendi has your install request. We will install and verify your chat widget and let you know when it is live.');
+      notify('Install request sent to Trendi.');
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : 'Could not send install request');
+    }
+    setBusy(null);
+  }
+
   async function verifyWidget() {
-    if (!website.trim()) { setStatus('Enter your website URL above first.'); return; }
+    if (!website.trim() && !widgetVerified) { setStatus('Enter your website URL above first.'); return; }
     setBusy('verify'); setStatus('Checking your live website for the Concierge script…');
     try {
-      const res = await api('/owner/onboarding/install-check?website=' + encodeURIComponent(website.trim())) as {found: boolean; detail: string};
+      const q = website.trim() ? '?website=' + encodeURIComponent(website.trim()) : '';
+      const res = await api('/owner/onboarding/install-check' + q) as {found: boolean; detail: string; csp_blocks?: string[]; cache_stale?: boolean; live_heartbeat?: boolean};
       setInstallCheck(res);
-      setStatus(res.found ? 'Widget verified live on your site!' : res.detail);
+      if (res.found) setWidgetVerified(true);
+      setStatus(res.found ? (res.detail || 'Widget verified live on your site!') : res.detail);
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not check your site');
     }
@@ -302,66 +348,104 @@ export function OnboardingHub({
 
       <Card>
         <VStack gap={3} style={{padding: 18}}>
-          <Heading level={2}>Add chat to your website</Heading>
-          <p style={{margin: 0, fontSize: 14, opacity: 0.85}}>
-            Paste the ready-made instructions into your own AI assistant (ChatGPT, Claude, Cursor, etc.), send them to your web developer, or add the 1-line script yourself.
-          </p>
-          {snippet ? (
-            <div style={{padding: 12, borderRadius: 8, background: 'var(--color-surface-subtle, rgba(128,128,128,0.12))', fontFamily: 'monospace', fontSize: 13, wordBreak: 'break-all'}}>
-              {snippet}
-            </div>
-          ) : null}
-          <HStack gap={2} style={{flexWrap: 'wrap'}}>
-            {snippet ? <button type="button" style={primaryBtn('#2563eb')} onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })}>Copy 1-line script</button> : null}
-            {snippet ? (
-              <button
-                type="button"
-                style={secondaryBtn}
-                onClick={() => {
-                  const aiPrompt = [
-                    'Please add the Trendi Concierge chat widget to my website.',
-                    '',
-                    '1. Paste this exact script tag just before the closing </body> tag in the main site layout/footer so it loads on every page:',
-                    snippet,
-                    '',
-                    '2. Do not modify any other scripts, styles, or page content.',
-                    '3. Save, publish/deploy, and clear any page cache so the live site serves the script.',
-                  ].join('\n');
-                  void copyText(aiPrompt).then(() => {
-                    setStatus('AI / developer instructions copied.');
-                    notify('AI / developer instructions copied.');
-                  });
-                }}
-              >
-                Copy instructions for your AI or developer
-              </button>
+          <HStack gap={2} style={{justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap'}}>
+            <Heading level={2}>Put Concierge on your website</Heading>
+            {widgetVerified ? (
+              <Badge label={widgetOrigin ? `Verified live on ${widgetOrigin} ✓` : 'Live widget verified ✓'} variant="success" />
+            ) : installRequests[0] ? (
+              <Badge
+                label={installRequests[0].status === 'done' ? 'Installed by Trendi ✓' : installRequests[0].status === 'contacted' ? 'Trendi is working on it' : 'Install requested ✓'}
+                variant={installRequests[0].status === 'done' ? 'success' : 'info'}
+              />
             ) : null}
+          </HStack>
+          <p style={{margin: 0, fontSize: 14, opacity: 0.85}}>
+            You do not need to touch code. Click once and Trendi will handle the installation, checks, and live verification for you.
+          </p>
+          <HStack gap={2} style={{flexWrap: 'wrap', alignItems: 'center'}}>
+            <button
+              type="button"
+              disabled={busy !== null}
+              aria-busy={busy === 'install_req'}
+              style={primaryBtn(installRequests[0] ? '#334155' : '#16a34a')}
+              onClick={() => void requestInstallForMe()}
+            >
+              {busy === 'install_req'
+                ? <><span className="c-spinner" aria-hidden="true" />Sending request…</>
+                : installRequests[0] ? 'Request another install check' : 'Have Trendi install & verify it for me →'}
+            </button>
             <button type="button" disabled={busy !== null} aria-busy={busy === 'verify'} style={secondaryBtn} onClick={() => void verifyWidget()}>
               {busy === 'verify' ? <><span className="c-spinner" aria-hidden="true" />Checking…</> : 'Verify widget on my site'}
             </button>
-            <button type="button" style={secondaryBtn} onClick={() => setShowManualSteps((v) => !v)}>
-              {showManualSteps ? 'Hide step-by-step guide' : 'Edit my site myself (step by step)'}
+            <button type="button" style={secondaryBtn} onClick={() => setShowDiyInstall((v) => !v)}>
+              {showDiyInstall ? 'Hide DIY / code options' : 'I want to install it myself'}
             </button>
           </HStack>
-          {installCheck ? (
-            <Badge label={installCheck.found ? 'Live widget detected ✓' : installCheck.detail} variant={installCheck.found ? 'success' : 'warning'} />
+          {slug ? (
+            <p style={{margin: 0, fontSize: 13, opacity: 0.8}}>
+              No website yet? Share your hosted chat link right away:{' '}
+              <a href={`https://chat.trendibizz.com/demo/${slug}`} target="_blank" rel="noopener noreferrer" style={{color: '#93c5fd'}}>
+                https://chat.trendibizz.com/demo/{slug} ↗
+              </a>
+            </p>
           ) : null}
-          {showManualSteps ? (
-            <div style={{borderTop: '1px solid var(--color-border)', paddingTop: 12}}>
-              <HStack gap={1} style={{flexWrap: 'wrap', marginBottom: 8}}>
-                {Object.keys(PLATFORM_GUIDES).map((key) => (
-                  <Button
-                    key={key}
-                    label={key === 'other' ? 'Custom HTML / GTM' : key.charAt(0).toUpperCase() + key.slice(1)}
-                    variant={platformTab === key ? 'primary' : 'ghost'}
-                    onClick={() => setPlatformTab(key)}
-                  />
-                ))}
+          {installCheck ? (
+            <Badge label={installCheck.found ? (installCheck.detail || 'Live widget detected ✓') : installCheck.detail} variant={installCheck.found ? 'success' : 'warning'} />
+          ) : null}
+          {showDiyInstall ? (
+            <VStack gap={2} style={{borderTop: '1px solid var(--color-border)', paddingTop: 12}}>
+              {snippet ? (
+                <div style={{padding: 12, borderRadius: 8, background: 'var(--color-surface-subtle, rgba(128,128,128,0.12))', fontFamily: 'monospace', fontSize: 13, wordBreak: 'break-all'}}>
+                  {snippet}
+                </div>
+              ) : null}
+              <HStack gap={2} style={{flexWrap: 'wrap'}}>
+                {snippet ? <button type="button" style={primaryBtn('#2563eb')} onClick={() => void copyText(snippet).then(() => { setStatus('Widget script copied.'); notify('Widget script copied.'); })}>Copy 1-line script</button> : null}
+                {snippet ? (
+                  <button
+                    type="button"
+                    style={secondaryBtn}
+                    onClick={() => {
+                      const aiPrompt = [
+                        'Please add the Trendi Concierge chat widget to my website.',
+                        '',
+                        '1. Paste this exact script tag just before the closing </body> tag in the main site layout/footer so it loads on every page:',
+                        snippet,
+                        '',
+                        '2. If the site uses a Content-Security-Policy header, allow https://chat.trendibizz.com in script-src and connect-src.',
+                        '3. Save, publish/deploy, and clear any page cache so the live site serves the script.',
+                      ].join('\n');
+                      void copyText(aiPrompt).then(() => {
+                        setStatus('Setup instructions copied.');
+                        notify('Setup instructions copied.');
+                      });
+                    }}
+                  >
+                    Copy setup instructions (AI / technical)
+                  </button>
+                ) : null}
+                <button type="button" style={secondaryBtn} onClick={() => setShowManualSteps((v) => !v)}>
+                  {showManualSteps ? 'Hide CMS steps' : 'Show CMS steps (WordPress, Shopify, Wix…)'}
+                </button>
               </HStack>
-              <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.65}}>
-                {(PLATFORM_GUIDES[platformTab] || PLATFORM_GUIDES.other).map((step, i) => <li key={i}>{step}</li>)}
-              </ol>
-            </div>
+              {showManualSteps ? (
+                <div style={{paddingTop: 8}}>
+                  <HStack gap={1} style={{flexWrap: 'wrap', marginBottom: 8}}>
+                    {Object.keys(PLATFORM_GUIDES).map((key) => (
+                      <Button
+                        key={key}
+                        label={key === 'other' ? 'Custom HTML / GTM' : key.charAt(0).toUpperCase() + key.slice(1)}
+                        variant={platformTab === key ? 'primary' : 'ghost'}
+                        onClick={() => setPlatformTab(key)}
+                      />
+                    ))}
+                  </HStack>
+                  <ol style={{margin: 0, paddingLeft: 20, lineHeight: 1.65}}>
+                    {(PLATFORM_GUIDES[platformTab] || PLATFORM_GUIDES.other).map((step, i) => <li key={i}>{step}</li>)}
+                  </ol>
+                </div>
+              ) : null}
+            </VStack>
           ) : null}
         </VStack>
       </Card>

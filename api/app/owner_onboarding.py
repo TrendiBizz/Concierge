@@ -140,12 +140,20 @@ class OwnerBusinessProfile(BaseModel):
         return value
 
 
-def website_channel_status(tenant: dict, settings) -> dict:
-    verified = tenant.get("slug") in {v.strip() for v in settings.website_verified_tenants.split(",") if v.strip()}
-    chat = bool(tenant.get("site_url") and settings.effective_llm_key)
+def website_channel_status(tenant: dict, settings, *, widget_last_seen_at=None, widget_seen_origin: str = "") -> dict:
+    verified = (
+        bool(widget_last_seen_at)
+        or tenant.get("slug") in {v.strip() for v in settings.website_verified_tenants.split(",") if v.strip()}
+    )
+    chat = bool((tenant.get("site_url") or widget_last_seen_at) and settings.effective_llm_key)
     voice = bool(tenant.get("voice_enabled") and settings.gemini_api_key)
     return {
-        "website_chat": {"configured": chat, "verified": chat and verified},
+        "website_chat": {
+            "configured": chat,
+            "verified": chat and verified,
+            "last_seen_at": widget_last_seen_at.isoformat() if hasattr(widget_last_seen_at, "isoformat") else widget_last_seen_at,
+            "seen_origin": widget_seen_origin or "",
+        },
         "website_voice": {"configured": voice, "verified": voice and verified},
     }
 
@@ -175,6 +183,12 @@ async def overview(tenant_id) -> dict:
         and (phone_relay.configured() or gemini_phone_ready)
     )
     phone_verified=tenant.get("slug") in {v.strip() for v in settings.phone_verified_tenants.split(',') if v.strip()}
+    widget_row = await db.pool().fetchrow(
+        "SELECT widget_last_seen_at, widget_seen_origin FROM onboarding_progress WHERE tenant_id=$1",
+        tenant_id,
+    )
+    widget_last_seen = widget_row["widget_last_seen_at"] if widget_row else None
+    widget_origin = (widget_row["widget_seen_origin"] or "") if widget_row else ""
     try:
         inbound = await inbound_readiness.check(tenant_id)
     except Exception:  # noqa: BLE001 - onboarding must still render if the check fails
@@ -202,7 +216,11 @@ async def overview(tenant_id) -> dict:
             "reply_address": tenant.get("reply_address") or "",
         },
         "channels": {
-            **website_channel_status(tenant, settings),
+            **website_channel_status(
+                tenant, settings,
+                widget_last_seen_at=widget_last_seen,
+                widget_seen_origin=widget_origin,
+            ),
             "booking": booking_readiness(tenant),
             "telephone": {
                 "configured": telephone_ready,

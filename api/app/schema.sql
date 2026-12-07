@@ -1783,6 +1783,8 @@ CREATE TABLE IF NOT EXISTS onboarding_progress (
 -- Set the first time the Studio runs as an app installed on a phone (Jo, 2026-12-04): until then the
 -- owner's first screen is "put Concierge on your phone". Asked of the business, not the browser.
 ALTER TABLE onboarding_progress ADD COLUMN IF NOT EXISTS app_installed_at timestamptz;
+ALTER TABLE onboarding_progress ADD COLUMN IF NOT EXISTS widget_last_seen_at timestamptz;
+ALTER TABLE onboarding_progress ADD COLUMN IF NOT EXISTS widget_seen_origin text;
 
 -- Contacts: tags and saved views (smart lists), 2026-12-04.
 ALTER TABLE customer_cases ADD COLUMN IF NOT EXISTS tags text[] NOT NULL DEFAULT '{}';

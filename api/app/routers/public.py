@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 from typing import Literal
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -213,10 +213,36 @@ async def widget_logo(request: Request, key: str):
                     })
 
 
+def _widget_origin(request: Request) -> str:
+    """Return the external site origin that booted the widget, or '' for internal demo/preview."""
+    raw = (request.headers.get("origin") or request.headers.get("referer") or "").strip()
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return ""
+    host = parts.hostname.lower()
+    if host in ("chat.trendibizz.com", "localhost", "127.0.0.1"):
+        return ""
+    return f"{parts.scheme}://{host}"[:255]
+
+
 @router.get("/api/v1/widget-config")
 async def widget_config(request: Request, key: str):
     m = _main()
     tenant = await m._tenant_for(request, key)
+    origin = _widget_origin(request)
+    if origin:
+        try:
+            await db.pool().execute(
+                """INSERT INTO onboarding_progress(tenant_id, widget_last_seen_at, widget_seen_origin, updated_at)
+                   VALUES($1, now(), $2, now())
+                   ON CONFLICT (tenant_id) DO UPDATE
+                   SET widget_last_seen_at=now(), widget_seen_origin=$2, updated_at=now()""",
+                tenant["id"], origin,
+            )
+        except Exception:  # noqa: BLE001 - heartbeat must never break widget boot
+            log.debug("widget heartbeat write skipped for %s", tenant.get("slug"), exc_info=True)
     result = tenants.public_view(tenant)
     brand = await db.pool().fetchrow("SELECT logo_data FROM media_brand WHERE tenant_id=$1", tenant["id"])
     if brand and brand["logo_data"]:

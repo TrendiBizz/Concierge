@@ -57,7 +57,7 @@ Contact:  {contact_name or '(none given)'} {contact_phone or ''}
 Note:     {note or '(none)'}
 
 Install it for them, or reply to say what you need. When it is done, mark request {request_id} done:
-POST /admin/install-requests/{request_id}/done
+POST /admin/install-requests/{request_id}/status  {{"status": "done"}}
 """
     try:
         await outbox.enqueue(tenant_id, "owner_alert", "email", to, body,
