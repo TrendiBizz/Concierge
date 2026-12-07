@@ -16,7 +16,7 @@ type Routine = {
   quiet: Record<string, string>; next_run_at: string | null; last_run_at: string | null;
   last_result: string; last_error: string;
 };
-const FREQ = ['weekly', 'monthly', 'interval', 'once'] as const;
+const FREQ = ['weekly', 'monthly', 'interval'] as const;
 const DAY_LABEL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function when(r: Routine) {
@@ -54,8 +54,7 @@ export function Routines({token}: {token: string}) {
   function trigger() {
     if (freq === 'weekly') return {type: 'weekly', time, days: days.split(/[^\d]+/).map(Number).filter((d) => d >= 1 && d <= 7)};
     if (freq === 'monthly') return {type: 'monthly', time, day: Number(monthDay) || 1};
-    if (freq === 'interval') return {type: 'interval', minutes: Number(minutes) || 30, start: '08:00', end: '17:00', days: [1,2,3,4,5]};
-    return {type: 'once', at: new Date().toISOString()};
+    return {type: 'interval', minutes: Number(minutes) || 30, start: '08:00', end: '17:00', days: [1,2,3,4,5]};
   }
   async function add() {
     if (!name.trim() || !title.trim()) return;
@@ -88,9 +87,9 @@ export function Routines({token}: {token: string}) {
       <VStack gap={2}>
         <TextInput label="Routine name" value={name} onChange={setName} />
         <HStack gap={2} style={{flexWrap: 'wrap'}}>
-          {FREQ.map((f) => <Button key={f} label={f === 'once' ? 'One-off' : f[0].toUpperCase() + f.slice(1)} variant={freq === f ? 'primary' : 'secondary'} onClick={() => setFreq(f)} />)}
+          {FREQ.map((f) => <Button key={f} label={f[0].toUpperCase() + f.slice(1)} variant={freq === f ? 'primary' : 'secondary'} onClick={() => setFreq(f)} />)}
         </HStack>
-        {freq !== 'once' ? <TextInput label="Time (HH:MM)" value={time} onChange={setTime} /> : null}
+        <TextInput label="Time (HH:MM)" value={time} onChange={setTime} />
         {freq === 'weekly' ? <TextInput label="Days (1=Mon … 7=Sun)" value={days} onChange={setDays} /> : null}
         {freq === 'monthly' ? <TextInput label="Day of month" value={monthDay} onChange={setMonthDay} /> : null}
         {freq === 'interval' ? <TextInput label="Every N minutes (working hours)" value={minutes} onChange={setMinutes} /> : null}

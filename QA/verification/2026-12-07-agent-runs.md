@@ -20,12 +20,13 @@ survive a restart. Long work either died with the request or had to be re-run fr
 
 ```
 api$ TEST_DATABASE_URL=… pytest -q tests/test_agent_runtime.py
-5 passed
+8 passed
 ```
 
 Covers: profile parsing, tenant isolation (other business gets 404), viewer role cannot start,
 tool call creates exactly one to-do and records a step, a fabricated quote is rejected while a real
-one is recorded, and cancel changes a live run to cancelled.
+one is recorded, cancel changes a live run to cancelled, and a run with a saved checkpoint resumes
+from the prior conversation instead of starting over.
 
 Studio: `tsc -b && vite build` passes; new lazy page builds.
 

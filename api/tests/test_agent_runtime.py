@@ -221,3 +221,31 @@ def test_researcher_appends_a_checked_source_list(monkeypatch):
             _reset()
             await pool.close()
     asyncio.run(run())
+
+
+def test_a_run_resumes_from_its_saved_checkpoint():
+    async def run():
+        pool = await _pool()
+        try:
+            tenant = await _tenant("acme", "pk1")
+            rid = await pool.fetchval(
+                "INSERT INTO agent_runs (tenant_id,profile,title,task,status,checkpoint) "
+                "VALUES ($1,'general','Resume','Finish this','running',$2) RETURNING id",
+                tenant, json.dumps({"messages": [
+                    {"role": "user", "content": "earlier request"},
+                    {"role": "assistant", "content": "prior answer"}]}))
+            seen = {}
+
+            async def fake(messages, **kwargs):
+                seen["messages"] = messages
+                return Reply("resumed and finished")
+
+            agent_runtime.llm.complete = fake
+            await agent_runtime.execute_run(rid, tenant)
+            assert any(m.get("content") == "prior answer" for m in seen["messages"])
+            row = await pool.fetchrow("SELECT status,result FROM agent_runs WHERE id=$1", rid)
+            assert row["status"] == "done" and row["result"] == "resumed and finished"
+        finally:
+            _reset()
+            await pool.close()
+    asyncio.run(run())
