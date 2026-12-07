@@ -58,8 +58,8 @@ def test_website_server_rereads_redirects_when_the_file_changes():
     assert "mtimeMs" in source and "await loadRedirects()" in source
 
 
-def test_removed_pages_are_410_gone():
-    """Deliberately removed pages answer 410 Gone (not 404) so search engines drop them."""
+def test_legacy_comparison_pages_301_to_their_replacements():
+    """2026-12-07: these three keep their link equity with a 301 to the replacement, not a 410."""
     source = (ROOT / "scripts/vps/website.mjs").read_text()
     assert "code===410" in source and "status=410" in source
     rules = {}
@@ -67,7 +67,10 @@ def test_removed_pages_are_410_gone():
         parts = line.split()
         if parts and not parts[0].startswith("#"):
             rules[parts[0]] = parts[1:]
-    for slug in ("trendi-vs-smith-ai", "trendi-vs-goodcall", "trendi-vs-upfirst"):
+    targets = {"trendi-vs-smith-ai": "/smith-ai-alternative",
+               "trendi-vs-goodcall": "/goodcall-alternative",
+               "trendi-vs-upfirst": "/best-ai-office"}
+    for slug, target in targets.items():
         for variant in (f"/{slug}", f"/{slug}/", f"/{slug}.html"):
-            assert rules.get(variant, [None, None])[-1] == "410", variant
+            assert rules.get(variant) == [target, "301"], variant
         assert not (ROOT / f"website/{slug}.html").exists()
