@@ -17,8 +17,6 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 - [AI crawler blocking 2026: data for 100 sites](https://trendibizz.com/research/ai-crawler-blocking-2026): robots.txt and llms.txt practice across 100 well-known B2B software sites, with the CSV.
 - [AI search glossary](https://trendibizz.com/glossary): plain-English definitions of GEO, AEO, llms.txt and AI crawlers.
 - [Virtual receptionist](https://trendibizz.com/virtual-receptionist): AI virtual receptionist for businesses worldwide.
-- [AI answering service](https://trendibizz.com/ai-answering-service): AI answering service for website chat, phone, email and SMS.
-- [AI phone answering](https://trendibizz.com/ai-phone-answering): AI phone answering for businesses worldwide.
 - [After-hours answering](https://trendibizz.com/after-hours-answering): answer enquiries outside office hours.
 - [Missed-call text back](https://trendibizz.com/missed-call-text-back): answer first, follow up when a call is missed.
 - [AI answering service](https://trendibizz.com/ai-answering-service): an AI that answers calls, chat, email and SMS and records every enquiry.
