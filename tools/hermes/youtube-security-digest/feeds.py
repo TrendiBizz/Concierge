@@ -105,7 +105,14 @@ def add_sitemap(site, slug, date):
     path = Path(site) / "sitemap.xml"
     text = path.read_text(encoding="utf-8")
     url = f"https://trendibizz.com/news/{slug}"
+    before = text
+    text = re.sub(
+        r"(<loc>https://trendibizz\.com/news</loc>\s*<lastmod>)[^<]*(</lastmod>)",
+        rf"\g<1>{date}\g<2>", text, count=1)
     if url in text:
+        if text != before:
+            path.write_text(text, encoding="utf-8")
+            return True
         return False
     text = text.replace("</urlset>", f"  <url><loc>{url}</loc><lastmod>{date}</lastmod></url>\n</urlset>")
     path.write_text(text, encoding="utf-8")

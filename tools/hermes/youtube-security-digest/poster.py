@@ -73,10 +73,23 @@ def _json(url, data=None, headers=None, method=None):
         raise SystemExit(f"api failed: HTTP {e.code} {e.read()[:300]!r}")
 
 
-def publish_facebook(text):
+def publish_facebook(text, img=None):
     page = os.environ.get("TRENDI_FB_PAGE_ID", "270235042840463")
-    data = urllib.parse.urlencode({"message": text.strip(),
-                                   "access_token": os.environ["TRENDI_FB_PAGE_TOKEN"]}).encode()
+    tok = os.environ["TRENDI_FB_PAGE_TOKEN"]
+    if img and os.path.exists(img):
+        import uuid
+        b = uuid.uuid4().hex
+        def part(n, v):
+            return f'--{b}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode()
+        payload = (part("published", "true") + part("message", text.strip())
+                   + part("access_token", tok)
+                   + (f'--{b}\r\nContent-Disposition: form-data; name="source"; filename="image.png"\r\n'
+                      'Content-Type: image/png\r\n\r\n').encode() + open(img, "rb").read()
+                   + f"\r\n--{b}--\r\n".encode())
+        r = _json(f"https://graph.facebook.com/v21.0/{page}/photos", payload,
+                  {"Content-Type": "multipart/form-data; boundary=" + b}, method="POST")
+        return r["id"]
+    data = urllib.parse.urlencode({"message": text.strip(), "access_token": tok}).encode()
     r = _json(f"https://graph.facebook.com/v21.0/{page}/feed", data, method="POST")
     return r["id"]
 
@@ -165,7 +178,8 @@ def publish(plat, text, item, day):
     if plat == "facebook":
         if not os.environ.get("TRENDI_FB_PAGE_TOKEN"):
             raise SystemExit("TRENDI_FB_PAGE_TOKEN not set. Nothing sent.")
-        return publish_facebook(text)
+        img = os.path.join(day, item["id"], "image.png")
+        return publish_facebook(text, img if os.path.exists(img) else None)
     if plat == "instagram":
         if not (os.environ.get("TRENDI_FB_PAGE_TOKEN") and os.environ.get("TRENDI_IG_ID")):
             raise SystemExit("TRENDI_FB_PAGE_TOKEN/TRENDI_IG_ID not set. Nothing sent.")
