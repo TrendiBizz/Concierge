@@ -106,3 +106,27 @@ The blocker in the main record is closed.
   Trendi Limited row was moved to `trendi-support` and its token re-encrypted for that
   tenant's AAD. The old page `146891966` remains under the test tenant.
 - No LinkedIn post has been made. The first post still needs Jo's approval in `approved.json`.
+
+## Published set (2026-12-09)
+
+Jo approved the drafted set and it is live:
+
+- Blog: https://trendibizz.com/news/security-roundup-machine-speed-2026-12-09
+- LinkedIn (Trendi Limited organisation): https://www.linkedin.com/feed/update/urn:li:share:7536185787646644225/
+- Facebook (with image): https://www.facebook.com/photo.php?fbid=122259103736274524
+- Instagram (with image): https://www.instagram.com/p/DgtAx5oIwKs/
+
+Evidence: `~/trendi-reports/youtube-security/2026-12-10/posted.json`; the job ledger
+`~/jo-jobs/youtube-security-digest/posted.json` has the same receipts. The live blog returns
+200, its title is present and the item is in `https://trendibizz.com/rss.xml`.
+
+Two defects were fixed during publication:
+
+- `feeds.py` did not update the `/news` sitemap `lastmod`, so `site_seo.py check` blocked the
+  article. It now refreshes that entry before deciding whether the article URL is new.
+- Facebook posts were text-only. `poster.py` now uploads `image.png` to `/{page}/photos` when
+  the file exists, so Facebook gets the same picture as Instagram.
+
+Deploy: `scripts/vps/deploy-site.sh`, commit `e2690ce6`, `verify-deploy.sh` exit 0, Cloudflare
+cache purged. LinkedIn and Instagram were read back from their APIs; Facebook was read back
+from the Page posts edge with `full_picture` and `type=photo`.
