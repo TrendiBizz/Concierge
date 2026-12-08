@@ -35,6 +35,7 @@ ENV = {"linkedin": "TRENDI_LINKEDIN_TOKEN", "facebook": "TRENDI_FB_PAGE_TOKEN",
        "instagram": "TRENDI_IG_ID", "blog": None}
 BLOCKED = {}  # LinkedIn is allowed when the token is the Trendi Limited organisation token.
 live = "--live" in sys.argv
+ONLY = sys.argv[sys.argv.index("--platform") + 1] if "--platform" in sys.argv else ""
 if os.path.exists(LEDGER):
     with open(LEDGER, encoding="utf-8") as fh:
         ledger = json.load(fh)
@@ -205,6 +206,8 @@ def main():
               print(f"SKIP {item.get('id')}: approval lacks approved_by=Jo and approved_at")
               continue
           for plat in item.get("platforms", []):
+              if ONLY and plat != ONLY:
+                  continue
               key = f"{item['id']}:{plat}"
               if plat not in PLAT:
                   print(f"SKIP {key}: unknown platform")
