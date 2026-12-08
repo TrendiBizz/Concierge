@@ -33,10 +33,7 @@ REPO = SITE.parent
 PLAT = {"linkedin": "linkedin.md", "facebook": "facebook.md", "instagram": "instagram.md", "blog": "blog.md"}
 ENV = {"linkedin": "TRENDI_LINKEDIN_TOKEN", "facebook": "TRENDI_FB_PAGE_TOKEN",
        "instagram": "TRENDI_IG_ID", "blog": None}
-BLOCKED = {
-    "linkedin": ("Jo 2026-12-02: must post as Trendi Limited company page 147051434; the "
-                 "current token is a personal-profile token (urn:li:person), so it is not used"),
-}
+BLOCKED = {}  # LinkedIn is allowed when the token is the Trendi Limited organisation token.
 live = "--live" in sys.argv
 if os.path.exists(LEDGER):
     with open(LEDGER, encoding="utf-8") as fh:

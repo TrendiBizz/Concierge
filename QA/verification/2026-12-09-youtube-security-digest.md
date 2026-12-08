@@ -81,3 +81,28 @@ leak, four blog failures, abort, bullets) are in the archived pass reports
   `check.py` for PASS. This record verifies the method and the code, not a live post.
 - Nothing was posted, sent, deployed, deleted or spent while verifying. The real
   `website/` tree was not written to; all render tests used a temp copy.
+
+## Addendum — LinkedIn company page connected (2026-12-09)
+
+The blocker in the main record is closed.
+
+- The company-page OAuth completed against page `147051434` (Trendi Limited) and the
+  organisation token is stored for tenant `trendi-support`, expiring 2027-02-06.
+- It is installed in `~/.hermes/profiles/trendi-desk/.env` as `TRENDI_LINKEDIN_TOKEN`,
+  `TRENDI_LINKEDIN_URN=urn:li:organization:147051434`, with the matching expiry.
+- Verified read-only against LinkedIn: `/rest/organizationAcls` returns 200 with
+  `urn:li:organization:147051434` APPROVED, and `/rest/organizations/147051434` returns 200
+  `Trendi Limited`.
+- The digest publisher now allows the organisation token and still refuses a personal
+  `urn:li:person` token.
+- Root cause of the repeated consent loop: Studio moved to `trendibizz.com/studio`, but the
+  OAuth callback runs on `concierge.trendibizz.com`. The old handoff used `window.opener` /
+  same-origin BroadcastChannel, so a standalone tab could never return the code. Fixed by
+  adding `POST /owner/social/oauth/complete`, which finishes the exchange server-side using
+  the single-use OAuth state; the callback page calls it and redirects to Studio. Test:
+  `api/tests/test_unified_social.py::test_public_oauth_complete_connects_company_page_from_standalone_callback`.
+  Deployed with `scripts/vps/deploy-api.sh`; `api/app` and `api/static` match the box.
+- The first successful consent saved under the test tenant (`test-acme-construction`); the
+  Trendi Limited row was moved to `trendi-support` and its token re-encrypted for that
+  tenant's AAD. The old page `146891966` remains under the test tenant.
+- No LinkedIn post has been made. The first post still needs Jo's approval in `approved.json`.

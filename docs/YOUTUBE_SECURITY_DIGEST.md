@@ -146,8 +146,10 @@ A run is verified only when all of these are on disk:
 
 A green cron status is not verification. The cron only proves the process started.
 
-## 8. Current known block
+## 8. LinkedIn status
 
-LinkedIn company-page posting is blocked on Jo's OAuth consent and a token for page
-`147051434`. Until that changes, the correct result is three drafts and a blocking report,
-not a claim that LinkedIn was posted.
+The Trendi Limited company page (`147051434`) was connected on 2026-12-09. The organisation
+token is in `~/.hermes/profiles/trendi-desk/.env` as `TRENDI_LINKEDIN_TOKEN`, with
+`TRENDI_LINKEDIN_URN=urn:li:organization:147051434` and an expiry of 2027-02-06. The publisher
+must still refuse a personal `urn:li:person` token. If the token expires, re-run the company-page
+consent; do not fall back to a personal profile.

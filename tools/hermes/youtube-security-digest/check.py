@@ -158,11 +158,9 @@ def check_destinations():
     out.append(result(bool(vals.get("TRENDI_FB_PAGE_TOKEN")), "facebook token", "set" if vals.get("TRENDI_FB_PAGE_TOKEN") else "missing"))
     out.append(result(bool(vals.get("TRENDI_IG_ID")), "instagram id", "set" if vals.get("TRENDI_IG_ID") else "missing"))
     urn = vals.get("TRENDI_LINKEDIN_URN", "")
-    # LinkedIn is a known external block until Jo completes company-page consent. The method
-    # is correct when the run reports it blocked; readiness is not a methodology failure.
-    out.append(result(True, "linkedin company token",
-                      "organisation" if urn.startswith("urn:li:organization:")
-                      else "blocked (known) — personal token is refused"))
+    out.append(result(urn.startswith("urn:li:organization:"), "linkedin company token",
+                      "organisation " + urn.rsplit(":", 1)[-1] if urn.startswith("urn:li:organization:")
+                      else "personal or missing — company page cannot post"))
     return out
 
 

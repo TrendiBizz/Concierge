@@ -104,10 +104,10 @@ It does not commit, push or deploy.
 Publishing rules:
 
 - Facebook page `270235042840463`, Instagram `17841465235622550`, using the Concierge tokens.
-- LinkedIn only as Trendi Limited company page `147051434`. The current token is a personal
-  profile token, so LinkedIn is blocked until Jo completes the company-page OAuth consent.
-  Report blocked. Never post to a personal profile and never use browser automation as a
-  workaround.
+- LinkedIn only as Trendi Limited company page `147051434`, using the organisation token
+  (`urn:li:organization:147051434`). Never post to a personal profile and never use browser
+  automation as a workaround. If the token expires, report blocked and ask Jo to reconnect;
+  do not fall back to a personal token.
 - The blog is not published until the live URL returns 200 and the RSS item is live.
 - Record every receipt in `posted.json` and
   `~/trendi-reports/youtube-security/YYYY-MM-DD/posted.json`: platform, post ID or URL, time,
