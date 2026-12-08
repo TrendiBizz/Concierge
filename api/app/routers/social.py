@@ -37,6 +37,33 @@ async def owner_social_oauth_callback():
     )
 
 
+class PublicOAuthComplete(BaseModel):
+    state: str = Field(min_length=32, max_length=256)
+    code: str = Field(min_length=1, max_length=2048)
+    network: str = Field(default="linkedin_organization", max_length=50)
+
+
+@router.post("/owner/social/oauth/complete", include_in_schema=False)
+async def owner_social_oauth_complete(body: PublicOAuthComplete):
+    """Finish a consented OAuth flow from the callback page itself.
+
+    The callback page is served on concierge.trendibizz.com while Studio now lives on
+    trendibizz.com, so the old opener/BroadcastChannel handoff cannot reach it. The OAuth
+    `state` is a 32+ character single-use CSRF token; finish_oauth consumes it atomically.
+    Only the LinkedIn company-page flow is exposed here.
+    """
+    from ..social import oauth as social_oauth, store as social_store
+
+    pending = await social_store.oauth_pending_lookup(body.state)
+    if not pending or pending["network"] != "linkedin_organization":
+        raise HTTPException(400, "OAuth state expired or invalid")
+    result = await social_oauth.finish_oauth(
+        pending["customer_slug"], pending["network"], body.state, body.code
+    )
+    return {"ok": True, "network": pending["network"],
+            "account_ids": result.get("account_ids", [])}
+
+
 class OwnerSocialDraft(BaseModel):
     content: str = Field(min_length=1, max_length=10000)
     account_ids: list[str] = Field(min_length=1, max_length=10)

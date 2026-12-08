@@ -414,6 +414,22 @@ async def oauth_begin(customer_slug: str, network: str, state: str, verifier: st
     )
 
 
+async def oauth_pending_lookup(state: str) -> dict | None:
+    """Read the customer/network for a live OAuth state without consuming it.
+
+    The state itself is the unguessable CSRF token; finish_oauth still consumes it atomically.
+    Used by the public callback completion path so a standalone tab can finish after the
+    Studio host move."""
+    if not state or len(state) < 32 or len(state) > 256:
+        return None
+    row = await db.pool().fetchrow(
+        """SELECT customer_slug, network FROM social_oauth_pending
+           WHERE state_hash=$1 AND expires_at > now()""",
+        token_hash(state),
+    )
+    return dict(row) if row else None
+
+
 async def oauth_consume(customer_slug: str, network: str, state: str) -> str:
     if not state or len(state) < 32 or len(state) > 256:
         raise HTTPException(400, "OAuth state expired or invalid")

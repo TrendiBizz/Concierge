@@ -358,3 +358,65 @@ def test_dual_meta_app_whatsapp_credentials_and_webhook_signature(monkeypatch):
             assert (await client.post("/webhooks/meta/messaging", content=payload, headers={"x-hub-signature-256": sig_bad})).status_code == 401
 
     run(_go)
+
+
+@needs_db
+def test_public_oauth_complete_connects_company_page_from_standalone_callback(monkeypatch):
+    """The callback page now finishes the exchange itself (Studio host moved to trendibizz.com)."""
+    _configure_all_providers(monkeypatch)
+
+    async def _go(pool):
+        t = await tenants.create("Callback Co", "https://callback.example", "callback-co")
+        inv = await owner_auth.make_invite(t["id"], "owner@callback.test", "owner", "invite")
+        sess = await owner_auth.accept_invite(inv)
+        headers = {"Authorization": f"Bearer {sess['access_token']}"}
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            start = await client.post("/owner/social/oauth/linkedin_organization/start", headers=headers)
+            assert start.status_code == 200, start.text
+            state = start.json()["state"]
+
+            async def fake_org(customer_slug, cfg, code):
+                assert customer_slug == "callback-co"
+                assert code == "auth-code-123"
+                aid = await social.store.upsert_verified_account(
+                    customer_slug=customer_slug,
+                    network="linkedin_organization",
+                    external_id="urn:li:organization:147051434",
+                    display_name="Trendi Limited",
+                    access_token="org-token",
+                    refresh_token=None,
+                    expires_at=int(time.time()) + 3600,
+                    granted_scopes="r_organization_social w_organization_social",
+                )
+                return {"accounts": [], "account_ids": [aid]}
+
+            monkeypatch.setattr(social.oauth, "_finish_linkedin_org", fake_org)
+
+            # No Authorization header: the callback tab is not a Studio session.
+            done = await client.post(
+                "/owner/social/oauth/complete",
+                json={"state": state, "code": "auth-code-123", "network": "linkedin_organization"},
+            )
+            assert done.status_code == 200, done.text
+            assert done.json()["ok"] is True and done.json()["network"] == "linkedin_organization"
+
+            row = await pool.fetchrow(
+                "SELECT external_id, needs_reauth FROM social_accounts WHERE customer_slug=$1 AND network='linkedin_organization'",
+                "callback-co",
+            )
+            assert row and row["external_id"] == "urn:li:organization:147051434" and row["needs_reauth"] is False
+
+            # The state is single-use and a bad state is rejected.
+            again = await client.post(
+                "/owner/social/oauth/complete",
+                json={"state": state, "code": "auth-code-123", "network": "linkedin_organization"},
+            )
+            assert again.status_code == 400
+            bogus = await client.post(
+                "/owner/social/oauth/complete",
+                json={"state": "x" * 40, "code": "auth-code-123", "network": "linkedin_organization"},
+            )
+            assert bogus.status_code == 400
+
+    run(_go)
