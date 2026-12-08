@@ -1,0 +1,12 @@
+# YouTube channels monitored by youtube-security-digest.
+# Format: handle  channel_id  scope
+# scope: security (fetched) | off-brief (kept for the subscription record, never fetched)
+# Source: Jo's YouTube subscriptions. Add a channel only when Jo names it or supplies the URL.
+# Last reviewed: 2026-12-09 (IndieHackerNews is a product channel, not security)
+skillthropic UCl6TwuDRf0yuC5XkzohFGlw security
+DefensivePodcasts UCCuFaI_nwX4ZkUCkD-1e63A security
+GhostStrats UCzSZPWtTRA4G946XRAn2XLQ security
+BlackHatOfficialYT UCJ6q9Ie29ajGqKApbLqfBOg security
+un_prompted UC5GCrYGsm7EHQzQZj65A-5w security
+MalwareResearchDiary UCVrkdk0y4sgoj5IPPFVMpWw security
+IndieHackerNews UCuwtMh6t7GCytXH8lBewdKw off-brief

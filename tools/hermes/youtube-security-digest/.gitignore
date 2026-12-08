@@ -1,0 +1,6 @@
+__pycache__/
+new.json
+pending.json
+seen.json
+posted.json
+backups/

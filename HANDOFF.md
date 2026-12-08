@@ -66,11 +66,10 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
    `localStorage`, and real iPhone screenshots (from 2026-11-28b session).
 7. **Stale docs/code:** `QA/verification/WORKFLOW_STATUS_2026-11-10.md` still says Grok is live;
    the old Grok demo in `concierge-stack/agent` is still present (Jo has not asked for deletion).
-8. **Untracked session handoffs.** 15 `SESSION_HANDOFF_*.md` files sit untracked at the repo root.
-   Agree a home (`docs/archive/`) before committing or deleting them. Nobody has claimed them.
+8. **Untracked session handoffs.** 15 `SESSION_HANDOFF_*.md` at repo root; agree a home before commit/delete.
 9. **Something writes news directly to the box.** On 2026-12-02 a Bordeaux article and its
-   index/RSS/sitemap rows were edited on production (`news/index.html.bak-20261202-082547`),
-   bypassing the repo and the SEO gate. Recovered in `1d81a2b`; the writer is still unidentified.
+   index/RSS/sitemap rows were edited on production, bypassing the repo and SEO gate;
+   recovered in `1d81a2b`, writer still unidentified.
 
 ### Pentest engine (summary — full list in its own handoff)
 
@@ -91,8 +90,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ### 2026-12-04
 
-Studio first-screen fixes, Quick Setup's three dead routes, T3 image prompts and the
-DeepSeek-only picker. Each has cause/fix/proof in `QA/verification/2026-12-04-*.md`.
+Studio first-screen, Quick Setup routes, T3 image prompts, DeepSeek-only picker; QA `2026-12-04-*.md`.
 
 ### 2026-12-06
 
@@ -101,24 +99,28 @@ DeepSeek-only picker. Each has cause/fix/proof in `QA/verification/2026-12-04-*.
   migration). Caddy now proxies `/portal/*` (was 404). QA: `QA/verification/2026-12-06-*.md`.
   Merged to `main`. No live Xero/QuickBooks calls (fakes only).
 
+### 2026-12-09
+
+- YouTube security digest method + code fixed (source gate, transcript retries, approval-to-feed
+  path, receipts). Chief verified PASS. QA: `QA/verification/2026-12-09-youtube-security-digest.md`.
+  First live run under the new prompt is 2026-12-10 08:30; LinkedIn still blocked on OAuth.
+
 ### 2026-12-07
 
 - Agent ops shipped from `feat/agent-runtime-routines-research` (`41ee4c00`, merged to `main`):
   durable AI runs, routines, quote-checked research and undo for AI to-dos. Deployed; verify exit 0,
   seo-gate PASS. Suite **2234 passed, 19 skipped**. QA: `QA/verification/2026-12-07-agent-*.md`, `-routines.md`, `-research-verified.md`, `-undo-trust.md`.
-- Full suite green on `ef8e68d`: **2221 passed, 19 skipped, 179 s**, no hang. The old
-  "hang at 93%" was the test Postgres cluster sitting in `/tmp` when midnight cleanup
-  removed `PG_VERSION`/`postmaster.pid`; the default `~/work-staging/pgdata-concierge-test`
-  is durable. Current run used a fresh cluster and finished.
-- Merged `ef8e68d` (Studio page-table router, transitions, skeleton, idle prefetch) into
-  `main` (`8367c01`) and pushed. Deployed Studio only; API app unchanged.
+- Full suite green on `ef8e68d`: 2221 passed, 19 skipped, 179 s; old "hang" was `/tmp` PG cleanup.
+- Merged `ef8e68d` (Studio router, transitions, skeleton, idle prefetch) into `main` (`8367c01`), pushed; Studio deployed.
 - `verify-deploy.sh` exit 0 (`OK: repo and box agree`); `seo-gate.sh` `PASS=22 FAIL=0`,
   `GATE RESULT: PASS`.
 - Proof: `QA/verification/2026-12-07-crm-roadmap-deploy.md`.
 
 ## 4. Next action
 
-Open Studio -> **AI runs**, start a General run with a real task, and check the steps + result.
+Check the 2026-12-10 08:30 YouTube digest with `python3 tools/hermes/youtube-security-digest/check.py`
+and read `~/.workwatch/reports/hermes/trendi-desk/youtube-security-latest.md`.
+Then open Studio -> **AI runs**, start a General run and check the steps + result.
 Then create one **Routine** (weekly to-do) and confirm it appears with a next-run time. The first
 LLM run is unproven: tests use a fake model. Still waiting on Pukeko (item 0),
 the voice mic test + spend approval (item 5), and the LinkedIn page connection (item 3).

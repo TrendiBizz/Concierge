@@ -13,7 +13,7 @@ what Jo last stated.
 
 ## 2. Trendi Desk
 - **Duties:** client-facing copy and pages from SEO Engine's briefs; social scripts and captions as drafts only; client audits and monthly client reports (drafts); honesty check on everything client-facing.
-- **Routines:** trendibizz.com tamper watch daily 07:30, LinkedIn weekly draft Mon 09:00, SEO and pen-test news 1st and 15th 09:00.
+- **Routines:** trendibizz.com tamper watch daily 07:30, YouTube security digest daily 08:30 (drafts, then post only on Jo's approval), LinkedIn weekly draft Mon 09:00, SEO and pen-test news 1st and 15th 09:00.
 - **Commands:** `PRODUCT.md` holds offer facts, briefs go in `staged/`, tamper-watch kit does daily checks. Copy changes ship via a branch Jo's Omega Boss merges and deploys.
 - **Open items:** $500 leftovers branch `trendi-desk/seo-500-leftovers-20261117`, VPS known-good baseline, commit the tamper kit after secret scan, WAF / HSTS-preload / worker-redirect follow-ups.
 
