@@ -111,6 +111,8 @@ The job reads `prompt.md`; the mechanics live in `fetch.py`.
   `python3 scripts/seo/link_audit.py`. Commit, then deploy only with Jo's explicit deploy
   approval, using `scripts/vps/deploy-site.sh`. A blog is not "posted" until the live URL
   returns 200 and the RSS item is live.
+- **Text sent** — only the prose is published. The leading `Status:/Source:/Channel:/URL:`
+  block is metadata for the desk, never public post text.
 - **Receipts** — append to `posted.json` and
   `~/trendi-reports/youtube-security/YYYY-MM-DD/posted.json`:
   post ID or URL, platform, timestamp, and the draft hash. "posted" without a receipt is
