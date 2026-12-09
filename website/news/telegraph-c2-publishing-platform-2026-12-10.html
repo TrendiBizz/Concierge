@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>The command server was a publishing platform | Trendi</title>
+<meta content="A new infostealer used Telegraph pages as its command and storage layer, with a token for every infection. What that means for egress and endpoint controls." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-10" property="article:published_time"/>
+<meta content="The command server was a publishing platform | Trendi" property="og:title"/>
+<meta content="A new infostealer used Telegraph pages as its command and storage layer, with a token for every infection. What that means for egress and endpoint controls." property="og:description"/>
+<meta content="https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="The command server was a publishing platform | Trendi" name="twitter:title"/>
+<meta content="A new infostealer used Telegraph pages as its command and storage layer, with a token for every infection. What that means for egress and endpoint controls." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10#article","headline":"The command server was a publishing platform","description":"A new infostealer used Telegraph pages as its command and storage layer, with a token for every infection. What that means for egress and endpoint controls.","url":"https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10","mainEntityOfPage":"https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10","datePublished":"2026-12-10","dateModified":"2026-12-10","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261129" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261124" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>The command server was a publishing platform</h1><p class="byline">By Trendi · Published <time datetime="2026-12-10">10 December 2026</time></p>
+<div class="answer"><p>The malware did not need its own server. It created a Telegraph account and wrote the victim&#x27;s data to a page.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#why-this-works">Why this works</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#sources">Sources</a></nav>
+<p>Most malware needs somewhere to send what it takes. A new infostealer analysed by Malware Research Diary used a publishing platform instead of a command server. It created a Telegraph account, wrote the victim's data to a Telegraph page, and kept the account token as the key to the whole collection <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<p>The sample is a Windows executable written in C++. The researcher describes a keyboard hook and a window monitor running in a thread, with the data written to a local file and then sent out. The part that stands out is the destination: the malware speaks to `api.telegra.ph`, the public API behind Telegraph, Telegram's minimalist publishing tool <a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>Telegraph's API is designed for exactly that: create an account, create a page, edit it later, and list the pages that belong to the account. `createAccount` returns an `access_token`; `createPage` writes content up to 64 KB; `getPageList` returns the pages tied to the token. All of it is HTTPS and JSON, with no server for the operator to rent or maintain <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>In this sample, the malware used the infected computer's name in the page it created. The page became a per-victim record. The token stayed with the operator, which meant the collection could be listed later without a bespoke backend. The researcher's read is that this is an early build, not a mature family, but the design is the point: a trusted domain, a normal API, and a storage layer that does not look like a command server <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<p>Telegraph pages are not indexed in the usual way. The researcher found that searching for the page content did not surface it, and that the URL has to be known. That does not make the data safe. It makes it quieter.</p>
+<h2 id="why-this-works">Why this works</h2>
+<p>A lot of network controls are built around domain reputation and known bad infrastructure. `api.telegra.ph` is a legitimate service. A request to it looks like a publishing tool, not a command server. The traffic is TLS, the API is ordinary HTTPS, and the operator does not need a domain, a VPS or a certificate.</p>
+<p>The token model also gives the operator a clean index. One account can hold many pages. `getPageList` returns them in order. If the token is captured, the collection can be read. If it is not, the pages are needles in a very large public service.</p>
+<h2 id="what-to-do">What to do</h2>
+<p>You do not need to block every publishing platform. You do need to know which ones your business actually uses.</p>
+<ol><li><strong>Egress allowlist.</strong> If no team uses Telegraph, alert on or block `api.telegra.ph` and `telegra.ph`. If it is used, log it and rate-limit it.</li><li><strong>Watch the endpoint behavior, not just the domain.</strong> A keyboard hook, a process reading another process's window, and a new executable writing a file then posting it out are the behaviours to catch. Domain reputation alone will not.</li><li><strong>Treat the token as a credential.</strong> If a host is infected, the malware's Telegraph token may still be valid. Isolate the host, collect the sample, and check outbound requests for the account and page paths.</li><li><strong>Rotate what the keyboard saw.</strong> A keylogger means passwords, session cookies and anything typed into a browser or admin console should be treated as exposed. Reset them from a clean device and check MFA.</li><li><strong>Keep the boring controls.</strong> Application allowlisting, least privilege and a current EDR profile do more against this than a blocklist of one domain.</li></ol>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>This is not a reason to treat every Telegraph page as malicious. It is a reminder that attackers use the services everyone else uses. The same pattern has shown up with cloud notes, paste sites and code repositories. The control that works is not "block the platform"; it is "know what normal looks like on this network, and notice when a host starts publishing".</p>
+<p>The researcher's summary is the useful one: the malware was not advanced, it was different. A trusted API, a token and a page were enough.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1"><a href="https://www.youtube.com/watch?v=ield6CElWFI" rel="noopener">https://www.youtube.com/watch?v=ield6CElWFI</a></li><li id="source-2"><a href="https://telegra.ph/api" rel="noopener">https://telegra.ph/api</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261124" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=20261127a"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
