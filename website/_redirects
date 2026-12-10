@@ -74,9 +74,23 @@
 # Sitemap and feed aliases search engines keep retrying -> the real files.
 /sitemap_index.xml /sitemap.xml 301
 /sitemap_index.xml/ /sitemap.xml 301
+/sitemap-index.xml /sitemap.xml 301
+/sitemap-index.xml/ /sitemap.xml 301
 /sitemaps.xml /sitemap.xml 301
 /sitemap.txt /sitemap.xml 301
 /sitemap.xml.gz /sitemap.xml 301
 /sitemap/sitemap-index.xml /sitemap.xml 301
 /rss.xml.html /rss.xml 301
 /llms.txt.html /llms.txt 301
+
+# Legacy URLs with exact live equivalents (2026-12-10 GSC coverage fix)
+/contact-us /contact 301
+/contact-us/ /contact 301
+/frequently-asked-questions /help 301
+/frequently-asked-questions/ /help 301
+/privacy-policy /privacy 301
+/privacy-policy/ /privacy 301
+/term-conditions /terms 301
+/term-conditions/ /terms 301
+/get-mentioned /get-mentioned-chatgpt-perplexity 301
+/get-mentioned/ /get-mentioned-chatgpt-perplexity 301
