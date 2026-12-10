@@ -32,8 +32,26 @@ compare() { # local_dir remote_dir label
     echo "  $label: remote directory unreadable ($remote_dir)"; drift=1; return
   fi
   # md5sum on Linux, md5 -r on macOS: both are normalised to "<md5> <path>" by the sed below.
-  local hasher="md5 -r"; command -v md5sum >/dev/null 2>&1 && hasher="md5sum"
+  # Resolve the hasher to an ABSOLUTE path: this script also runs from cron-launched deploy
+  # wrappers whose PATH omits /sbin, and macOS keeps md5 in /sbin — so a bare `md5` silently
+  # produced an empty local list and every directory then reported DRIFT (2026-12-10, which
+  # blocked the blog marker and therefore every social post after it).
+  local hasher=""
+  if command -v md5sum >/dev/null 2>&1; then hasher="$(command -v md5sum)"
+  elif command -v md5 >/dev/null 2>&1; then hasher="$(command -v md5) -r"
+  else
+    local c
+    for c in /sbin/md5 /usr/sbin/md5 /opt/homebrew/bin/md5; do
+      [ -x "$c" ] && { hasher="$c -r"; break; }
+    done
+  fi
+  if [ -z "$hasher" ]; then
+    echo "  $label: no md5 tool found (md5sum/md5); cannot compare"; drift=1; return
+  fi
   local_list="$(cd "$local_dir" && find . -type f ! -name '._*' \( -name '*.py' -o -name '*.sql' -o -name '*.sh' -o -name '*.html' -o -name '*.xml' -o -name '*.css' -o -name '*.js' -o -name '*.mjs' -o -name 'Caddyfile' -o -name 'compose.yml' -o -name 'Containerfile.*' -o -name '_headers' -o -name 'robots.txt' \) -exec $hasher {} + 2>/dev/null | sed 's/  */ /' | LC_ALL=C sort -k2)"
+  if [ -z "$local_list" ]; then
+    echo "  $label: local directory produced no hashes ($local_dir); cannot compare"; drift=1; return
+  fi
   local diffout
   diffout="$(diff <(echo "$local_list") <(echo "$remote_list"))"
   if [ -n "$diffout" ]; then
