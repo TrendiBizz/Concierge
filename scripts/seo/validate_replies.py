@@ -16,7 +16,7 @@ if not blocks: fails.append('no "### Draft reply" sections found')
 for b in blocks:
     n += 1; reply = re.split(r'(?m)^---|^## ', b)[0].strip(); body = re.sub(r'(?m)^Link:.*$', '', reply)
     words = len(body.split()); tag = f'reply {n}'
-    if words > 170: fails.append(f'{tag}: {words} words (>150 target)')
+    if words > 150: fails.append(f'{tag}: {words} words (>150 target)')
     if not re.search(r'\bTrendi\b', body): fails.append(f'{tag}: no disclosure naming Trendi')
     if not re.search(r'(?i)disclosure|i.m from trendi|we.re trendi|we (build|make|run) ', body): fails.append(f'{tag}: no explicit disclosure line')
     for pat in BAD:
