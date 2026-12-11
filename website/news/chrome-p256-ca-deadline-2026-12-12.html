@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>Chrome Sets a 2027 Deadline for P-256 CA Keys | Trendi</title>
+<meta content="From 15 March 2027 Chrome plans to block certificates that chain to a P-256 certificate authority. A valid certificate can stop working. How to check yours." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-12" property="article:published_time"/>
+<meta content="Chrome Sets a 2027 Deadline for P-256 CA Keys | Trendi" property="og:title"/>
+<meta content="From 15 March 2027 Chrome plans to block certificates that chain to a P-256 certificate authority. A valid certificate can stop working. How to check yours." property="og:description"/>
+<meta content="https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Chrome Sets a 2027 Deadline for P-256 CA Keys | Trendi" name="twitter:title"/>
+<meta content="From 15 March 2027 Chrome plans to block certificates that chain to a P-256 certificate authority. A valid certificate can stop working. How to check yours." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12#article","headline":"Chrome Sets a 2027 Deadline for P-256 CA Keys","description":"From 15 March 2027 Chrome plans to block certificates that chain to a P-256 certificate authority. A valid certificate can stop working. How to check yours.","url":"https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12","mainEntityOfPage":"https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12","datePublished":"2026-12-12","dateModified":"2026-12-12","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261129" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261124" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>Chrome Sets a 2027 Deadline for P-256 CA Keys</h1><p class="byline">By Trendi · Published <time datetime="2026-12-12">12 December 2026</time></p>
+<div class="answer"><p>Chrome plans to stop trusting certificate authority keys that use ECDSA P-256 from 15 March 2027, which means a website certificate that is still inside its validity dates can stop working in the browser.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#the-date-and-the-rule">The date and the rule</a><a href="#the-trap-in-the-next-three-days">The trap in the next three days</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="the-date-and-the-rule">The date and the rule</h2>
+<p>From 00:00:00 UTC on 15 March 2027, Chrome plans to block TLS server authentication certificates that chain to a root in the Chrome Root Store if any certificate authority certificate in that chain uses an ECDSA P-256 (secp256r1) key <a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-2">[2]</a>. Chrome expects to enforce the change in version 164 and later <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>Three details decide whether this affects your website.</p>
+<ul><li>It is about the certificate authority keys above your certificate, not the key on your own server. A leaf certificate with a P-256 key keeps working as long as no CA certificate in its chain uses P-256 <a class="cite-ref" href="#source-2">[2]</a>.</li><li>Roots, subordinate authorities and cross-certificates all count. A P-384 root sitting above a P-256 intermediate is in scope <a class="cite-ref" href="#source-2">[2]</a>.</li><li>The enforcement date, not the expiry date, is what matters. Certificates issued before enforcement are included, and stop working on that date even if they have months of validity left <a class="cite-ref" href="#source-2">[2]</a>.</li></ul>
+<p>The scale, as of 2 December 2026: about 330 subordinate CA certificates trusted by Chrome for TLS have a P-256 key, as do 3 roots in the Chrome Root Store. They are run by 8 CA owners and cover roughly 25% of unexpired TLS certificates Chrome trusts. More than 99% of those were due to expire before 15 March 2027 <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<h2 id="the-trap-in-the-next-three-days">The trap in the next three days</h2>
+<p>A 90-day certificate issued from a P-256 authority on or after 15 December 2026 will still be valid on 15 March 2027, and will stop working in Chrome before it expires <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>That is the case to watch for a business that renews on a three-month cycle. If a renewal is booked for later this month, ask which authority signs the chain before the certificate is installed, not after a customer says the site looks broken.</p>
+<h2 id="what-to-do">What to do</h2>
+<ul><li>Ask your hosting provider or certificate authority which authority signs your certificate, and whether any certificate authority in the chain uses a P-256 key. Your own key type is easy to see in a browser. The key type of the authority above it usually is not.</li><li>Get the answer in writing, with a date attached, so it can be checked.</li><li>Replace rather than wait for expiry. The replacement should come from an authority whose full chain contains no P-256 CA key. Google recommends P-384 or RSA with a modulus of at least 3072 bits, aligned with CNSA 1.0 <a class="cite-ref" href="#source-2">[2]</a>.</li><li>Move your own server keys off P-256 where you can, and adopt hybrid key agreement (X25519MLKEM768) where your stack supports it <a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-2">[2]</a>.</li><li>Private systems are out of scope. On 11 December Google clarified that the change affects only chains to a root in the Chrome Root Store, and will not block P-256 authorities in locally trusted private setups <a class="cite-ref" href="#source-1">[1]</a>.</li><li>Diarise a second check. Google says further changes could come earlier, or cover more algorithms and key sizes, with less notice than usual <a class="cite-ref" href="#source-2">[2]</a>.</li></ul>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>This is not a claim that P-256 has been broken. Google frames the move as an interim step: P-384 and larger RSA keys do not protect against quantum computers either, and Merkle Tree Certificates are the longer-term plan <a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-2">[2]</a>. Nothing about your visitors on other browsers or private systems changes on that date. And a certificate that will stop being trusted is not a compromise. It is a migration with a deadline.</p>
+<p>It is also worth separating the date from the wider argument. The video that led us here spends time on how quickly artificial intelligence might make attacks on encryption cheaper. We have not repeated those figures, because the reporting behind them has not published enough for us to check, and a date from Google's root program does not depend on them <a class="cite-ref" href="#source-3">[3]</a>.</p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>A certificate is an asset with an owner, a renewal date and, now, a compatibility question. Most businesses have the first two in a spreadsheet and the third nowhere. The gap shows up as a support call from a customer rather than as an alert, because browsers do not warn you that a date is coming.</p>
+<p>The fix is unglamorous. Put the certificate chain, the authority that signs it and the next action date in the same place you keep the domain renewal. Then, when a provider says the renewal is handled, you have a specific question to ask instead of a general hope.</p>
+<p>If nobody in the business can answer "which authority signs our certificate", that is the task for this week, and it takes one email.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Google Security Blog, "Keeping HTTPS Connections Safe in Chrome", 3 December 2026, updated 11 December 2026. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" rel="noopener">https://blog.google/security/keeping-https-connections-safe-in-chrome/</a></li><li id="source-2">Chrome Root Program, "Chrome will soon block certificate chains that include P-256 CA keys", 3 December 2026. <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" rel="noopener">https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o</a></li><li id="source-3">Video source: DefensivePodcasts, "AI vs. Encryption: How Worried Should Security Leaders Actually Be?", 11 December 2026. <a href="https://www.youtube.com/watch?v=1pA10VtBPUw" rel="noopener">https://www.youtube.com/watch?v=1pA10VtBPUw</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261124" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=20261127a"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
