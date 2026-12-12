@@ -663,6 +663,28 @@
    ]
   },
   {
+   "label": "Seven exploited flaws this week: what to fix first",
+   "href": "/news/weekly-exploited-flaws-roundup-2026-12-08",
+   "group": "News",
+   "keywords": [
+    "acquia",
+    "active",
+    "exchange",
+    "first",
+    "happened",
+    "hashicorp",
+    "here",
+    "imminent",
+    "openemr",
+    "pingidm",
+    "problems",
+    "teamviewer",
+    "this",
+    "week",
+    "what"
+   ]
+  },
+  {
    "label": "1Password Breach: What Happened and What to Do This Week",
    "href": "/news/1password-breach-what-to-do",
    "group": "News",
@@ -1256,6 +1278,53 @@
     "weak",
     "work",
     "your"
+   ]
+  },
+  {
+   "label": "The attack got faster. The patch list did not.",
+   "href": "/news/security-roundup-machine-speed-2026-12-09",
+   "group": "News",
+   "keywords": [
+    "assisted",
+    "cloud",
+    "customer",
+    "drivers",
+    "every",
+    "first",
+    "hypervisor",
+    "intruder",
+    "mixpanel",
+    "nvidia",
+    "opened",
+    "reset",
+    "secret",
+    "seeds",
+    "stole",
+    "what"
+   ]
+  },
+  {
+   "label": "The command server was a publishing platform",
+   "href": "/news/telegraph-c2-publishing-platform-2026-12-10",
+   "group": "News",
+   "keywords": [
+    "command",
+    "controls",
+    "egress",
+    "endpoint",
+    "every",
+    "infection",
+    "infostealer",
+    "layer",
+    "means",
+    "pages",
+    "storage",
+    "telegraph",
+    "that",
+    "token",
+    "used",
+    "what",
+    "with"
    ]
   }
  ]
