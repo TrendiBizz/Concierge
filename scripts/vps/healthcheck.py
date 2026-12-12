@@ -1155,8 +1155,9 @@ def check_crm_capture() -> list[dict]:
     no timeline, invisible in Contacts. The booking path did exactly this until it was fixed, so this
     is checked rather than assumed.
     """
-    sql = ("SELECT count(*) FROM leads WHERE case_id IS NULL "
-           "AND (coalesce(phone,'')<>'' OR coalesce(email,'')<>'')")
+    sql = ("SELECT count(*) FROM leads l JOIN tenants t ON t.id = l.tenant_id "
+           "WHERE NOT coalesce(t.is_test, false) AND l.case_id IS NULL "
+           "AND (coalesce(l.phone,'')<>'' OR coalesce(l.email,'')<>'')")
     rc, out = run(["podman", "exec", "trendi-postgres-1", "psql", "-U", "postgres", "-d",
                    "concierge", "-tAc", sql])
     if rc != 0:
