@@ -1,3 +1,5 @@
+import {scheduleLoad} from './scheduleLoad';
+import {useEffectEvent} from 'react';
 import {useEffect, useState} from 'react';
 import {describeFailure} from './api';
 import {Button} from '@astryxdesign/core/Button';
@@ -72,19 +74,20 @@ export function Crm({token}: {token: string}) {
   const [editing, setEditing] = useState<string | null>(null);
   const [status, setStatus] = useState('');
 
-  useEffect(() => {
+  async function loadTodos() {
+    try { setTodoList(await api('/owner/tasks?status=open') as Todo[]); }
+    catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load your to-dos'); }
+  }
+
+  const onLoadTodosEffect = useEffectEvent(() => {
     api('/owner/crm').then((data) => {
       setLeads((data.leads || []) as Lead[]);
       setAppointments((data.appointments || []) as Record<string, unknown>[]);
       if (data.currency) setCurrency(String(data.currency));
     }).catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load enquiries'));
     loadTodos();
-  }, [token]);
-
-  async function loadTodos() {
-    try { setTodoList(await api('/owner/tasks?status=open') as Todo[]); }
-    catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load your to-dos'); }
-  }
+  });
+  useEffect(() => scheduleLoad(onLoadTodosEffect), [token]);
 
   async function saveLead(lead: Lead, fields: Record<string, unknown>) {
     setStatus('Saving…');
@@ -340,7 +343,8 @@ export function Contacts({token}: {token: string}) {
     api('/owner/contacts/tags').then((d) => setAllTags((d as {tags: {tag: string; count: number}[]}).tags || [])).catch(() => setAllTags([]));
     api('/owner/saved-views').then((d) => setViews((d as {views: typeof views}).views || [])).catch(() => setViews([]));
   }
-  useEffect(() => { void loadTagsAndViews(); }, [token]);
+  const onLoadTagsAndViewsEffect2 = useEffectEvent(() => { void loadTagsAndViews(); });
+  useEffect(() => onLoadTagsAndViewsEffect2(), [token]);
 
   async function bulkTagging(remove: boolean) {
     const tag = bulkTag.trim();
@@ -372,13 +376,15 @@ export function Contacts({token}: {token: string}) {
       setContacts(data.contacts || []);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load contacts'); }
   }
-  useEffect(() => { load(query); }, [token, query, tagFilter, cfKey, cfValue]);
-  useEffect(() => {
+  const onLoadEffect3 = useEffectEvent(() => { load(query); });
+  useEffect(() => onLoadEffect3(), [token, query, tagFilter, cfKey, cfValue]);
+  const onSyncEffect4 = useEffectEvent(() => {
     api('/owner/team').then((data) => setTeam(((data as {members?: {id: string; email: string}[]}).members || [])))
       .catch(() => setTeam([]));
     api('/owner/companies').then((data) => setCompanyList(data as {id: string; name: string}[]))
       .catch(() => setCompanyList([]));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect4(), [token]);
 
   async function setAssignee(userId: string) {
     if (!selected) return;

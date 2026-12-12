@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useMemo, useEffect, useState} from 'react';
 import {createApi} from './api';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -136,7 +136,7 @@ function MorningEmail({api}: {api: ReturnType<typeof createApi>}) {
 }
 
 export default function OwnerDesk({token}: {token: string}) {
-  const api = useCallback(createApi(token), [token]);
+  const api = useMemo(() => createApi(token), [token]);
   return (
     <div style={{display: 'grid', gap: 16, marginBottom: 20}}>
       <WhatsNew api={api} />

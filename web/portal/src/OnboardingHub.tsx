@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState, type ReactNode} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -8,7 +10,7 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {createApi} from './api';
 import {copyText} from './clipboard';
-import {useNotify} from './Notify';
+import {useNotify} from './notifyContext';
 import {ExploreMore} from './ExploreMore';
 import {StarterPacks} from './StarterPacks';
 
@@ -124,16 +126,19 @@ export function OnboardingHub({
     }
   }
 
-  useEffect(() => { void loadAll(); }, [token]);
+  const onLoadAllEffect = useEffectEvent(() => { void loadAll(); });
+  useEffect(() => scheduleLoad(onLoadAllEffect), [token]);
 
   // A counter next to the spinner proves the page is alive while the scan runs, not frozen.
-  useEffect(() => {
-    if (busy !== 'configure') { setElapsed(0); return; }
+  const onSyncEffect2 = useEffectEvent(() => {
+    if (busy !== 'configure') return;
     const timer = setInterval(() => setElapsed((seconds) => seconds + 1), 1000);
     return () => clearInterval(timer);
-  }, [busy]);
+  });
+  useEffect(() => onSyncEffect2(), [busy]);
 
   async function autoConfigure() {
+    setElapsed(0);
     if (!website.trim()) { setStatus('Enter your website URL first.'); return; }
     setBusy('configure'); setStatus('Scanning your website and configuring Concierge… this can take up to a minute. Keep this tab open.');
     try {

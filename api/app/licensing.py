@@ -18,7 +18,7 @@ router = APIRouter(tags=["licences"])
 FEATURES = ("concierge", "voice", "crm", "seo", "visibility", "social", "security",
             "email", "sms", "reports", "booking")
 EXEMPT = {"/owner/me", "/owner/auth/logout", "/owner/auth/cookie", "/owner/billing/status",
-          "/owner/billing/portal", "/owner/billing/invoices", "/owner/export/contacts"}
+          "/owner/billing/upgrade", "/owner/billing/portal", "/owner/billing/invoices", "/owner/export/contacts"}
 GROUPS = {"social": "social media", "voice": "phone voice telephony calls recordings voicemail",
           "email": "email mail campaigns newsletter", "sms": "sms whatsapp",
           "reports": "reports analytics", "booking": "calendar booking appointments availability",
@@ -124,6 +124,9 @@ async def change(slug: str, body: Change, operator=Depends(manager)):
         elif a == "extend":
             if mode != "trial":
                 raise HTTPException(409, "Only trials can be extended")
+            # Keep the usage ledger. An explicit extension adds one trial allowance.
+            if cap is not None and cap > 0:
+                cap = max(cap, used) + 100
             end = await c.fetchval("SELECT greatest(now(),$1::timestamptz)+$2::int*interval '24 hours'", end, body.days)
         elif a == "monthly":
             if t["stripe_subscription_id"]:
@@ -214,7 +217,7 @@ async def reconcile(tid, customer, sub, *, link=None):
             return False
         await c.execute("""UPDATE tenants SET licence_until=$2,licence_mode='stripe',licence_used=0,
             billing_period_end=$2,billing_status='active',billing_grace_until=NULL,
-            licence_limit=CASE WHEN licence_mode IN ('trial','pending') THEN NULL ELSE licence_limit END,
+            licence_limit=CASE WHEN licence_mode IN ('trial','pending','review') THEN NULL ELSE licence_limit END,
             licence_version=licence_version+1 WHERE id=$1""", tid, end)
         await c.execute("INSERT INTO billing_events(tenant_id,kind,detail) VALUES($1,'licence_paid',$2)",
                         tid, f"{bill['id']} through {end}")
@@ -225,7 +228,7 @@ async def reminders():
     from . import owner_notifications
     rows = await db.pool().fetch("""SELECT *, CASE WHEN licence_until<=now()+interval '24 hours'
         THEN 24 ELSE 72 END AS hours FROM tenants t WHERE licence_allowed(t)
-        AND licence_until<=now()+interval '72 hours' AND licence_until>now() AND licence_mode IN ('trial','manual')""")
+        AND licence_until<=now()+interval '72 hours' AND licence_until>now() AND licence_mode IN ('trial','manual','review')""")
     for r in rows:
         key = f"expiry:{r['id']}:{int(r['licence_until'].timestamp())}:{r['hours']}"
         if not await db.pool().fetchval("SELECT 1 FROM outbox WHERE dedupe_key=$1", key):

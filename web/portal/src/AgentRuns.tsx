@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -49,12 +51,14 @@ export function AgentRuns({token}: {token: string}) {
       }
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load agent runs'); }
   }
-  useEffect(() => { void load(); }, [token]);
-  useEffect(() => {
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
+  const onLoadEffect2 = useEffectEvent(() => {
     if (!runs.some((r) => LIVE.has(r.status))) return;
     const t = window.setInterval(() => void load(), 2500);
     return () => window.clearInterval(t);
-  }, [runs, token, open]);
+  });
+  useEffect(() => onLoadEffect2(), [runs, token, open]);
 
   async function start() {
     if (!task.trim() || busy) return;

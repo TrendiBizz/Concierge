@@ -5,7 +5,7 @@ const puppeteer = req("puppeteer-core");
 const fs = require("fs");
 
 const BASE = "http://127.0.0.1:18080";
-const SHOTS = "/Users/jo/work-staging/office-shots";
+const SHOTS = process.env.SHOTS || "/Users/jo/work-staging/office-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
 const check = (name, ok, detail = "") => { ok = !!ok; results.push(ok); console.log((ok ? "PASS  " : "FAIL  ") + name + (ok ? "" : "  -> " + detail)); };

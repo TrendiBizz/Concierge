@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {describeFailure} from './api';
 import {Button} from '@astryxdesign/core/Button';
@@ -80,7 +82,8 @@ export default function Products({token}: {token: string}) {
       setStatus(e instanceof Error ? e.message : 'Could not load products');
     }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   const isOwner = role === 'owner';
 

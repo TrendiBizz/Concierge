@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -25,7 +27,8 @@ export function CallTracking({token}: {token: string}) {
       setRows(r); setLabels(Object.fromEntries(r.map((n) => [n.number, n.label])));
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load numbers'); }
   }
-  useEffect(() => { void load(); api('/owner/call-tracking/voicemail/delivery').then((d) => setVm((d as {delivery: string}).delivery)).catch(() => undefined); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); api('/owner/call-tracking/voicemail/delivery').then((d) => setVm((d as {delivery: string}).delivery)).catch(() => undefined); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   return (
     <Card>

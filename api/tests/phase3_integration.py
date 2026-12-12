@@ -1,4 +1,5 @@
 """Integration check: per-client scoring weights + response-time alerts, via the real app on a THROWAWAY Postgres."""
+from datetime import datetime, timezone
 import json
 import os
 import sys
@@ -120,20 +121,20 @@ with TestClient(app) as client:
     check("alerts queued only for genuine hot leads under 2 days old (just 'Hot Waiting')", queued == 1, queued)
     alert = run(lambda: p.fetchrow(
         "SELECT kind, subject, body, send_at, to_addr FROM outbox WHERE dedupe_key = $1",
-        f"issue:unanswered:{A}",
+        f"issue:unanswered:{tid}:" + datetime.now(timezone.utc).date().isoformat(),
     ))
     check("issue notice has ACTION NEEDED subject naming lead and wait in body",
           alert is not None
           and alert["kind"] == "owner_issue"
-          and alert["subject"] == "ACTION NEEDED: no reply yet to Hot Waiting"
-          and "30 minutes" in alert["body"]
-          and "(target 15)" in alert["body"],
+          and alert["subject"] == "ACTION NEEDED: 1 enquiry(ies) with no reply yet"
+          and "Hot Waiting, waiting 30 min" in alert["body"]
+          and "15-minute target" in alert["body"],
           alert and dict(alert))
     check("alert goes to the owner", alert is not None and alert["to_addr"] == "owner@p3.example")
     from zoneinfo import ZoneInfo
     local_hour = alert["send_at"].astimezone(ZoneInfo("Pacific/Auckland")).hour
     check("alert is scheduled inside 8am-9pm local", 8 <= local_hour < 21, local_hour)
-    check("second check sends nothing (one alert per lead)", run(lambda: sla.check_once()) == 0)
+    check("second check sends nothing (one summary per business per UTC day)", run(lambda: sla.check_once()) == 0)
     check("lead marked alerted", run(lambda: p.fetchval("SELECT sla_alerted_at IS NOT NULL FROM leads WHERE id=$1", A)))
     waiting_after = {w["name"]: w for w in client.get("/admin/tenants/p3/sla", headers=H).json()["waiting"]}
     check("dashboard list reflects alerted=True", waiting_after["Hot Waiting"]["alerted"] is True, waiting_after["Hot Waiting"])

@@ -159,3 +159,72 @@ def test_trial_upgrade_is_verified_and_keeps_the_same_workspace(monkeypatch):
         with pytest.raises(HTTPException):
             await act("link",1,customer="cus_123",subscription="sub_123")
     run(go)
+
+
+def test_trial_budget_and_review_deadline():
+    async def go(pool):
+        t = await new()
+        await act("trial", 0)
+        await pool.execute("UPDATE tenants SET licence_used=99 WHERE id=$1", t["id"])
+        await lic.require(t["id"], "concierge", consume=True)
+        with pytest.raises(HTTPException):
+            await lic.require(t["id"], "concierge", consume=True)
+        assert (await act("extend", 1))["cap"] == 200
+        await lic.require(t["id"], "concierge", consume=True)
+        await pool.execute("UPDATE tenants SET licence_mode='review', licence_until=now() WHERE id=$1", t["id"])
+        with pytest.raises(HTTPException):
+            await lic.require(t["id"])
+    run(go)
+
+
+def test_authenticated_checkout_binding():
+    from app import platform_billing as billing
+    async def go(pool):
+        t = await new()
+        await act("trial", 0)
+        await pool.execute("INSERT INTO tenant_users(tenant_id,email,role,password_hash,active) VALUES($1,'a@acme.test','owner','',true)",t["id"])
+        user = dict(role="owner", email="a@acme.test", tenant_id=t["id"])
+        url = (await billing.upgrade(user))["url"]
+        event = dict(payment_status="paid", client_reference_id=url.split("=")[1], customer="cus_test", subscription="sub_test", id="cs_test")
+        assert await billing.upgrade_target(event, "wrong@example.test") is None
+        for _ in range(2):
+            assert await billing.upgrade_target(event, user["email"]) == t["id"]
+        assert await billing.upgrade_target(dict(event, id="cs_other"), user["email"]) is None
+        with pytest.raises(HTTPException):
+            await billing.upgrade(dict(user, role="staff"))
+    run(go)
+
+
+def test_paid_upgrade_replay_keeps_business_and_invoice(monkeypatch):
+    from app import platform_billing as billing
+
+    async def go(pool):
+        tenant = await new()
+        await act("trial", 0)
+        tid = tenant["id"]
+        user = dict(role="owner", email="buyer@acme.test", tenant_id=tid)
+        await pool.execute("""INSERT INTO tenant_users(tenant_id,email,role,password_hash,active)
+            VALUES($1,$2,'owner','',true)""", tid, user["email"])
+        url = (await billing.upgrade(user))["url"]
+        checkout = dict(id="cs_upgrade", client_reference_id=url.split("=")[1], currency="usd",
+                        subscription="sub_upgrade", customer="cus_upgrade", amount_total=19900,
+                        payment_status="paid", customer_email=user["email"])
+        obj = dict(id=checkout["subscription"], customer=checkout["customer"], status="active",
+                   current_period_end=int(datetime.now().timestamp()) + 2592000,
+                   latest_invoice=dict(id="in_upgrade", status="paid", amount_paid=19900,
+                                       customer=checkout["customer"], customer_email=user["email"]))
+
+        async def fake(*args, **kwargs):
+            return httpx.Response(200, json=obj, request=httpx.Request("GET", "https://example.test"))
+
+        monkeypatch.setattr(lic, "get_settings", lambda: SimpleNamespace(stripe_secret_key="test"))
+        monkeypatch.setattr(httpx.AsyncClient, "get", fake)
+        for _ in range(2):
+            invoice = await billing.handle_checkout(checkout)
+            assert invoice["tenant_id"] == tid
+        assert await pool.fetchval("SELECT count(*) FROM tenants") == 1
+        assert await pool.fetchval("SELECT count(*) FROM platform_invoices") == 1
+        assert await pool.fetchval("SELECT count(*) FROM licence_receipts") == 1
+        assert await pool.fetchval("SELECT licence_mode FROM tenants WHERE id=$1", tid) == "stripe"
+        assert await pool.fetchval("SELECT count(*) FROM outbox WHERE kind='customer_invoice'") == 1
+    run(go)

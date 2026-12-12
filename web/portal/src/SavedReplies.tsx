@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -30,7 +32,8 @@ export function SavedReplies({token}: {token: string}) {
     try { setTemplates(await api('/owner/email-templates') as Template[]); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load your saved replies'); }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function add() {
     if (!name.trim() || !body.trim()) { setStatus('A saved reply needs a name and a body.'); return; }

@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -40,7 +42,8 @@ export function Forms({token}: {token: string}) {
     try { setItems((await api('/owner/forms') as {forms: Form[]}).forms); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load forms'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }

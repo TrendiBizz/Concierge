@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -14,7 +16,7 @@ type Req = {id: string; email: string; kind: string; note: string; status: strin
 type Consent = {channel: string; granted: boolean; source: string; recorded_at: string};
 
 /** Whole working days (Mon–Fri) between two dates; the Privacy Act clock is 20 of them. */
-export function workingDaysSince(from: Date, now: Date = new Date()): number {
+function workingDaysSince(from: Date, now: Date = new Date()): number {
   let days = 0;
   const cursor = new Date(from);
   cursor.setHours(0, 0, 0, 0);
@@ -47,7 +49,8 @@ export function Privacy({token}: {token: string}) {
     try { setRequests(await api('/owner/privacy/requests') as Req[]); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load privacy requests'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function erase(request: Req) {
     try {

@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -25,7 +27,8 @@ export function GiftCards({token}: {token: string}) {
     try { setCards((await api('/owner/gift-cards') as {cards: GiftCard[]}).cards); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load gift cards'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }

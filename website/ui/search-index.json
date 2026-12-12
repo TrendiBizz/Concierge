@@ -663,28 +663,6 @@
    ]
   },
   {
-   "label": "Seven exploited flaws this week: what to fix first",
-   "href": "/news/weekly-exploited-flaws-roundup-2026-12-08",
-   "group": "News",
-   "keywords": [
-    "acquia",
-    "active",
-    "exchange",
-    "first",
-    "happened",
-    "hashicorp",
-    "here",
-    "imminent",
-    "openemr",
-    "pingidm",
-    "problems",
-    "teamviewer",
-    "this",
-    "week",
-    "what"
-   ]
-  },
-  {
    "label": "1Password Breach: What Happened and What to Do This Week",
    "href": "/news/1password-breach-what-to-do",
    "group": "News",
@@ -703,6 +681,30 @@
     "taken",
     "teams",
     "users",
+    "what",
+    "your"
+   ]
+  },
+  {
+   "label": "Australia Post Breach: Why Former Staff Are Exposed",
+   "href": "/news/australia-post-breach-former-staff-exposed-2026-12-13",
+   "group": "News",
+   "keywords": [
+    "about",
+    "australia",
+    "breach",
+    "business",
+    "caught",
+    "customers",
+    "means",
+    "million",
+    "past",
+    "post",
+    "present",
+    "records",
+    "rule",
+    "says",
+    "staff",
     "what",
     "your"
    ]
@@ -735,6 +737,53 @@
    ]
   },
   {
+   "label": "Changi Airport Breach Exposes 1.7M Passports",
+   "href": "/news/changi-airport-breach-2026-12-12",
+   "group": "News",
+   "keywords": [
+    "airport",
+    "businesses",
+    "changi",
+    "check",
+    "cloud",
+    "confirmed",
+    "data",
+    "from",
+    "happened",
+    "million",
+    "passengers",
+    "passport",
+    "should",
+    "stolen",
+    "support",
+    "system",
+    "what"
+   ]
+  },
+  {
+   "label": "Chrome Sets a 2027 Deadline for P-256 CA Keys",
+   "href": "/news/chrome-p256-ca-deadline-2026-12-12",
+   "group": "News",
+   "keywords": [
+    "2027",
+    "authority",
+    "block",
+    "certificate",
+    "certificates",
+    "chain",
+    "check",
+    "chrome",
+    "from",
+    "march",
+    "plans",
+    "stop",
+    "that",
+    "valid",
+    "working",
+    "yours"
+   ]
+  },
+  {
    "label": "CHU de Bordeaux breach: 30 GB confirmed, millions claimed",
    "href": "/news/chu-de-bordeaux-breach",
    "group": "News",
@@ -751,6 +800,50 @@
     "records",
     "says",
     "viewed",
+    "what"
+   ]
+  },
+  {
+   "label": "NemesIIS: patch IIS, then hunt intruders",
+   "href": "/news/nemesiis-iis-patch-and-check-2026-12-10",
+   "group": "News",
+   "keywords": [
+    "code",
+    "enough",
+    "hunt",
+    "keys",
+    "machine",
+    "patch",
+    "patched",
+    "request",
+    "server",
+    "still",
+    "stolen",
+    "unpatched",
+    "work"
+   ]
+  },
+  {
+   "label": "NetScaler Bootkit Survives Patch and Reset",
+   "href": "/news/netscaler-bootkit-survives-reset-2026-12-12",
+   "group": "News",
+   "keywords": [
+    "bootkit",
+    "check",
+    "citrix",
+    "config",
+    "firmware",
+    "found",
+    "gateways",
+    "google",
+    "netscaler",
+    "only",
+    "reboots",
+    "rebuild",
+    "resets",
+    "survives",
+    "that",
+    "upgrades",
     "what"
    ]
   },
@@ -780,6 +873,75 @@
    ]
   },
   {
+   "label": "The attack got faster. The patch list did not.",
+   "href": "/news/security-roundup-machine-speed-2026-12-09",
+   "group": "News",
+   "keywords": [
+    "assisted",
+    "cloud",
+    "customer",
+    "drivers",
+    "every",
+    "first",
+    "hypervisor",
+    "intruder",
+    "mixpanel",
+    "nvidia",
+    "opened",
+    "reset",
+    "secret",
+    "seeds",
+    "stole",
+    "what"
+   ]
+  },
+  {
+   "label": "The command server was a publishing platform",
+   "href": "/news/telegraph-c2-publishing-platform-2026-12-10",
+   "group": "News",
+   "keywords": [
+    "command",
+    "controls",
+    "egress",
+    "endpoint",
+    "every",
+    "infection",
+    "infostealer",
+    "layer",
+    "means",
+    "pages",
+    "storage",
+    "telegraph",
+    "that",
+    "token",
+    "used",
+    "what",
+    "with"
+   ]
+  },
+  {
+   "label": "Seven exploited flaws this week: what to fix first",
+   "href": "/news/weekly-exploited-flaws-roundup-2026-12-08",
+   "group": "News",
+   "keywords": [
+    "acquia",
+    "active",
+    "exchange",
+    "first",
+    "happened",
+    "hashicorp",
+    "here",
+    "imminent",
+    "openemr",
+    "pingidm",
+    "problems",
+    "teamviewer",
+    "this",
+    "week",
+    "what"
+   ]
+  },
+  {
    "label": "What Actually Stops ARTEX: Code Review and Nine Incidents",
    "href": "/news/what-stops-artex",
    "group": "News",
@@ -800,6 +962,27 @@
     "stops",
     "team",
     "what"
+   ]
+  },
+  {
+   "label": "Woolworths Hack: What Businesses Can Learn",
+   "href": "/news/woolworths-cyberattack-lessons-2026-12-11",
+   "group": "News",
+   "keywords": [
+    "after",
+    "businesses",
+    "cyberattacks",
+    "down",
+    "facts",
+    "impact",
+    "lessons",
+    "online",
+    "practical",
+    "shopping",
+    "shut",
+    "verified",
+    "week",
+    "woolworths"
    ]
   },
   {
@@ -1278,53 +1461,6 @@
     "weak",
     "work",
     "your"
-   ]
-  },
-  {
-   "label": "The attack got faster. The patch list did not.",
-   "href": "/news/security-roundup-machine-speed-2026-12-09",
-   "group": "News",
-   "keywords": [
-    "assisted",
-    "cloud",
-    "customer",
-    "drivers",
-    "every",
-    "first",
-    "hypervisor",
-    "intruder",
-    "mixpanel",
-    "nvidia",
-    "opened",
-    "reset",
-    "secret",
-    "seeds",
-    "stole",
-    "what"
-   ]
-  },
-  {
-   "label": "The command server was a publishing platform",
-   "href": "/news/telegraph-c2-publishing-platform-2026-12-10",
-   "group": "News",
-   "keywords": [
-    "command",
-    "controls",
-    "egress",
-    "endpoint",
-    "every",
-    "infection",
-    "infostealer",
-    "layer",
-    "means",
-    "pages",
-    "storage",
-    "telegraph",
-    "that",
-    "token",
-    "used",
-    "what",
-    "with"
    ]
   }
  ]

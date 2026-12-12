@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -32,7 +34,8 @@ export function Reviews({token, publicKey}: {token: string; publicKey?: string})
       setAverage(d.reviews.length ? Math.round((d.reviews.reduce((s, r) => s + r.rating, 0) / d.reviews.length) * 10) / 10 : null);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load reviews'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }

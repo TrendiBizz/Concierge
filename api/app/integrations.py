@@ -470,6 +470,10 @@ async def dispatch(tenant_id, event: str, payload: dict) -> None:
         return
     for r in rows:
         provider = r["provider"]
+        if event == "customer.created":
+            from .crm_sync import IMPORT_ORIGIN
+            if IMPORT_ORIGIN.get() == (tenant_id, provider):
+                continue
         connector = CONNECTORS.get(provider)
         if not connector:
             continue

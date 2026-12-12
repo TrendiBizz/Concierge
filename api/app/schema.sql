@@ -2252,11 +2252,15 @@ CREATE TABLE IF NOT EXISTS licence_receipts (
     receipt text PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     paid_until timestamptz NOT NULL
 );
+ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS claimed_session text;
+ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS upgrade_tenant uuid REFERENCES tenants(id) ON DELETE SET NULL;
+UPDATE tenants SET licence_until=now()+interval '168 hours'
+ WHERE licence_mode='review' AND licence_until IS NULL;
 CREATE OR REPLACE FUNCTION licence_allowed(t tenants, feature text DEFAULT '') RETURNS boolean
 LANGUAGE sql STABLE AS $$
  SELECT coalesce(t.licence_lock='' AND (
-    t.licence_mode IN ('complimentary','review','internal') OR
-    (t.licence_mode IN ('trial','manual','stripe') AND t.licence_until>statement_timestamp())
+    t.licence_mode IN ('complimentary','internal') OR
+    (t.licence_mode IN ('trial','manual','stripe','review') AND t.licence_until>statement_timestamp())
  ) AND (feature='' OR feature=ANY(t.licence_features)),false)
 $$;
 CREATE OR REPLACE FUNCTION licence_access(tid uuid, feature text DEFAULT '') RETURNS boolean

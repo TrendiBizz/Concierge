@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useCallback, useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
@@ -99,7 +101,8 @@ export default function Permissions({token, onDone}: {token: string; onDone?: ()
     if (x.ok) setSuppressed(await x.json().catch(() => []));
   }, [token]);
 
-  useEffect(() => { void load(); }, [load]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [load]);
 
   async function toggle(channel: string, authorized: boolean) {
     setBusy(true);

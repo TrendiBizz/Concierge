@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -31,7 +33,8 @@ export function Knowledge({token}: {token: string}) {
     try { setDocs(await api('/owner/knowledge') as Doc[]); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load what Concierge knows'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function importSite() {
     setBusy(true); setStatus('Reading your website. This can take up to a minute…');

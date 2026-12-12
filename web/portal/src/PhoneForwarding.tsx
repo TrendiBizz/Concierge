@@ -7,7 +7,7 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {Section} from '@astryxdesign/core/Section';
 import {createApi} from './api';
 import {copyText} from './clipboard';
-import {useNotify} from './Notify';
+import {useNotify} from './notifyContext';
 
 type Code = {kind: string; label: string; dial: string};
 type Carrier = {id: string; name: string};

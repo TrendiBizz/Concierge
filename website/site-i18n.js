@@ -113,7 +113,8 @@
       '<div id="trendi-lang-panel" role="dialog" aria-label="Choose a language">' +
       '<p id="trendi-lang-note">Automated translation. We welcome corrections — <a href="mailto:admin@trendibizz.com?subject=Website%20translation%20feedback">tell us what to improve</a>.</p>' +
       '<label for="trendi-lang-select">Language</label><select id="trendi-lang-select"></select></div>';
-    document.body.appendChild(wrap);
+    var host = document.querySelector('body.page-index #main-nav');
+    (host || document.body).appendChild(wrap);
     var select = wrap.querySelector('select');
     LANGS.forEach(function (pair) {
       var option = document.createElement('option');

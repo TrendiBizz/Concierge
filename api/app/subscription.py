@@ -355,12 +355,13 @@ async def billing_status(user: dict = Depends(owner_auth.current_user)):
     _owner_only(user)
     row = await db.pool().fetchrow(
         "SELECT billing_status, billing_grace_until, billing_period_end, billing_cancel_at_period_end, "
-        "stripe_customer_id, paused_at, paused_by,licence_mode,licence_until,licence_allowed(tenants) enabled FROM tenants WHERE id=$1", user["tenant_id"])
+        "stripe_customer_id, paused_at, paused_by,licence_mode,licence_until,licence_used,licence_limit,licence_allowed(tenants) enabled FROM tenants WHERE id=$1", user["tenant_id"])
     if not row:
         raise HTTPException(404, "Business not found")
     settings = get_settings()
     return {
         "status": row["billing_status"],
+        "used": row["licence_used"], "limit": row["licence_limit"],
         "licence": row["licence_mode"], "enabled": row["enabled"], "access_until": row["licence_until"],
         "grace_until": row["billing_grace_until"].isoformat() if row["billing_grace_until"] else None,
         "renews_on": row["billing_period_end"].isoformat() if row["billing_period_end"] else None,

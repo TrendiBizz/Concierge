@@ -254,5 +254,29 @@
   {
     "file": "news/weekly-exploited-flaws-roundup-2026-12-08.html",
     "added": false
+  },
+  {
+    "file": "news/australia-post-breach-former-staff-exposed-2026-12-13.html",
+    "added": false
+  },
+  {
+    "file": "news/changi-airport-breach-2026-12-12.html",
+    "added": false
+  },
+  {
+    "file": "news/chrome-p256-ca-deadline-2026-12-12.html",
+    "added": false
+  },
+  {
+    "file": "news/nemesiis-iis-patch-and-check-2026-12-10.html",
+    "added": false
+  },
+  {
+    "file": "news/netscaler-bootkit-survives-reset-2026-12-12.html",
+    "added": false
+  },
+  {
+    "file": "news/woolworths-cyberattack-lessons-2026-12-11.html",
+    "added": false
   }
 ]

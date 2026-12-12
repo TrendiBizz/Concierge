@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -26,7 +28,8 @@ export function SocialSeries({token, accounts}: {token: string; accounts: Acct[]
     try { setSeries((await api('/owner/social/series') as {series: Series[]}).series); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load repeating posts'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }

@@ -7,7 +7,7 @@ SRC = Path(__file__).resolve().parents[2] / "web" / "portal" / "src"
 
 def test_every_menu_screen_has_a_help_article():
     menu = set(re.findall(r"\{tab: '([a-z]+)', label:", (SRC / "App.tsx").read_text()))
-    old = set(re.findall(r"^  ([a-z]+): \{$", (SRC / "TabGuideDrawer.tsx").read_text(), re.M))
+    old = set(re.findall(r"^  ([a-z]+): \{$", (SRC / "tabGuides.ts").read_text(), re.M))
     new = set(re.findall(r"tab: '([a-z]+)'", (SRC / "helpContent.ts").read_text()))
     assert len(menu) >= 20, "menu not found: the pattern in this test is stale"
     assert not menu - old - new, f"screens with no help article: {sorted(menu - old - new)}"

@@ -1,12 +1,6 @@
-import {createContext, useCallback, useContext} from 'react';
+import {useCallback} from 'react';
+import {NotifyContext, type Notify} from './notifyContext';
 import {Toaster, toast} from 'sonner';
-
-type Notify = (body: string, type?: 'info' | 'error') => void;
-const NotifyContext = createContext<Notify>(() => undefined);
-
-export function useNotify() {
-  return useContext(NotifyContext);
-}
 
 export function NotifyProvider({children}: {children: React.ReactNode}) {
   const notify = useCallback<Notify>((body, type = 'info') => {

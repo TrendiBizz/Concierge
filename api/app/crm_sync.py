@@ -171,7 +171,20 @@ async def sync_now(provider: str, user: dict = Depends(owner_auth.current_user))
 
 
 # ---- pull: CRM -> our contacts ---------------------------------------------------------------
+# Tasks created during reconciliation inherit this context. Other providers
+# and webhook subscribers still receive the new customer event.
+IMPORT_ORIGIN = contextvars.ContextVar("crm_import_origin", default=None)
+
+
 async def apply_remote_contact(tenant_id, provider: str, rec: dict) -> str:
+    origin = IMPORT_ORIGIN.set((tenant_id, provider))
+    try:
+        return await _apply_remote_contact(tenant_id, provider, rec)
+    finally:
+        IMPORT_ORIGIN.reset(origin)
+
+
+async def _apply_remote_contact(tenant_id, provider: str, rec: dict) -> str:
     """Apply one normalised CRM contact: rec has external_id, email, phone, company, first_name,
     last_name, modified_ms. Returns created / updated / skipped / ignored."""
     from . import casetimeline

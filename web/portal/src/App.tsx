@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import NumberFlow from '@number-flow/react';
@@ -22,7 +24,8 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
-import {NotifyProvider, useNotify} from './Notify';
+import {NotifyProvider} from './Notify';
+import {useNotify} from './notifyContext';
 import {CmdK} from './CmdK';
 function PageSkeleton() {
   return (
@@ -75,7 +78,8 @@ import {copyText} from './clipboard';
 import {PhoneForwarding} from './PhoneForwarding';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {StatusLine} from './StatusLine';
-import {QrCode, qrDownloadHref} from './QrCode';
+import {QrCode} from './QrCode';
+import {qrDownloadHref} from './qrDownload';
 import {installAvailable, installUrl, isInstalled, onInstallChange, promptInstall} from './installPrompt';
 import en from './locales/en.json';
 const navLoaders = import.meta.glob<{default: Record<string, string>}>('./i18n/nav/*.json');
@@ -430,7 +434,8 @@ function Team({token}: {token: string}) {
     try { setData(await api('/owner/team') as typeof data); }
     catch (e) { setProblem(e instanceof Error ? e.message : 'Could not load your team'); }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function invite() {
     setProblem(''); setStatus(''); setLink('');
@@ -530,7 +535,8 @@ function YourCrm({token}: {token: string}) {
     try { const answer = await api('/owner/webhooks') as {webhook: {url: string; active: boolean} | null}; setHook(answer.webhook); setUrl(answer.webhook?.url || ''); }
     catch (e) { setProblem(e instanceof Error ? e.message : 'Could not load your CRM settings'); }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect2 = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect2), [token]);
 
   async function saveHook() {
     setProblem(''); setResult('');
@@ -779,9 +785,10 @@ function SampleDataPanel({token, accent, onNavigate}: {token: string; accent: st
   const [present, setPresent] = useState<boolean | null>(null);
   const [note, setNote] = useState('');
   const auth = {Authorization: 'Bearer ' + token};
-  useEffect(() => {
+  const onSyncEffect3 = useEffectEvent(() => {
     fetch('/owner/sample-data', {headers: auth}).then((r) => r.json()).then((d) => setPresent(!!d.present)).catch(() => setPresent(false));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect3(), [token]);
   async function load() {
     setNote('');
     const r = await fetch('/owner/sample-data', {method: 'POST', headers: auth});
@@ -960,10 +967,11 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
       setAudit(aud.sessions || []);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load bookings'); }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect4 = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect4), [token]);
 
   // Live calls refresh every few seconds; the console is only useful if it is current.
-  useEffect(() => {
+  const onSyncEffect5 = useEffectEvent(() => {
     let alive = true;
     const tick = async () => {
       try {
@@ -974,7 +982,8 @@ function Bookings({token, onBackToSetup, onNext}: {token: string; onBackToSetup?
     tick();
     const id = setInterval(tick, 3000);
     return () => { alive = false; clearInterval(id); };
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect5(), [token]);
 
   async function takeOverLive(callSid: string) {
     try {
@@ -1399,7 +1408,7 @@ function Reports({token}: {token: string}) {
   const [analytics, setAnalytics] = useState<Record<string, unknown> | null>(null);
   const [status, setStatus] = useState('');
 
-  useEffect(() => {
+  const onSyncEffect6 = useEffectEvent(() => {
     Promise.all([
       api('/owner/crm'), api('/owner/crm/quotations'), api('/owner/social/posts'),
       api('/owner/media/assets'), api('/owner/revenue?days=30'),
@@ -1413,7 +1422,8 @@ function Reports({token}: {token: string}) {
         setMoney30(rev as Record<string, unknown>);
         setAnalytics(an as Record<string, unknown> | null);
       }).catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load reports'));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect6(), [token]);
 
   const quoted = quotes.filter((quote) => ['reviewed', 'accepted'].includes(quote.status)).reduce((sum, quote) => sum + quote.total_cents, 0);
   const displayCurrency = String(money30?.currency || currency || 'NZD');
@@ -1532,7 +1542,8 @@ function Admin() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Admin request failed'); }
   }
 
-  useEffect(() => { if (token) load(token); }, []);
+  const onLoadEffect7 = useEffectEvent(() => { if (token) load(token); });
+  useEffect(() => scheduleLoad(onLoadEffect7), []);
 
   if (!token) {
     return (
@@ -1663,7 +1674,7 @@ function Shell() {
       history.replaceState(null, '', next);
     }
   }, []);
-  useEffect(() => {
+  const onSyncEffect8 = useEffectEvent(() => {
     if (token === '') { setNeedsSetup(false); return; }
     prefetchHotPages();
     // Running as the installed phone app: tell the server once, so the phone step stops showing.
@@ -1680,7 +1691,8 @@ function Shell() {
         if (p.needs_setup) setTab((current) => (current === 'home' ? 'setup' : current));
       })
       .catch(() => setNeedsSetup(false));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect8(), [token]);
   async function enableAlerts(): Promise<boolean> {
     try {
       if (!('Notification' in window) || !('serviceWorker' in navigator)) return false;
@@ -1732,10 +1744,11 @@ function Shell() {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale.startsWith('ar') || locale.startsWith('he') ? 'rtl' : 'ltr';
   }, [locale]);
-  useEffect(() => {
+  const onSyncEffect9 = useEffectEvent(() => {
     if (localStorage.getItem('concierge.locale') || new URLSearchParams(location.search).get('lang')) return;
     api('/owner/locale').then((data) => { const suggested = (data as {locale?: string}).locale; if (suggested && hasLocale(suggested)) setLocaleState(suggested); }).catch(() => undefined);
-  }, []);
+  });
+  useEffect(() => onSyncEffect9(), [token]);
   const theme = useMemo(() => defineTheme({name: 'tenant-' + (brand.name || 'concierge'), extends: neutralTheme, tokens: {'--color-accent': brand.accent || '#c8f560', '--color-on-accent': '#101408'}}), [brand.name, brand.accent]);
   const api = useApi(token);
 
@@ -1779,15 +1792,17 @@ function Shell() {
   const [wl, setWl] = useState<{brand_name: string; logo_url: string; accent: string} | null>(null);
   const [delegated, setDelegated] = useState(false);
   const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
-  useEffect(() => {
+  const onSyncEffect10 = useEffectEvent(() => {
     if (!token) return;
     api('/owner/agency/white-label').then((r) => { setWl(r.white_label || null); if (r.white_label?.accent) setBrand((b: Brand) => ({...b, accent: r.white_label.accent})); }).catch(() => undefined);
     api('/owner/agency/whoami').then((r) => setDelegated(Boolean(r.delegated))).catch(() => undefined);
-  }, [token]);
-  useEffect(() => {
+  });
+  useEffect(() => onSyncEffect10(), [token]);
+  const onSyncEffect11 = useEffectEvent(() => {
     if (!token) return;
     api('/owner/media/brand').then((b) => setBrand({name: b.name || '', accent: b.accent || '#c8f560', contact: b.contact || '', logo: b.logo_data || null})).catch(() => undefined);
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect11(), [token]);
 
   // Every hook must be declared before the signed-out return below. A hook after a conditional
   // return changes the hook count when the invitation flow sets a token, and React then throws
@@ -1881,7 +1896,7 @@ function Shell() {
       {tab: 'privacy', label: 'Privacy requests', glyph: 'shield', more: true},
       {tab: 'addons', label: 'Add-ons', glyph: 'box', more: true},
       {tab: 'agency', label: 'Agency', glyph: 'users', more: true},
-      {tab: 'billing', label: 'Billing and invoices', glyph: 'folder', more: true},
+      {tab: 'billing', label: 'Billing and invoices', glyph: 'folder'},
     ]},
   ];
 

@@ -132,7 +132,7 @@ def test_oauth_state_is_signed_expiring_and_provider_bound(monkeypatch):
         with pytest.raises(Exception):
             integrations.read_state(s, "m365")
         with pytest.raises(Exception):
-            integrations.read_state(s[:-2] + "00", "xero")
+            integrations.read_state(s[:-1] + ("1" if s[-1] == "0" else "0"), "xero")
         with pytest.raises(Exception):
             integrations.read_state(integrations.make_state("t-1", "xero", ttl=-5), "xero")
     finally:

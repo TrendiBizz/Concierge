@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -34,7 +36,8 @@ export function VoicemailDrops({token}: {token: string}) {
       setLeads((((await api('/owner/crm')) as {leads?: Lead[]}).leads || []).filter((l) => l.consent_contact && l.phone).slice(0, 30));
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load voicemail drops'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }

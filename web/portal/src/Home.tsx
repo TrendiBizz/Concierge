@@ -1,3 +1,4 @@
+import {useEffectEvent} from 'react';
 import {useEffect, useState} from 'react';
 import NumberFlow from '@number-flow/react';
 import {describeFailure} from './api';
@@ -44,7 +45,7 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
   const [status, setStatus] = useState('');
   const [sample, setSample] = useState(false);
 
-  useEffect(() => {
+  const onSyncEffect = useEffectEvent(() => {
     Promise.all([api('/owner/crm'), api('/owner/crm/quotations'), api('/owner/social/posts'), api('/owner/media/assets')])
       .then(([crm, q, p, a]) => {
         setLeads(((crm as {leads?: Lead[]}).leads || []));
@@ -55,7 +56,8 @@ export default function Home({token, brand, onNavigate}: {token: string; brand: 
     api('/owner/onboarding/progress')
       .then((d) => setChecks((d as {auto_checks?: AutoChecks}).auto_checks || null))
       .catch(() => setChecks(null));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect(), [token]);
 
   const quoted = quotes.filter((quote) => ['reviewed', 'accepted'].includes(quote.status)).reduce((sum, quote) => sum + quote.total_cents, 0);
   const channels = Object.entries(leads.reduce((acc, lead) => {

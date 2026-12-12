@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -41,7 +43,8 @@ export function Jobs({token}: {token: string}) {
     try { setItems((await api(`/owner/jobs${filter ? `?status=${filter}` : ''}`) as {jobs: Job[]}).jobs); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load jobs'); }
   }
-  useEffect(() => { void load(); }, [token, filter]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token, filter]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }

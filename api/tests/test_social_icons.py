@@ -58,7 +58,7 @@ def test_the_studio_builds_the_connections_from_brand_marks():
 
 
 def test_the_studio_ships_each_mark_it_names():
-    icons = (PORTAL / "src" / "SocialIcon.tsx").read_text(encoding="utf-8")
+    icons = (PORTAL / "src" / "socialNetworks.ts").read_text(encoding="utf-8")
     files = set(re.findall(r"file: '([^']+)'", icons))
     assert {"facebook.svg", "instagram.svg", "linkedin.svg", "x.svg", "tiktok.svg",
             "google-business.svg"} <= files
@@ -69,7 +69,7 @@ def test_the_studio_ships_each_mark_it_names():
 def test_the_marks_are_decorative_because_the_name_is_beside_them():
     icons = (PORTAL / "src" / "SocialIcon.tsx").read_text(encoding="utf-8")
     assert 'alt=""' in icons, "an icon repeated its adjacent label to a screen reader"
-    assert "networkLabel" in icons
+    assert "networkLabel" in (PORTAL / "src" / "socialNetworks.ts").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------- the floating controls on a phone

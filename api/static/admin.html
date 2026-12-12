@@ -645,7 +645,7 @@
       (parent||buttons).append(btn,document.createTextNode(" "));
     }
     if(["review","pending"].includes(t.mode))action("Start 7-day trial","trial");
-    if(t.mode==="trial") [7,14].forEach(days=>action("Extend "+days+" days","extend",()=>({days})));
+    if(t.mode==="trial") [7,14].forEach(days=>action("Extend "+days+" days"+(t.cap>0?" (+100 uses)":""),"extend",()=>({days})));
     if(["trial","pending","review","manual"].includes(t.mode)){
       const customer=el("input",{placeholder:"Stripe customer ID (cus_…)","aria-label":"Stripe customer ID"});
       const subscription=el("input",{placeholder:"Subscription ID (sub_…)","aria-label":"Stripe subscription ID"});

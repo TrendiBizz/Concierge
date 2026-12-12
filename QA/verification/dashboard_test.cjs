@@ -96,7 +96,7 @@ const check = (name, ok, detail = "") => { results.push(ok); console.log((ok ? "
   t = await text();
   const m = t.match(/(\d+)\s*people would receive/);
   check("preview counts only consented leads older than 30 days (the 42-minute-old one is excluded)", m && Number(m[1]) === 2, m && m[0]);
-  check("preview explains why sending is blocked", t.includes("switched off for this client (campaigns_enabled)"));
+  check("preview explains why sending is blocked", t.includes("Campaigns are switched off. Switch them on from Newsletters"));
   check("Send button is disabled while blocked", await page.$eval("#sendCampaign", (b) => b.disabled));
   check("sample message is personalised", /Hi (Old|Hana|Priya)/.test(t));
   await shot("4-campaign-preview");
@@ -154,7 +154,7 @@ const check = (name, ok, detail = "") => { results.push(ok); console.log((ok ? "
   await shot("7-mobile-overview");
 
   check("no JavaScript or page errors", errors.length === 0, errors.join(" | "));
-  const expected = ["GET /admin/tenants 401", "PATCH /admin/tenants/demo 422", "GET /favicon.ico 404"];
+  const expected = ["GET /admin/capabilities 401", "GET /admin/tenants 401", "PATCH /admin/tenants/demo 422", "GET /favicon.ico 404"];
   const unexpected = bad.filter((x) => !expected.includes(x));
   check("the only failed requests are the ones this test causes on purpose (wrong token, invalid weights, favicon)", unexpected.length === 0, unexpected.join(" | ") + "  [all: " + bad.join(", ") + "]");
   check("no requests to other origins", external.length === 0, external.join(" "));

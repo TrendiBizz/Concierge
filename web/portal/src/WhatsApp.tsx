@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -34,7 +36,8 @@ export function WhatsApp({token}: {token: string}) {
       setTemplates(t.templates); setNote(t.note || '');
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load WhatsApp'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }
