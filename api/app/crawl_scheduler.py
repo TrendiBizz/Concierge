@@ -97,7 +97,7 @@ async def set_knowledge_schedule(body: KnowledgeScheduleUpdate, user: dict = Dep
 async def run_due_crawls(limit: int = 5) -> int:
     """Re-crawl tenants whose scheduled crawl interval has elapsed. Returns tenants crawled."""
     rows = await db.pool().fetch(
-        "SELECT * FROM tenants WHERE crawl_interval_hours > 0 AND site_url <> '' "
+        "SELECT * FROM tenants WHERE licence_allowed(tenants,'seo') AND crawl_interval_hours > 0 AND site_url <> '' "
         "AND (last_crawled_at IS NULL OR last_crawled_at < now() - make_interval(hours => crawl_interval_hours)) "
         "ORDER BY last_crawled_at ASC NULLS FIRST LIMIT $1",
         limit,

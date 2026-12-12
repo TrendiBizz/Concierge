@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -40,7 +42,8 @@ export function Companies({token}: {token: string}) {
     try { setCompanies(await api('/owner/companies') as Company[]); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load companies'); }
   }
-  useEffect(() => { load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function add() {
     if (!name.trim()) { setStatus('Give the company a name first.'); return; }

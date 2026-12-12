@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field
 from . import db, flood_guard, owner_auth, owner_invites, outbox, owner_notifications, subscription, tenants
 from .config import get_settings
 from .security import require_admin
+from .licensing import manager
 
 router = APIRouter(tags=["billing"])
 public_router = APIRouter(prefix="/receipt", tags=["billing"])
@@ -180,7 +181,7 @@ async def email_invoice(invoice: dict) -> None:
     total = invoice["amount_cents"] / 100
     body = (f"Thanks — your payment of {total:,.2f} {invoice['currency']} has been received and verified.\n\n"
             f"Invoice {invoice['number']} is attached to this payment and is also here:\n{link}\n\n"
-            f"Your Concierge portal is being set up; a separate email will give you your sign-in link.\n")
+            f"Existing customers can check Billing and invoices in Studio. New customers receive a separate sign-in link after setup.\n")
     await outbox.enqueue(
         owner_tenant, "customer_invoice", "email", invoice["customer_email"], body,
         subject=f"Invoice {invoice['number']} — Trendi Concierge",
@@ -197,7 +198,7 @@ async def start_business(*, email: str, business: str, slug: str, website: str =
     # Inserting a tenant by hand here is how a verified purchase ended up with no business at all.
     # create() picks `slug-2` when the slug is taken, so use the row it returns. Looking the slug
     # up again would hand a second test purchase the first one's business.
-    tenant = await tenants.create(business[:120], website or None, slug=slug)
+    tenant = await tenants.create(business[:120], website or None, slug=slug, licence_pending=send_invite)
     if not tenant:
         raise RuntimeError("Business was not created")
     await db.pool().execute(
@@ -263,6 +264,43 @@ async def intent_for(session: dict) -> dict:
     return found
 
 
+@router.post("/owner/billing/upgrade")
+async def upgrade(user=Depends(owner_auth.current_user)):
+    """Opaque, short-lived checkout reference bound to a signed-in owner."""
+    if user["role"] != "owner":
+        raise HTTPException(403, "Owner only")
+    ref = "upgrade_" + secrets.token_urlsafe(24)
+    saved = await db.pool().fetchval("""
+        INSERT INTO checkout_intents(ref,business,website,email,plan,upgrade_tenant)
+        SELECT $1,name,site_url,$2,'Concierge',id FROM tenants
+        WHERE id=$3 AND licence_mode IN ('trial','review','pending')
+          AND licence_lock='' AND stripe_subscription_id IS NULL RETURNING ref
+    """, ref, user["email"].lower(), user["tenant_id"])
+    if not saved:
+        raise HTTPException(409, "Contact support to change this subscription")
+    return {"url": "https://buy.stripe.com/eVq28s2qj9jfdxugHm04805?client_reference_id=" + ref}
+
+
+async def upgrade_target(session, email):
+    ref = session.get("client_reference_id") or ""
+    if not ref.startswith("upgrade_"):
+        return None
+    if not session.get("subscription") or not session.get("customer") or not session.get("id") or session.get("payment_status") != "paid":
+        return None
+    # A retry may only claim the same session. A different purchase requires a new intent.
+    return await db.pool().fetchval("""
+        UPDATE checkout_intents i SET claimed_session=$3 FROM tenants t
+        WHERE i.ref=$1 AND i.email=$2 AND i.upgrade_tenant=t.id
+          AND i.created_at>now()-interval '24 hours'
+          AND (i.claimed_session IS NULL OR i.claimed_session=$3)
+          AND t.licence_lock='' AND t.licence_mode IN ('trial','pending','review')
+          AND t.stripe_subscription_id IS NULL
+          AND EXISTS(SELECT 1 FROM tenant_users u WHERE u.tenant_id=t.id
+              AND lower(u.email)=$2 AND u.active AND u.role='owner')
+        RETURNING t.id
+    """, ref, email, session["id"])
+
+
 async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
     """A verified Stripe checkout. Nothing is issued unless the session is actually paid."""
     if (session.get("payment_status") or "").lower() not in ("paid", "no_payment_required"):
@@ -276,8 +314,9 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
         return None
     intent = await intent_for(session)
     customer_country = ((details.get("address") or {}).get("country") or "").strip().upper()
+    target = await upgrade_target(session, email)
     invoice = await issue(
-        email=email,
+        tenant_id=target, email=email,
         name=(details.get("name") or "").strip(),
         business=(session.get("metadata") or {}).get("business", "") or intent["business"],
         plan=(session.get("metadata") or {}).get("plan", "Concierge"),
@@ -295,13 +334,35 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
     provision_error = None
     if not invoice.get("tenant_id"):
         try:
+            if (session.get("client_reference_id") or "").startswith("upgrade_") or await db.pool().fetchrow(
+                """SELECT 1 FROM tenant_users u JOIN tenants t ON u.tenant_id=t.id
+                WHERE lower(u.email)=$1 AND u.role='owner' AND u.active
+                AND t.licence_mode IN ('trial','review','pending') LIMIT 1""", email):
+                raise ValueError("Existing workspace or unverified upgrade. Verify the purchase before linking.")
             await provision(invoice, intent["website"])
         except Exception as error:  # noqa: BLE001 - the sale stands; a person must fix the business
             provision_error = error
             await subscription.log_event(
                 None, "provision_failed", f"{invoice['number']} {invoice['customer_email']}: {error}")
     if invoice.get("tenant_id"):
-        await subscription.link_checkout(invoice["tenant_id"], session)
+        if (session.get("client_reference_id") or "").startswith("upgrade_"):
+            from . import licensing
+            tid = invoice["tenant_id"]
+            current = await db.pool().fetchrow(
+                "SELECT licence_version,stripe_subscription_id FROM tenants WHERE id=$1", tid)
+            if current and current["stripe_subscription_id"] != session.get("subscription"):
+                change = licensing.Change(action="link", version=current["licence_version"],
+                                          reason="Authenticated checkout " + session["id"][:100])
+                if not await licensing.reconcile(tid, session["customer"], session["subscription"],
+                                                 link=(change, {"name": "Checkout"})):
+                    provision_error = "Verify the owner and settled subscription before linking."
+                    await subscription.log_event(tid, "provision_failed", provision_error)
+        else:
+            await subscription.link_checkout(invoice["tenant_id"], session)
+        if not session.get("subscription") and session.get("payment_status") == "paid":
+            await db.pool().execute("""UPDATE tenants SET licence_mode='manual',licence_limit=NULL,
+                licence_until=now()+interval '1 month',licence_version=licence_version+1
+                WHERE id=$1 AND licence_mode='pending'""", invoice["tenant_id"])
     if not invoice.get("emailed_at"):
         await email_invoice(dict(invoice))
         await db.pool().execute(
@@ -312,7 +373,7 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
         prov_line = (
             f"PROVISIONING FAILED — manual follow-up needed: {provision_error}"
             if provision_error
-            else f"Business provisioned: {invoice.get('business_name') or invoice['customer_email']}."
+            else f"Workspace linked for {invoice.get('business_name') or invoice['customer_email']}."
         )
         await owner_notifications.queue(
             dict(operator), "Payment received — " + invoice["number"],
@@ -355,7 +416,7 @@ class ManualCharge(BaseModel):
     reference: str = Field(default="", max_length=120)
 
 
-@router.post("/admin/billing/charge", dependencies=[Depends(require_admin)])
+@router.post("/admin/billing/charge", dependencies=[Depends(require_admin), Depends(manager)])
 async def manual_charge(body: ManualCharge):
     """A bank transfer, verified by a person. Same outcome: invoice, provisioning, email."""
     invoice = await issue(
@@ -368,7 +429,11 @@ async def manual_charge(body: ManualCharge):
         await db.pool().execute(
             "UPDATE platform_invoices SET emailed_at=now() WHERE id=$1", invoice["id"])
     if not invoice.get("tenant_id"):
-        await provision(invoice, intent["website"])
+        await provision(invoice)
+    if invoice.get("tenant_id"):
+        await db.pool().execute("""UPDATE tenants SET licence_mode='manual',licence_limit=NULL,
+            licence_until=now()+interval '1 month',licence_version=licence_version+1
+            WHERE id=$1 AND licence_mode IN ('trial','pending')""", invoice["tenant_id"])
     return invoice
 
 

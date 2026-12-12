@@ -368,6 +368,9 @@ async def a2ui_action(req: A2UIActionRequest, request: Request):
 @router.get("/demo/{slug}", response_class=HTMLResponse)
 async def demo_page(slug: str, presenter: int = 0):
     tenant = await tenants.get_by_slug(slug)
+    if tenant:
+        from .. import licensing
+        await licensing.require(tenant["id"], "concierge")
     if tenant is None:
         raise HTTPException(status_code=404, detail="Unknown demo")
 

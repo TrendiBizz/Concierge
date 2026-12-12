@@ -260,7 +260,7 @@ async def tick(now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     rows = await db.pool().fetch(
         "SELECT r.*, t.timezone FROM routines r JOIN tenants t ON t.id=r.tenant_id "
-        "WHERE r.enabled AND r.next_run_at IS NOT NULL AND r.next_run_at <= $1 "
+        "WHERE licence_allowed(t,'concierge') AND r.enabled AND r.next_run_at IS NOT NULL AND r.next_run_at <= $1 "
         "ORDER BY r.next_run_at LIMIT 20", now)
     fired = 0
     for row in rows:

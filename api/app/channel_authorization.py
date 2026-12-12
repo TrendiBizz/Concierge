@@ -93,7 +93,9 @@ async def is_authorized(tenant_id, channel: str) -> bool:
         return False
     return bool(await db.pool().fetchval(
         """SELECT authorized FROM tenant_channel_authorizations
-           WHERE tenant_id=$1 AND channel=$2""",
+           WHERE tenant_id=$1 AND channel=$2 AND licence_access(tenant_id,
+             CASE WHEN channel IN ('call_recording','telephone') THEN 'voice'
+                  WHEN channel LIKE 'email%' THEN 'email' WHEN channel LIKE 'sms%' THEN 'sms' WHEN channel='social' THEN 'social' ELSE '' END)""",
         tenant_id, channel,
     ))
 

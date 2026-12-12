@@ -1010,7 +1010,7 @@ mod tests {
         assert!(store.oauth_consume("a", "instagram", &a.state).is_err());
     }
     #[test]
-    fn concierge-social_uses_facebook_login_for_linked_instagram() {
+    fn concierge_social_uses_facebook_login_for_linked_instagram() {
         let store = Store::open_memory().unwrap();
         let vault =
             Vault::from_base64_key(&base64::engine::general_purpose::STANDARD.encode([9u8; 32]))

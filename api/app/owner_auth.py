@@ -7,7 +7,7 @@ import re
 import secrets
 from datetime import datetime, timezone
 
-from fastapi import Cookie, Header, HTTPException
+from fastapi import Cookie, Header, HTTPException, Request
 from . import db
 from .config import get_settings
 
@@ -19,8 +19,8 @@ ITERATIONS = 600_000
 # verify_password rejects anything that is not a pbkdf2 digest, so a marker is enough: no
 # password can ever match it. The customer never sees a password field again.
 NO_PASSWORD = "no-password"
-# A one-click session lasts long enough that a customer does not sign in again each visit.
-SESSION_DAYS = 30
+# Every session also checks current entitlements on each operation.
+SESSION_DAYS = 1
 
 
 def invitation_link(token: str) -> str:
@@ -342,7 +342,7 @@ async def accept_invite(token: str, *, expected_email: str | None = None,
 
 
 async def issue_session_for_user(user_id, email: str, role: str, slug: str) -> dict:
-    """Issue a fresh 30-day session token for an already-authenticated user (e.g. post-MFA/passkey)."""
+    """Issue a fresh time-limited session token for an already-authenticated user (e.g. post-MFA/passkey)."""
     session = secrets.token_urlsafe(32)
     await db.pool().execute(
         "DELETE FROM tenant_sessions WHERE user_id=$1 AND expires_at < now()", user_id
@@ -430,7 +430,7 @@ def session_token(authorization: str, cookie: str) -> str:
 
 
 async def current_user(authorization: str = Header(default=""),
-                       concierge_session: str = Cookie(default="")) -> dict:
+                       concierge_session: str = Cookie(default=""), request: Request = None) -> dict:
     token = session_token(authorization, concierge_session)
     if not token or len(token) > 256:
         raise HTTPException(401, "Bearer authentication required")
@@ -438,11 +438,17 @@ async def current_user(authorization: str = Header(default=""),
         "SELECT u.id,u.tenant_id,u.email,u.role,t.slug,t.name "
         "FROM tenant_sessions s JOIN tenant_users u ON u.id=s.user_id "
         "JOIN tenants t ON t.id=u.tenant_id "
-        "WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active",
+        "WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active "
+        "AND (s.delegated_by IS NULL OR EXISTS (SELECT 1 FROM tenant_users boss WHERE boss.id=s.delegated_by "
+        "AND boss.active AND licence_access(boss.tenant_id)))",
         digest(token),
     )
     if not row:
         raise HTTPException(401, "Session expired or invalid")
+    from . import licensing
+    path = request.scope["path"].rstrip("/") if request else ""
+    if path not in licensing.EXEMPT:
+        await licensing.require(row["tenant_id"], licensing.feature(path))
     return dict(row)
 
 

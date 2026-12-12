@@ -4,16 +4,8 @@
 happens after: renewals, declined cards (dunning), upgrades, cancellations and refunds, all driven by
 signed Stripe webhooks, plus the Studio "Billing" tab's data and the Stripe Customer Portal link.
 
-Rules:
-  * Stripe is the source of truth; `tenants.billing_*` only mirrors it.
-  * A declined card starts a grace period (BILLING_GRACE_DAYS). Only when it ends is the business
-    paused, using the same pause switch the owner has (`tenant_pause`) with `paused_by='billing'`.
-    Inbound enquiries are still captured while paused, so a lapsed subscriber loses no leads.
-  * Payment, or a subscription returning to good standing, lifts a billing pause. A pause the owner
-    set themselves is never lifted by billing.
-  * Tenants with `billing_status='none'` (bank transfer, one-off payment) are never auto-suspended.
-  * Every event is applied once (`stripe_events`); a handler that fails releases the event so Stripe's
-    retry runs it again.
+Access is determined by licensing, independently from billing notifications and the owner pause.
+Outstanding invoices never extend the service deadline. Verified current paid periods do.
 """
 
 from __future__ import annotations
@@ -116,6 +108,9 @@ async def link_checkout(tenant_id, session: dict) -> None:
         "stripe_subscription_id=COALESCE(NULLIF($3,''),stripe_subscription_id), "
         "billing_status=CASE WHEN $3<>'' AND billing_status='none' THEN 'active' ELSE billing_status END "
         "WHERE id=$1", tenant_id, customer, subscription)
+    if subscription and session.get("payment_status") == "paid":
+        from .licensing import reconcile
+        await reconcile(tenant_id, customer, subscription)
 
 
 async def suspend(tenant: dict, reason: str) -> None:
@@ -125,7 +120,7 @@ async def suspend(tenant: dict, reason: str) -> None:
     await log_event(tenant["id"], "suspended", reason)
     await _tell_owner(tenant, "Your Concierge is paused",
                       f"Concierge has paused for {tenant['name']}: {reason}\n\n"
-                      "Enquiries are still captured and nothing is lost. Update your payment details under "
+                      "Paid services stop at expiry. Update your payment details under "
                       "Billing in Studio and it resumes straight away.", f"billing-suspended:{tenant['id']}:{reason}")
 
 
@@ -153,9 +148,13 @@ async def _tell_operator(subject: str, body: str, dedupe: str) -> None:
 # ---- event handlers ----------------------------------------------------------------------------
 
 async def on_invoice_paid(invoice: dict, event_id: str = "") -> None:
+    linked = invoice.get("subscription") or ((invoice.get("parent") or {}).get("subscription_details") or {}).get("subscription")
     tenant = await find_tenant(customer_id=invoice.get("customer") or "",
                                subscription_id=invoice.get("subscription") or "",
                                email=invoice.get("customer_email") or "")
+    if tenant and (tenant.get("stripe_customer_id") != invoice.get("customer") or
+                   not linked or tenant.get("stripe_subscription_id") != linked):
+        return
     if not tenant:
         return  # the first payment is matched by checkout.session.completed; nothing to renew yet
     await db.pool().execute(
@@ -163,6 +162,8 @@ async def on_invoice_paid(invoice: dict, event_id: str = "") -> None:
         "stripe_customer_id=COALESCE(stripe_customer_id,NULLIF($2,'')), "
         "stripe_subscription_id=COALESCE(stripe_subscription_id,NULLIF($3,'')) WHERE id=$1",
         tenant["id"], invoice.get("customer") or "", invoice.get("subscription") or "")
+    from .licensing import reconcile
+    await reconcile(tenant["id"], invoice["customer"], linked)
     await restore(tenant)
     # The initial subscription invoice already became a platform invoice via checkout; only renewals
     # and later cycles get a new tax invoice here.
@@ -199,7 +200,7 @@ async def on_payment_failed(invoice: dict, event_id: str = "") -> None:
                                email=invoice.get("customer_email") or "")
     if not tenant:
         return
-    deadline = grace_deadline()
+    deadline = (tenant.get("licence_until") or datetime.now(timezone.utc)) if tenant.get("licence_mode") == "stripe" else grace_deadline()
     await db.pool().execute(
         "UPDATE tenants SET billing_status='past_due', "
         "billing_grace_until=COALESCE(billing_grace_until,$2) WHERE id=$1", tenant["id"], deadline)
@@ -217,7 +218,7 @@ async def on_payment_failed(invoice: dict, event_id: str = "") -> None:
 async def on_subscription_updated(subscription: dict, event_id: str = "") -> None:
     tenant = await find_tenant(customer_id=subscription.get("customer") or "",
                                subscription_id=subscription.get("id") or "")
-    if not tenant:
+    if not tenant or (tenant.get("stripe_subscription_id") and tenant["stripe_subscription_id"] != subscription.get("id")):
         return
     status = normalise_status(subscription.get("status", ""))
     await db.pool().execute(
@@ -233,7 +234,8 @@ async def on_subscription_updated(subscription: dict, event_id: str = "") -> Non
                     f"status={status} plan={plan} cancel_at_period_end={bool(subscription.get('cancel_at_period_end'))}")
     if status in GOOD_STANDING:
         await restore(tenant)
-    elif status in SUSPEND_STATUSES:
+    elif status in SUSPEND_STATUSES and not (tenant.get("licence_mode") == "stripe" and
+            tenant.get("licence_until") and tenant["licence_until"] > datetime.now(timezone.utc)):
         await suspend(tenant, f"your subscription is {status.replace('_', ' ')}")
     elif status == "past_due" and not tenant.get("billing_grace_until"):
         await db.pool().execute(
@@ -244,12 +246,14 @@ async def on_subscription_updated(subscription: dict, event_id: str = "") -> Non
 async def on_subscription_deleted(subscription: dict, event_id: str = "") -> None:
     tenant = await find_tenant(customer_id=subscription.get("customer") or "",
                                subscription_id=subscription.get("id") or "")
-    if not tenant:
+    if not tenant or (tenant.get("stripe_subscription_id") and tenant["stripe_subscription_id"] != subscription.get("id")):
         return
     await db.pool().execute(
         "UPDATE tenants SET billing_status='canceled', billing_grace_until=NULL, "
         "billing_cancel_at_period_end=false WHERE id=$1", tenant["id"])
     await log_event(tenant["id"], "subscription_deleted", subscription.get("id") or "")
+    if tenant.get("licence_mode") == "stripe" and tenant.get("licence_until") and tenant["licence_until"] > datetime.now(timezone.utc):
+        return
     await suspend(tenant, "your subscription has ended")
     await _tell_operator("Subscription cancelled — " + tenant["name"],
                          f"{tenant['name']} ({tenant['slug']}) cancelled; the business is paused.",
@@ -275,7 +279,14 @@ async def on_charge_refunded(charge: dict, event_id: str = "") -> None:
         f"billing-refund:{charge.get('id', event_id)}:{refunded}")
 
 
+async def on_dispute(dispute: dict, event_id: str = "") -> None:
+    charge = str(dispute.get("charge") or "")
+    await log_event(None, "dispute", f"{event_id} {charge}")
+    await _tell_operator("Stripe dispute requires review", f"Review charge {charge} in Stripe.", "dispute:"+event_id)
+
+
 HANDLERS = {
+    "charge.dispute.created": on_dispute,
     "invoice.paid": on_invoice_paid,
     "invoice.payment_failed": on_payment_failed,
     "customer.subscription.updated": on_subscription_updated,
@@ -321,6 +332,9 @@ async def run_forever(stop: asyncio.Event, every: int = 3600) -> None:
     while not stop.is_set():
         try:
             await sweep()
+            from .licensing import reminders, repair
+            await repair()
+            await reminders()
         except Exception:  # noqa: BLE001 - retry next hour
             log.exception("billing grace sweep failed")
         try:
@@ -341,12 +355,14 @@ async def billing_status(user: dict = Depends(owner_auth.current_user)):
     _owner_only(user)
     row = await db.pool().fetchrow(
         "SELECT billing_status, billing_grace_until, billing_period_end, billing_cancel_at_period_end, "
-        "stripe_customer_id, paused_at, paused_by FROM tenants WHERE id=$1", user["tenant_id"])
+        "stripe_customer_id, paused_at, paused_by,licence_mode,licence_until,licence_used,licence_limit,licence_allowed(tenants) enabled FROM tenants WHERE id=$1", user["tenant_id"])
     if not row:
         raise HTTPException(404, "Business not found")
     settings = get_settings()
     return {
         "status": row["billing_status"],
+        "used": row["licence_used"], "limit": row["licence_limit"],
+        "licence": row["licence_mode"], "enabled": row["enabled"], "access_until": row["licence_until"],
         "grace_until": row["billing_grace_until"].isoformat() if row["billing_grace_until"] else None,
         "renews_on": row["billing_period_end"].isoformat() if row["billing_period_end"] else None,
         "cancels_at_period_end": row["billing_cancel_at_period_end"],

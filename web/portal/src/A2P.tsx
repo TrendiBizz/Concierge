@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -32,7 +34,8 @@ export function A2P({token}: {token: string}) {
     try { const r = await api('/owner/a2p') as View; setV(r); setD(r.data); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }

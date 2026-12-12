@@ -1,3 +1,4 @@
+import {useEffectEvent} from 'react';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -17,9 +18,10 @@ export function StarterPacks({token}: {token: string}) {
   const [applied, setApplied] = useState('');
   const [open, setOpen] = useState('');
   const [status, setStatus] = useState('');
-  useEffect(() => {
+  const onSyncEffect = useEffectEvent(() => {
     (api('/owner/starter-packs') as Promise<{packs: Pack[]; applied: string}>).then((d) => { setPacks(d.packs); setApplied(d.applied); }).catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load starter packs'));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect(), [token]);
   async function apply(p: Pack) {
     try {
       const r = await api(`/owner/starter-packs/${p.id}/apply`, 'POST', {}) as {added: Record<string, number>};

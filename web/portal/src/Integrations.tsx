@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -9,7 +11,8 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {createApi} from './api';
 import {StatusLine} from './StatusLine';
-import {CrmConnect, CRM_PROVIDERS} from './CrmConnect';
+import {CrmConnect} from './CrmConnect';
+import {CRM_PROVIDERS} from './crmProviders';
 
 type IntegrationItem = {
   provider: string;
@@ -107,7 +110,8 @@ export function Integrations({token}: {token: string}) {
     }
   }
 
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function connectOAuth(provider: string) {
     setBusy(true);

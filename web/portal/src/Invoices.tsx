@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -63,7 +65,8 @@ export function Invoices({token}: {token: string}) {
     }
   }
 
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   async function startStripeConnect() {
     setConnectBusy(true);

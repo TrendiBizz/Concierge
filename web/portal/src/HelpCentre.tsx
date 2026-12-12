@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useMemo, useState} from 'react';
 import {Drawer} from 'vaul';
 import {Button} from '@astryxdesign/core/Button';
@@ -17,7 +19,7 @@ type Progress = {launched_at?: string | null; app_installed_at?: string | null; 
 type Item = {label: string; done: boolean; tab: string};
 
 /** Getting-started list built from what is really connected, not from what was clicked. */
-export function launchpad(p: Progress): Item[] {
+function launchpad(p: Progress): Item[] {
   const c = p.auto_checks || {};
   return [
     {label: 'Tell us about your business', done: !!c.identity, tab: 'setup'},
@@ -48,7 +50,8 @@ export function HelpCentre({token, tab, onNavigate}: {token: string; tab: string
   useEffect(() => { // refresh the checklist each time the panel opens, and once at load for the badge
     api('/owner/onboarding/progress').then((d) => setProgress(d as Progress)).catch(() => undefined);
   }, [api, open]);
-  useEffect(() => { if (open) { setArticle(null); setQuery(''); } }, [open]);
+  const onSyncEffect = useEffectEvent(() => { if (open) { setArticle(null); setQuery(''); } });
+  useEffect(() => scheduleLoad(onSyncEffect), [open]);
 
   const items = launchpad(progress);
   const done = items.filter((i) => i.done).length;

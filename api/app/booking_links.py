@@ -305,6 +305,8 @@ class RescheduleBody(BaseModel):
 async def public_booking_reschedule(token: str, body: RescheduleBody):
     from . import automation, calendar_connection, outbox, owner_notifications, portability, tenants
     tenant_id, appointment_id = verify_manage_token(token)
+    from . import licensing
+    await licensing.require(tenant_id, "booking")
     existing = await db.pool().fetchrow(
         "SELECT * FROM appointments WHERE id=$1 AND tenant_id=$2",
         appointment_id, tenant_id,

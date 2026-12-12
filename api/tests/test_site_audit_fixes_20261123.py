@@ -160,3 +160,15 @@ def test_html_is_edge_cacheable_and_deploy_purges():
     deploy = (SITE.parent / "scripts" / "vps" / "deploy-site.sh").read_text(encoding="utf-8")
     assert "purge_cache" in deploy
 
+
+def test_news_is_in_top_nav_and_footer_sitewide():
+    all_pages = sorted(SITE.rglob("*.html"))
+    for page in all_pages:
+        html = page.read_text(encoding="utf-8")
+        nav = re.search(r'<nav aria-label="Main".*?</nav>', html, re.S)
+        if nav:
+            assert '<a href="/news">News</a>' in nav.group(0), page.relative_to(SITE)
+        footer = re.search(r'<nav aria-label="Explore" class="footer-nav">.*?</nav>', html, re.S)
+        assert footer and '<a href="/news">News</a>' in footer.group(0), page.relative_to(SITE)
+
+

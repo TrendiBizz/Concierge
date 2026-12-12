@@ -218,7 +218,7 @@ async def emit(tenant_id, event: str, payload: dict) -> None:
 async def deliver_pending(tenant_id, limit: int = 20) -> dict:
     """Send queued events to the tenant's endpoint, signed. Failures stay queued for a retry."""
     hook = await db.pool().fetchrow(
-        "SELECT url, secret FROM tenant_webhooks WHERE tenant_id=$1 AND active", tenant_id)
+        "SELECT url, secret FROM tenant_webhooks WHERE tenant_id=$1 AND licence_access(tenant_id,'crm') AND active", tenant_id)
     if not hook:
         return {"sent": 0, "failed": 0, "reason": "no webhook configured"}
     rows = await db.pool().fetch(

@@ -8,7 +8,7 @@ async def process_once():
     rows = await db.pool().fetch(
         "UPDATE email_secretary_jobs SET status='processing',attempts=attempts+1,claimed_at=now() WHERE id IN ("
         "SELECT j.id FROM email_secretary_jobs j JOIN tenants t ON t.id=j.tenant_id "
-        "WHERE t.email_auto_reply AND (j.status='pending' OR (j.status='processing' AND j.claimed_at<now()-interval '10 minutes')) "
+        "WHERE licence_allowed(t,'email') AND t.email_auto_reply AND (j.status='pending' OR (j.status='processing' AND j.claimed_at<now()-interval '10 minutes')) "
         "AND j.attempts<3 ORDER BY j.id LIMIT 10 FOR UPDATE OF j SKIP LOCKED) RETURNING *")
     for job in rows:
         try:

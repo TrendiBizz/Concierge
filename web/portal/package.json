@@ -1,6 +1,7 @@
 {
   "name": "portal",
   "private": true,
+  "packageManager": "npm@11.20.0",
   "version": "0.0.0",
   "type": "module",
   "scripts": {

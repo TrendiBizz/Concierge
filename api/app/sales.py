@@ -162,7 +162,7 @@ async def check_digests(now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     queued = 0
     for row in await db.pool().fetch(
-            "SELECT * FROM tenants WHERE weekly_digest = true AND notify_email IS NOT NULL AND notify_email <> ''"):
+            "SELECT * FROM tenants WHERE licence_allowed(tenants,'reports') AND weekly_digest = true AND notify_email IS NOT NULL AND notify_email <> ''"):
         tenant = dict(row)
         if not is_email(tenant["notify_email"]):
             continue
@@ -208,7 +208,7 @@ async def check_daily_summaries(now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     queued = 0
     for row in await db.pool().fetch(
-            "SELECT * FROM tenants WHERE daily_summary = true AND notify_email IS NOT NULL AND notify_email <> ''"):
+            "SELECT * FROM tenants WHERE licence_allowed(tenants,'reports') AND daily_summary = true AND notify_email IS NOT NULL AND notify_email <> ''"):
         tenant = dict(row)
         if not is_email(tenant["notify_email"]):
             continue

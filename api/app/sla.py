@@ -1,7 +1,7 @@
 """Response-time alerts: tell the owner when an enquiry has been left waiting.
 
 A client sets sla_minutes (0 = off) and sla_min_score. An enquiry is "waiting" when it is still status
-'new', has no booked appointment, and is older than sla_minutes. The owner gets ONE email per lead
+'new', has no booked appointment, and is older than sla_minutes. The owner gets one daily summary per business
 (dedupe key), sent inside the allowed hours (8am-9pm local), so a 3am lead produces a morning alert,
 not a 3am one. Marking the lead contacted in the dashboard (or anything other than 'new') clears it.
 Alerts are only raised for leads under two days old, so switching this on never floods the owner with
@@ -62,7 +62,7 @@ async def overdue(tenant: dict, only_unalerted: bool = False, max_age_days: int 
                created_at, sla_alerted_at,
                floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::int AS minutes_waiting
         FROM leads
-        WHERE tenant_id = $1 AND status = 'new'
+        WHERE tenant_id = $1 AND licence_access(tenant_id,'crm') AND status = 'new'
           {"AND score >= $4" if min_score > 0 else ""}
           AND created_at < now() - make_interval(mins => $2)
           AND created_at > now() - make_interval(days => $3)

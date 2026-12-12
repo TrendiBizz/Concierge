@@ -83,7 +83,7 @@ async def overview(user: dict = Depends(owner_auth.current_user)):
         " (SELECT count(*) FROM case_events e WHERE e.tenant_id=t.id AND e.direction='inbound' AND e.answered_at IS NULL) AS unanswered, "
         " (SELECT count(*) FROM appointments a WHERE a.tenant_id=t.id AND a.status='booked' AND a.starts_at>now() AND a.starts_at<now()+interval '7 days') AS booked_7d, "
         " (SELECT COALESCE(sum(amount_cents),0) FROM invoice_payments p WHERE p.tenant_id=t.id AND p.status='paid' AND p.paid_at>now()-interval '30 days') AS paid_30d_cents "
-        "FROM agency_clients c JOIN tenants t ON t.id=c.tenant_id WHERE c.agency_id=$1 ORDER BY t.name", ag["id"])
+        "FROM agency_clients c JOIN tenants t ON t.id=c.tenant_id WHERE c.agency_id=$1 AND licence_allowed(t,'crm') ORDER BY t.name", ag["id"])
     clients = [{**{k: r[k] for k in ("name", "slug", "leads_30d", "open_value_cents", "unanswered", "booked_7d", "paid_30d_cents")}, "id": str(r["id"])} for r in rows]
     return {"agency": {"id": str(ag["id"]), "name": ag["name"], "brand": _brand(ag)}, "role": user["role"], "clients": clients,
             "totals": {k: sum(c[k] for c in clients) for k in ("leads_30d", "open_value_cents", "unanswered", "booked_7d", "paid_30d_cents")}}
@@ -96,7 +96,7 @@ def _brand(ag) -> dict:
 @router.post("/clients")
 async def add_client(body: ClientIn, user: dict = Depends(owner_auth.current_user)):
     ag = await _agency_for(user, "owner")
-    t = await tenants.create(body.name.strip(), body.site_url)
+    t = await tenants.create(body.name.strip(), body.site_url, licence_pending=True)
     await db.pool().execute("INSERT INTO agency_clients(agency_id,tenant_id) VALUES($1,$2)", ag["id"], t["id"])
     return {"id": str(t["id"]), "name": t["name"], "slug": t["slug"]}
 
@@ -161,6 +161,8 @@ async def switch(tenant_id: str, user: dict = Depends(owner_auth.current_user)):
         ok = None
     if not ok:
         raise HTTPException(404, "Not one of your clients")
+    from . import licensing
+    await licensing.require(tenant_id, "crm")
     token = secrets.token_urlsafe(32)
     async with db.pool().acquire() as conn:
         async with conn.transaction():

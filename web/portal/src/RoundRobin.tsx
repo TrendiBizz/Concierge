@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -19,7 +21,8 @@ export function RoundRobin({token}: {token: string}) {
     try { const d = await api('/owner/round-robin') as {enabled: boolean; members: Member[]}; setEnabled(d.enabled); setMembers(d.members); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); } catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work (owners only)'); }
   }

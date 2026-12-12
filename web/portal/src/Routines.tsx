@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -51,7 +53,8 @@ export function Routines({token}: {token: string}) {
     try { setItems((await api('/owner/routines') as {routines: Routine[]}).routines); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load routines'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   function trigger() {
     if (freq === 'weekly') return {type: 'weekly', time, days: days.split(/[^\d]+/).map(Number).filter((d) => d >= 1 && d <= 7)};

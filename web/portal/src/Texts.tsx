@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useRef, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -104,7 +106,8 @@ export function Texts({token}: {token: string}) {
   const [onlyStarred, setOnlyStarred] = useState(false);
   const [needsReply, setNeedsReply] = useState(false);
   const [starred, setStarred] = useState<string[]>([]);
-  useEffect(() => { api('/owner/starred').then((d) => setStarred((d as {keys?: string[]}).keys || [])).catch(() => setStarred([])); }, [token]);
+  const onSyncEffect = useEffectEvent(() => { api('/owner/starred').then((d) => setStarred((d as {keys?: string[]}).keys || [])).catch(() => setStarred([])); });
+  useEffect(() => onSyncEffect(), [token]);
   async function toggleStar(key: string) {
     const on = !starred.includes(key);
     setStarred((cur) => on ? [...cur, key] : cur.filter((k) => k !== key));
@@ -123,11 +126,12 @@ export function Texts({token}: {token: string}) {
   const [status, setStatus] = useState('');
   const [role, setRole] = useState<string>('owner');
   const selectedRef = useRef('');
-  selectedRef.current = selectedKey;
+  useEffect(() => { selectedRef.current = selectedKey; }, [selectedKey]);
 
-  useEffect(() => {
+  const onSyncEffect2 = useEffectEvent(() => {
     api('/owner/me').then((me) => setRole((me as {role?: string}).role || 'owner')).catch(() => {});
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect2(), [token]);
 
   async function loadInbox() {
     try {
@@ -248,7 +252,7 @@ export function Texts({token}: {token: string}) {
     }
   }
 
-  useEffect(() => {
+  const onSyncEffect3 = useEffectEvent(() => {
     setAudioUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return ''; });
     if (activeItem && activeItem.kind === 'phone' && activeItem.recording) {
       const sid = activeItem.recording.session_id;
@@ -257,17 +261,22 @@ export function Texts({token}: {token: string}) {
         .then((blob) => { if (blob) setAudioUrl(URL.createObjectURL(blob)); })
         .catch(() => {});
     }
-  }, [selectedKey, token]);
+  });
+  useEffect(() => scheduleLoad(onSyncEffect3), [selectedKey, token]);
 
-  useEffect(() => {
-    selectedRef.current = '';
-    setSelectedKey(''); setThread(null); setItems([]); setStatus('');
-    void loadInbox();
+  const onLoadInboxEffect4 = useEffectEvent(() => {
+    const cancel = scheduleLoad(() => {
+      selectedRef.current = '';
+      setSelectedKey(''); setThread(null); setItems([]); setStatus('');
+      void loadInbox();
+    });
     const timer = window.setInterval(() => { void loadInbox(); }, 15000);
-    return () => window.clearInterval(timer);
-  }, [token, channel]);
+    return () => { cancel(); window.clearInterval(timer); };
+  });
+  useEffect(() => onLoadInboxEffect4(), [token, channel]);
 
-  useEffect(() => { void loadThread(activeItem); }, [selectedKey]);
+  const onLoadThreadEffect5 = useEffectEvent(() => { void loadThread(activeItem); });
+  useEffect(() => scheduleLoad(onLoadThreadEffect5), [selectedKey, token]);
 
   async function setTakeover(paused: boolean) {
     if (!thread || !activeItem || (activeItem.kind !== 'sms' && activeItem.kind !== 'chat')) return;

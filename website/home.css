@@ -1,0 +1,49 @@
+body.page-index {
+  color-scheme: light;
+  --paper:#f8f5ed; --wash-soft:#efece2; --wash:#e7ebe1; --card:#fffefa;
+  --ink:#132f2d; --ink-2:#27423d; --muted:#48615a; --rule:#becac0; --rule-strong:#829b8e;
+  --accent:#a33119; --accent-soft:#9a391e; --accent-line:#cc9278; --btn:#a33119;
+  --btn-hover:#772617; --on-accent:white; --deep:#132f2d; --pink:#a33119;
+  --hi:#f5c6aa; --on-hi:#142d29; --band-bg:#143833; --band-ink:white; --band-muted:#e1eee5;
+  color:var(--ink); background:var(--paper);
+}
+.page-index .front,.page-index .fold {width:min(1140px,90%);margin-inline:auto}
+.page-index .front {padding:clamp(32px,5vw,86px) 0; display:grid; grid-template-columns:1.15fr 1fr; gap:6%;align-items:center}
+.front-copy,.front #example{min-width:0}
+.front p {font-size:1.17rem;line-height:1.46; margin:0 0 1.1rem; color:var(--ink-2)}
+.page-index .front h1 {font:600 clamp(3rem,5vw,4.9rem)/1.02 Gambetta,Georgia,serif;letter-spacing:-.04em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+.front h1 em {color:var(--accent);font-family:Georgia,serif;font-weight:400}
+.front .kicker,.front small {font:600 .78rem/1.4 Switzer,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.front .actions {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.front a {font-weight:600;color:var(--accent);text-underline-offset:4px}
+.front .actions a:first-child {background:var(--btn);color:white;padding:13px 20px;text-decoration:none;border-radius:4px}
+.front .actions a:first-child:hover {background:var(--btn-hover)}
+.front .price {font-size:.93rem;margin:16px 0 0}
+.front #example {background:var(--card);padding:clamp(18px,2.4vw,36px);border:1px solid var(--ink);box-shadow:7px 7px #cedaca;scroll-margin-top:110px}
+.sequence {display:flex;gap:3px;margin:0 0 18px}
+.sequence button {flex:1;cursor:pointer;background:var(--wash-soft);color:var(--ink);min-height:46px;border:0;font:600 1rem Switzer,sans-serif;padding:6px 2px;border-radius:0}
+.sequence [aria-pressed=true] {color:white;background:var(--ink)}
+.front .moment {min-height:225px}
+.front blockquote {font:600 clamp(1.45rem,2vw,1.85rem)/1.15 Gambetta,Georgia,serif;color:var(--ink);margin:14px 0;padding:0;border:0}
+.moment p {font-size:1rem}
+.page-index .fold {border-top:1px solid var(--rule-strong);scroll-margin-top:92px;padding:0;background:transparent}
+.fold>summary {padding:18px 0;cursor:pointer;font:600 1.32rem Switzer,sans-serif;color:var(--ink)}
+.fold .walkthrough {margin:0 auto 30px;max-width:710px}
+.page-index #trendi-lang {position:relative;inset:auto;z-index:5}
+.page-index #trendi-lang>button {padding:7px 8px}
+.page-index #trendi-lang-panel {position:absolute;right:0;top:100%;width:min(260px,78vw);z-index:8}
+.page-index :focus-visible {outline:3px solid #b44823;outline-offset:3px}
+@media(max-width:900px) {
+  .page-index .front {display:block;padding:24px 0}
+  .front #example {margin:23px 0 10px}
+  .page-index .front h1 {font-size:clamp(2.18rem,9vw,3.5rem);margin-bottom:12px}
+  .front p {font-size:1rem;margin-bottom:12px}
+  .front .kicker {font-size:.75rem}
+  .front .price {font-size:.84rem}
+  .front .actions {gap:12px;font-size:.93rem}
+  .front .actions a:first-child {padding:11px 14px}
+  .front .moment {min-height:0}
+  .sequence button {font-size:.9rem}
+  .page-index #trendi-lang-panel {position:static}
+  .fold>summary {padding-right:60px}
+}

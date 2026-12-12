@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import {describeFailure} from './api';
 import {Button} from '@astryxdesign/core/Button';
@@ -18,10 +20,11 @@ import {Text} from '@astryxdesign/core/Text';
 import {Timestamp} from '@astryxdesign/core/Timestamp';
 import {StatusLine} from './StatusLine';
 import {SocialSeries} from './SocialSeries';
-import {SocialIcon, SOCIAL_NETWORKS, networkLabel} from './SocialIcon';
+import {SocialIcon} from './SocialIcon';
+import {SOCIAL_NETWORKS, networkLabel} from './socialNetworks';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
-import {useNotify} from './Notify';
+import {useNotify} from './notifyContext';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 
 type Brand = {name: string; accent: string; contact: string; logo?: string | null};
@@ -213,12 +216,13 @@ export function Media({token}: {token: string}) {
   const [selected, setSelected] = useState<string[]>([]);
   const [usage, setUsage] = useState<{storage?: {used: number; limit: number}; assets?: number} | null>(null);
 
-  useEffect(() => {
+  const onSyncEffect = useEffectEvent(() => {
     api('/owner/media/usage').then(setUsage).catch(() => undefined);
     api('/owner/media/assets').then(setAssets)
       .catch((e) => setStatus(e instanceof Error ? e.message : 'Could not load media'))
       .finally(() => setLoading(false));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect(), [token]);
 
   // Bytes, not a spinner: a 180 MB video over a phone connection needs a number.
   function uploadOne(file: File): Promise<void> {
@@ -566,7 +570,8 @@ export function Social({token, brand}: {token: string; brand: Brand}) {
       await loadMetaContext();
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load social accounts'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect2 = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect2), [token]);
 
   function oauthPath(provider: string) {
     if (provider === 'google_business') return '/owner/social/oauth/google';

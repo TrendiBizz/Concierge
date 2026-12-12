@@ -24,6 +24,9 @@ async def ensure_tenant(tenant: dict) -> str:
     slug = str(tenant.get("slug") or "").strip()
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,100}", slug):
         raise HTTPException(400, "Invalid tenant slug")
+    if "licence_mode" in tenant:
+        from . import licensing
+        await licensing.require(tenant["id"], "social")
     return await social.store.ensure_customer(slug, str(tenant.get("name") or slug))
 
 

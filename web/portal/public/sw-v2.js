@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
  * push to show something, so a malformed payload still shows a generic alert. */
 self.addEventListener('push', (event) => {
   let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (error) { data = {}; }
+  try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
   event.waitUntil(self.registration.showNotification(String(data.title || 'New alert from Concierge').slice(0, 100), {
     body: String(data.body || 'Open your inbox to see it.').slice(0, 200),
     tag: String(data.tag || 'concierge-alert'),

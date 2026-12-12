@@ -67,6 +67,8 @@ async def authenticate(authorization: str = Header(default="")) -> dict:
         "RETURNING tenant_id, scope", _hash(token))
     if not row:
         raise HTTPException(401, "Invalid or revoked API key")
+    from . import licensing
+    await licensing.require(row["tenant_id"], "crm")
     return {"tenant_id": row["tenant_id"], "scope": row["scope"]}
 
 

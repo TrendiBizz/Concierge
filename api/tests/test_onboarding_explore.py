@@ -16,7 +16,7 @@ NEW_FEATURE_TABS = {"workflows", "contracts", "voicemaildrops", "a2p", "giftcard
 def test_every_new_feature_is_offered_and_points_at_a_real_screen_with_help():
     menu = set(re.findall(r"\{tab: '([a-z0-9]+)', label:", (SRC / "App.tsx").read_text()))
     help_tabs = set(re.findall(r"tab: '([a-z0-9]+)'", (SRC / "helpContent.ts").read_text())) | \
-        set(re.findall(r"^  ([a-z0-9]+): \{$", (SRC / "TabGuideDrawer.tsx").read_text(), re.M))
+        set(re.findall(r"^  ([a-z0-9]+): \{$", (SRC / "tabGuides.ts").read_text(), re.M))
     offered = {f[3] for f in ox.FEATURES}
     assert NEW_FEATURE_TABS <= offered, f"not in onboarding: {sorted(NEW_FEATURE_TABS - offered)}"
     assert offered <= menu, f"onboarding points at a missing screen: {sorted(offered - menu)}"

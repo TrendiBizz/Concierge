@@ -50,6 +50,12 @@ def test_agency_switch_dashboard_branding_unlink_and_isolation():
             # two clients, plus data inside each
             a1 = (await c.post("/owner/agency/clients", json={"name": "Client One"}, headers=H["boss"])).json()
             a2 = (await c.post("/owner/agency/clients", json={"name": "Client Two"}, headers=H["boss"])).json()
+            # An agency cannot self-issue a paid licence by creating a client.
+            assert (await c.post(f"/owner/agency/switch/{a1['id']}", headers=H["boss"])).status_code == 402
+            from app import licensing
+            for client in (a1, a2):
+                await licensing.change(client["slug"], licensing.Change(action="monthly", version=0,
+                    reason="Test bank receipt"), {"name":"Test admin","role":"superadmin"})
             await pool.execute("INSERT INTO leads(tenant_id,channel,status,value_cents) VALUES($1,'chat','new',5000),($1,'chat','new',2500)", a1["id"])
             await pool.execute("INSERT INTO leads(tenant_id,channel,status,value_cents) VALUES($1,'chat','new',700)", a2["id"])
             await pool.execute("INSERT INTO leads(tenant_id,channel,status,value_cents) VALUES($1,'chat','new',999999)", loner)   # not ours

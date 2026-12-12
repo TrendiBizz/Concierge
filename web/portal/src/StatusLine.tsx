@@ -10,7 +10,7 @@ import {Banner} from '@astryxdesign/core/Banner';
 const FAILED = /could not|failed|not supported|invalid|error|refused|unavailable|limit|expired|denied/i;
 const WORKED = /saved|uploaded|deleted|made|added|posted|scheduled|sent|connected|invited|created|updated|copied|done|removed|cleared/i;
 
-export function toneFor(text: string): 'info' | 'success' | 'error' {
+function toneFor(text: string): 'info' | 'success' | 'error' {
   if (FAILED.test(text)) return 'error';
   if (WORKED.test(text)) return 'success';
   return 'info';

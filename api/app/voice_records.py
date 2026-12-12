@@ -36,7 +36,7 @@ async def authenticate(session_id, token):
     if len(token) > 200 or len(token) < 32:
         raise HTTPException(403, 'Invalid voice session')
     row = await db.pool().fetchrow(
-        "SELECT * FROM voice_sessions WHERE id=$1 AND token_hash=$2 AND expires_at>now()",
+        "SELECT * FROM voice_sessions WHERE id=$1 AND token_hash=$2 AND expires_at>now() AND licence_access(tenant_id,'voice')",
         session_id, digest(token))
     if not row:
         raise HTTPException(403, 'Voice session expired or unavailable')
@@ -230,7 +230,7 @@ async def shared_audio(token):
     row = await db.pool().fetchrow(
         "SELECT r.audio,r.mime_type FROM voice_recording_shares s JOIN voice_recordings r "
         "ON r.session_id=s.session_id AND r.tenant_id=s.tenant_id "
-        "WHERE s.token_hash=$1 AND s.expires_at>now() AND r.created_at>now()-interval '30 days'", digest(token))
+        "WHERE s.token_hash=$1 AND s.expires_at>now() AND licence_access(s.tenant_id,'voice') AND r.created_at>now()-interval '30 days'", digest(token))
     if not row:
         raise HTTPException(404, 'Recording link expired or unavailable')
     return row

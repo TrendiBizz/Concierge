@@ -222,6 +222,9 @@
       + "@media (max-width:600px){.launcher{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;font-size:22px}"
       + ".launcher span:last-child{display:none}}";
 
+    if (script.getAttribute("data-compact") === "1") {
+      style.textContent += ".launcher{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;font-size:22px}.launcher span:last-child{display:none}";
+    }
     var launcher = el("button", { class: "launcher", type: "button", "aria-label": "Open AI guide" }, [
       el("span", { text: "\u{1F4AC}" }),
       el("span", { text: cfg.cta_text }),
@@ -743,7 +746,11 @@
         interrupt();
         if (assistantText) { logVoice("assistant", assistantText); assistantText = ""; }
       } else if (t === "conversation.item.input_audio_transcription.completed") {
-        if (ev.transcript && ev.transcript.trim()) logVoice("user", ev.transcript);
+        if (ev.transcript && ev.transcript.trim()) {
+          if (ev.item_id && completedInputIds.has(ev.item_id)) return;
+          if (ev.item_id) completedInputIds.add(ev.item_id);
+          logVoice("user", ev.transcript);
+        }
       } else if (t === "response.output_audio.delta") {
         if (ev.delta) {
           setStatus("Speaking…");

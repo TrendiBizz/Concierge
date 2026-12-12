@@ -1,4 +1,4 @@
-import {TAB_GUIDES} from './TabGuideDrawer';
+import {TAB_GUIDES} from './tabGuides';
 
 /** One help article. `tab` ties it to a screen (shown first on that screen, with a "Take me there" button). */
 export type Article = {id: string; group: string; tab?: string; title: string; summary: string; steps: string[]; tip: string; keywords?: string};

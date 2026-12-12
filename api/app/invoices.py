@@ -259,7 +259,7 @@ async def run_due_schedules(today: date | None = None) -> int:
                 "i.issued_on AS src_issued, i.due_on AS src_due, q.contact AS contact "
                 "FROM invoice_schedules s JOIN invoices i ON i.id = s.source_invoice_id "
                 "JOIN quotations q ON q.id = i.quotation_id "
-                "WHERE s.active AND s.next_on <= $1 FOR UPDATE OF s SKIP LOCKED", today)
+                "WHERE licence_access(s.tenant_id,'crm') AND s.active AND s.next_on <= $1 FOR UPDATE OF s SKIP LOCKED", today)
             for s in due:
                 number = await next_number(s["tenant_id"])
                 token = secrets.token_urlsafe(24)

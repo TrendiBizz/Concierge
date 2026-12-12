@@ -787,6 +787,12 @@ async def register(route, call_id):
     tenant = await tenants.get_by_slug(route.tenant)
     if not tenant or not tenant['phone_enabled']:
         raise ValueError('Business receptionist is disabled')
+    if "licence_mode" in tenant:
+        from . import licensing
+        try:
+            await licensing.require(tenant["id"], "voice", consume=True)
+        except licensing.HTTPException as exc:
+            raise ValueError("Business licence unavailable") from exc
     from . import tenant_pause
     if await tenant_pause.is_paused(tenant):
         raise ValueError('Business receptionist is paused')

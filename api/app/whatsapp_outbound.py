@@ -123,7 +123,7 @@ async def deliver_due(graph=None, limit: int = 20) -> int:
     """Send queued template messages that are due. Returns how many were accepted by Meta."""
     graph = graph or meta_inbound._graph_request
     sent = 0
-    rows = await db.pool().fetch("SELECT * FROM whatsapp_outbound WHERE status='queued' AND send_at<=now() ORDER BY send_at LIMIT $1", limit)
+    rows = await db.pool().fetch("SELECT * FROM whatsapp_outbound WHERE licence_access(tenant_id,'sms') AND status='queued' AND send_at<=now() ORDER BY send_at LIMIT $1", limit)
     for r in rows:
         if not await db.pool().fetchval("UPDATE whatsapp_outbound SET status='sending' WHERE id=$1 AND status='queued' RETURNING 1", r["id"]):
             continue

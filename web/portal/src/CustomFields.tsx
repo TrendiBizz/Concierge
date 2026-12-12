@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -22,7 +24,8 @@ export function CustomFieldDefs({token, onChange}: {token: string; onChange?: (f
     try { const f = (await api('/owner/custom-fields') as {fields: CField[]}).fields; setFields(f); onChange?.(f); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load fields'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); setStatus(ok); await load(); } catch (e) { setStatus(e instanceof Error ? e.message : 'That did not work'); }
   }
@@ -55,12 +58,13 @@ export function ContactCustom({token, caseKey}: {token: string; caseKey: string}
   const [fields, setFields] = useState<CField[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
-  useEffect(() => {
+  const onSyncEffect2 = useEffectEvent(() => {
     api(`/owner/contacts/${encodeURIComponent(caseKey)}/custom`).then((d) => {
       const r = d as {fields: CField[]; values: Record<string, unknown>};
       setFields(r.fields); setValues(Object.fromEntries(r.fields.map((f) => [f.key, r.values[f.key] === undefined ? '' : String(r.values[f.key])])));
     }).catch(() => setFields([]));
-  }, [token, caseKey]);
+  });
+  useEffect(() => onSyncEffect2(), [token, caseKey]);
   if (!fields.length) return null;
   return (
     <VStack gap={2}>

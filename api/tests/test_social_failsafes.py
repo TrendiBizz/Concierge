@@ -35,6 +35,7 @@ def run(fn):
 
 
 async def _post(pool, slug, *, status="scheduled", when="now()", pid=None):
+    await pool.execute("INSERT INTO tenants(slug,name,public_key) VALUES($1,$1,$1) ON CONFLICT DO NOTHING", slug)
     await store.ensure_customer(slug, slug)
     pid = pid or store.random_id()
     await pool.execute(

@@ -343,15 +343,15 @@ async def notify_synced(appointment_id):
 
 
 async def process_once():
-    rows = await db.pool().fetch("SELECT a.id FROM appointments a JOIN calendar_connections c ON c.tenant_id=a.tenant_id AND c.enabled WHERE a.calendar_sync_requested AND a.ends_at>now() AND ((a.status='booked' AND a.calendar_state IN ('pending','retry','unconnected')) OR (a.status IN ('cancelled','no_show') AND a.calendar_state NOT IN ('cancelled','unconnected','needs_contact'))) AND a.calendar_attempts<10 AND a.calendar_retry_at<=now() ORDER BY a.created_at LIMIT 10")
+    rows = await db.pool().fetch("SELECT a.id FROM appointments a JOIN calendar_connections c ON c.tenant_id=a.tenant_id AND c.enabled WHERE licence_access(a.tenant_id,'booking') AND a.calendar_sync_requested AND a.ends_at>now() AND ((a.status='booked' AND a.calendar_state IN ('pending','retry','unconnected')) OR (a.status IN ('cancelled','no_show') AND a.calendar_state NOT IN ('cancelled','unconnected','needs_contact'))) AND a.calendar_attempts<10 AND a.calendar_retry_at<=now() ORDER BY a.created_at LIMIT 10")
     for row in rows:
         await sync_one(row['id'])
         await notify_synced(row['id'])
-    notices = await db.pool().fetch(f"SELECT id FROM appointments WHERE {NOTICE_READY} AND status='booked' AND NOT calendar_notice_done AND calendar_sync_requested AND ends_at>now() LIMIT 10")
+    notices = await db.pool().fetch(f"SELECT id FROM appointments WHERE licence_access(tenant_id,'booking') AND {NOTICE_READY} AND status='booked' AND NOT calendar_notice_done AND calendar_sync_requested AND ends_at>now() LIMIT 10")
     for row in notices:
         await notify_synced(row['id'])
     cals = await db.pool().fetch(
-        "SELECT tenant_id FROM calendar_connections WHERE enabled "
+        "SELECT tenant_id FROM calendar_connections WHERE licence_access(tenant_id,'booking') AND enabled "
         "AND (last_pulled_at IS NULL OR last_pulled_at < now() - interval '2 minutes') LIMIT 10"
     )
     for row in cals:

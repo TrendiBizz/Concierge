@@ -1,3 +1,4 @@
+import {useEffectEvent} from 'react';
 import React from 'react';
 import {useEffect, useState} from 'react';
 import NumberFlow from '@number-flow/react';
@@ -52,16 +53,18 @@ export default function Dashboard({token, accent, onNavigate}: {token: string; a
   const [note, setNote] = useState('');
   const auth = {Authorization: 'Bearer ' + token};
   const custom = Boolean(from && to);
-  useEffect(() => {
+  const onSyncEffect = useEffectEvent(() => {
     const q = custom ? `date_from=${from}&date_to=${to}&compare=${compare}` : `days=${days}&compare=${compare}`;
     fetch('/owner/dashboard?' + q, {headers: auth, cache: 'no-store'})
       .then(async (r) => { if (r.ok) { setNote(''); return r.json(); } setNote((await r.json().catch(() => ({detail: ''}))).detail || 'That range did not work'); return null; })
       .then((x) => { if (x) setD(x); }).catch(() => setD(null));
-  }, [token, days, from, to, compare]);
-  useEffect(() => {
+  });
+  useEffect(() => onSyncEffect(), [token, days, from, to, compare]);
+  const onSyncEffect2 = useEffectEvent(() => {
     fetch('/owner/dashboard/layout', {headers: auth}).then((r) => (r.ok ? r.json() : null))
       .then((x) => { if (x) { setLayout(x.widgets); setCatalogue(x.catalogue); } }).catch(() => undefined);
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect2(), [token]);
   async function saveLayout(next: Layout[]) {
     setLayout(next);
     const r = await fetch('/owner/dashboard/layout', {method: 'PUT', headers: {...auth, 'Content-Type': 'application/json'}, body: JSON.stringify({widgets: next})});

@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -23,7 +25,8 @@ export function Addons({token, onNavigate}: {token: string; onNavigate?: (tab: s
     try { const d = await api('/owner/addons') as {addons: Addon[]; note: string}; setItems(d.addons); setNote(d.note); }
     catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load add-ons'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   return (
     <Card>

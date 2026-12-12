@@ -133,7 +133,7 @@ async def delete_form(fid: str, user: dict = Depends(owner_auth.current_user)):
 
 async def _public_form(fid: str):
     try:
-        return await db.pool().fetchrow("SELECT * FROM forms WHERE id=$1::uuid AND active", fid)
+        return await db.pool().fetchrow("SELECT * FROM forms WHERE id=$1::uuid AND active AND licence_access(tenant_id,'crm')", fid)
     except Exception:  # not a uuid
         return None
 

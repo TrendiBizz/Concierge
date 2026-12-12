@@ -91,7 +91,8 @@ async def owner_social_media_upload(request: Request, user: dict = Depends(owner
     return await social_mod.media.save_media(slug, bytes(content))
 
 
-@router.api_route("/api/v1/social-media/{token}", methods=["GET", "HEAD"])
+@router.get("/api/v1/social-media/{token}")
+@router.head("/api/v1/social-media/{token}", include_in_schema=False)
 async def social_media_download(token: str, request: Request):
     from .. import social as social_mod
 

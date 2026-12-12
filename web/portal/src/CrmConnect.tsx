@@ -1,3 +1,4 @@
+import {useEffectEvent} from 'react';
 import {useEffect, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -10,7 +11,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {createApi} from './api';
 import {StatusLine} from './StatusLine';
 
-export const CRM_PROVIDERS = ['hubspot', 'pipedrive', 'zoho', 'salesforce', 'jobber'];
+import {CRM_PROVIDERS} from './crmProviders';
 
 type Item = {
   provider: string; label: string; enabled: boolean; method: string; unavailable_reason: string;
@@ -43,9 +44,10 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const onSyncEffect = useEffectEvent(() => {
     (api('/owner/integrations/crm-compatibility') as Promise<Compat>).then(setCompat).catch(() => setCompat(null));
-  }, [token]);
+  });
+  useEffect(() => onSyncEffect(), [token]);
 
   async function run<T>(fn: () => Promise<T>, fail: string): Promise<T | undefined> {
     setBusy(true);
@@ -76,14 +78,15 @@ export function CrmConnect({items, token, onChanged}: {items: Item[]; token: str
     const res = await run(() => api(`/owner/integrations/${provider}/source-of-truth`, 'PUT', {enabled}) as Promise<{source_of_truth: boolean; note: string}>, 'Could not change this');
     if (res) { setSot((cur) => ({...cur, [provider]: res.source_of_truth})); setStatus(res.note || `${label} updated.`); }
   }
-  useEffect(() => {
+  const onSyncEffect2 = useEffectEvent(() => {
     for (const it of items) {
       if (it.status === 'connected' && ['hubspot', 'pipedrive', 'zoho', 'salesforce'].includes(it.provider)) {
         (api(`/owner/integrations/${it.provider}/source-of-truth`) as Promise<{source_of_truth: boolean}>)
           .then((r) => setSot((cur) => ({...cur, [it.provider]: r.source_of_truth}))).catch(() => undefined);
       }
     }
-  }, [items, token]);
+  });
+  useEffect(() => onSyncEffect2(), [items, token]);
   async function openMapping(provider: string) {
     if (mapFor === provider) { setMapFor(''); return; }
     const res = await run(() => api(`/owner/integrations/${provider}/mapping`) as Promise<Mapping>, 'Could not load the field mapping');

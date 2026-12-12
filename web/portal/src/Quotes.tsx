@@ -1,3 +1,5 @@
+import {useEffectEvent} from 'react';
+import {scheduleLoad} from './scheduleLoad';
 import {useEffect, useMemo, useState} from 'react';
 import NumberFlow from '@number-flow/react';
 import {describeFailure} from './api';
@@ -169,7 +171,8 @@ export function Quotes({token}: {token: string; brand: Brand}) {
       setBiz(business as Business);
     } catch (e) { setStatus(e instanceof Error ? e.message : 'Could not load quotations'); }
   }
-  useEffect(() => { void load(); }, [token]);
+  const onLoadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => scheduleLoad(onLoadEffect), [token]);
 
   const live = useMemo(() => totalsFor(lines, Number(discountPct) || 0, Number(taxPct) || 0), [lines, discountPct, taxPct]);
   const openValue = quotes.filter((q) => ['reviewed', 'sent'].includes(q.status)).reduce((sum, q) => sum + q.total_cents, 0);
