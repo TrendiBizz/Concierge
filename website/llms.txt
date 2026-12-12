@@ -64,6 +64,21 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 - [Trendi vs FirstIndex vs DIY: SEO options compared](https://trendibizz.com/trendi-vs-firstindex)
 - [Trendi vs Otterly AI: service or software?](https://trendibizz.com/trendi-vs-otterly)
 - [Trendi vs Profound: done-for-you or platform?](https://trendibizz.com/trendi-vs-profound)
+- [Dialpad AI receptionist alternative](https://trendibizz.com/dialpad-ai-receptionist-alternative)
+- [Concierge Onboarding & Complete System Walkthrough](https://trendibizz.com/guide)
+- [Penetration testing checklist: scope, tests, report](https://trendibizz.com/penetration-testing-checklist)
+- [Ruby Receptionists alternative: Concierge vs Ruby](https://trendibizz.com/ruby-receptionists-alternative)
+- [Seven exploited flaws this week: what to fix first](https://trendibizz.com/news/weekly-exploited-flaws-roundup-2026-12-08)
+- [Boston Scientific vishing: 5 habits to copy](https://trendibizz.com/news/boston-scientific-vishing-2026)
+- [CHU de Bordeaux breach: 30 GB confirmed, millions claimed](https://trendibizz.com/news/chu-de-bordeaux-breach)
+- [The attack got faster. The patch list did not.](https://trendibizz.com/news/security-roundup-machine-speed-2026-12-09)
+- [The command server was a publishing platform](https://trendibizz.com/news/telegraph-c2-publishing-platform-2026-12-10)
+- [NemesIIS: patch IIS, then hunt intruders](https://trendibizz.com/news/nemesiis-iis-patch-and-check-2026-12-10)
+- [Woolworths Hack: What NZ Businesses Can Learn](https://trendibizz.com/news/woolworths-cyberattack-lessons-2026-12-11)
+- [Chrome Sets a 2027 Deadline for P-256 CA Keys](https://trendibizz.com/news/chrome-p256-ca-deadline-2026-12-12)
+- [NetScaler Bootkit Survives Patch and Reset](https://trendibizz.com/news/netscaler-bootkit-survives-reset-2026-12-12)
+- [Changi Airport Breach Exposes 1.7M Passports](https://trendibizz.com/news/changi-airport-breach-2026-12-12)
+- [Australia Post Breach: Why Former Staff Are Exposed](https://trendibizz.com/news/australia-post-breach-former-staff-exposed-2026-12-13)
 
 ## Official profiles
 
