@@ -38,6 +38,7 @@ from . import site_enquiry
 from . import privacy, privacy_retention
 from . import platform_billing
 from . import subscription
+from . import licensing
 from . import api_keys, integrations, owner_mfa, admin_operators, voice_routing, crawl_scheduler, booking_links, email_domain, analytics, tenant_payments, meta_inbound, tier2, social as social_module
 from .routers import (
     admin as admin_router, crm, email, owner_portal, owner_signin, public, social, telephony,
@@ -307,6 +308,7 @@ app.include_router(privacy.public_router)
 app.include_router(platform_billing.router)
 app.include_router(platform_billing.public_router)
 app.include_router(subscription.router)
+app.include_router(licensing.router)
 app.include_router(api_keys.owner_router)
 app.include_router(api_keys.api_router)
 app.include_router(integrations.owner_router)
@@ -377,6 +379,8 @@ async def _tenant_for(request: Request, key: str) -> dict:
         permitted.add(_origin_of(settings.public_base_url))  # our own /demo pages
         if origin.rstrip("/").lower() not in permitted:
             raise HTTPException(status_code=403, detail="Origin not allowed")
+    product = "voice" if any(x in request.url.path for x in ("voice","tool")) else "concierge"
+    await licensing.require(tenant["id"], product, consume=request.url.path.endswith(("/chat","/chat/stream","/voice/token")))
     return tenant
 
 

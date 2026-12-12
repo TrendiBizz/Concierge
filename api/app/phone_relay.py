@@ -65,6 +65,11 @@ def valid_websocket_signature(signature: str) -> bool:
 
 
 def twiml(tenant: dict) -> str:
+    if "_licence_fallback" in tenant:
+        number = tenant["_licence_fallback"]
+        if number and NUMBER.fullmatch(number):
+            return f"<Response><Dial>{number}</Dial></Response>"
+        return '<Response><Reject reason="busy"/></Response>'
     """Generate TwiML only for an explicitly enabled business."""
     ws = xml_escape(external_url("/api/v1/phone/relay", websocket=True), {'"': "&quot;"})
     action = xml_escape(external_url("/api/v1/phone/twilio/ended"), {'"': "&quot;"})
@@ -106,6 +111,12 @@ async def register_inbound(params: dict[str, str]) -> dict:
     if not row:
         raise PhoneError("This number has no enabled receptionist")
     tenant = dict(row)
+    if "licence_mode" in tenant:
+        from . import licensing
+        try:
+            await licensing.require(tenant["id"], "voice", consume=True)
+        except licensing.HTTPException:
+            return {"_licence_fallback": tenant["licence_fallback"]}
     # Caller ID: E.164 when real, "" when withheld (Twilio's stand-in numbers look real, so clean() drops them).
     from_number = caller_id.clean(from_number, casetimeline.tenant_country_code(tenant))
     if not await channel_authorization.is_authorized(tenant["id"], "telephone"):
@@ -350,6 +361,10 @@ async def relay(websocket: WebSocket) -> None:
                 session = str(data["callSid"])
                 awaiting_recording_consent = bool(tenant.get("_recording_offer"))
                 continue
+            if "licence_mode" in tenant and not await db.pool().fetchval(
+                    "SELECT licence_access($1,'voice')", tenant["id"]):
+                await websocket.close(code=1008)
+                break
             if kind == "prompt" and data.get("last") is True:
                 prompt = str(data.get("voicePrompt") or "").strip()[:1000]
                 if not prompt:

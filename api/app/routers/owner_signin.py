@@ -50,7 +50,7 @@ async def owner_session_cookie(request: Request, user: dict = Depends(owner_auth
     token = owner_auth.session_token(request.headers.get("authorization", ""), "")
     response = JSONResponse({"ok": True})
     if token:
-        response.set_cookie(owner_auth.SESSION_COOKIE, token, max_age=30 * 24 * 3600, path="/",
+        response.set_cookie(owner_auth.SESSION_COOKIE, token, max_age=owner_auth.SESSION_DAYS * 24 * 3600, path="/",
                             secure=True, httponly=True, samesite="strict")
     return response
 

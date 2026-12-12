@@ -128,6 +128,9 @@ async def availability(tenant: dict, date_str: str) -> dict:
 
 
 async def book(tenant: dict, args: dict, ctx: dict) -> dict:
+    if "licence_mode" in tenant:
+        from . import licensing
+        await licensing.require(tenant["id"], "booking")
     tz = ZoneInfo(tenant["timezone"])
     settings = get_settings()
 

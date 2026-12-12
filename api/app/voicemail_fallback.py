@@ -106,7 +106,8 @@ async def sweep(directory: str | None = None) -> dict:
             continue
         try:
             tenant = await tenants.get_by_slug(parts["slug"])
-            if not tenant:
+            if not tenant or ("licence_mode" in tenant and not await db.pool().fetchval(
+                    "SELECT licence_access($1,'voice')", tenant["id"])):
                 result["skipped"] += 1
                 continue
             outcome = await _process(path, tenant, parts)

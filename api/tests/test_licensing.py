@@ -1,0 +1,161 @@
+"""Integration tests use the same disposable PostgreSQL service as the lifecycle suite."""
+import asyncio
+import os
+from datetime import datetime, timezone, timedelta
+from types import SimpleNamespace
+
+
+import httpx
+import pytest
+from fastapi import HTTPException
+
+from app import licensing as lic, main, owner_auth, tenants, api_keys, phone_relay
+from app.social import store
+from test_n1_subscription import run
+
+pytestmark = pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="test database required")
+ADMIN = {"name":"licence test","role":"superadmin"}
+
+
+async def new(slug="acme", site="https://www.acme.test"):
+    return await tenants.create(slug, site, slug=slug, licence_pending=True)
+
+
+async def act(action, version, slug="acme", **kw):
+    return await lic.change(slug,lic.Change(action=action,version=version,reason="verified",**kw),ADMIN)
+
+
+def test_trial_exact_expiry_unique_business_and_extension():
+    async def go(pool):
+        t = await new()
+        with pytest.raises(HTTPException):
+            await lic.require(t["id"])
+        x = await act("trial",0)
+        assert 604790 < (x["until"]-datetime.now(timezone.utc)).total_seconds() <= 604800
+        assert x["enabled"] and x["cap"]==100
+        await new("alias","https://acme.test/path")
+        with pytest.raises(HTTPException,match="already"):
+            await act("trial",0,"alias")
+        with pytest.raises(HTTPException):
+            await act("extend",0)
+        x2 = await act("extend",1,days=14)
+        assert x2["until"]-x["until"]==timedelta(hours=336)
+        await pool.execute("UPDATE tenants SET licence_until=now()")
+        with pytest.raises(HTTPException):
+            await lic.require(t["id"],"voice")
+        assert (await act("extend",2))["enabled"]
+        assert len(await lic.history("acme",ADMIN))==3
+        assert len((await lic.overview(ADMIN))["rows"])==2
+    run(go)
+
+
+def test_atomic_usage_limit_product_access_and_independent_locks():
+    async def go(pool):
+        t = await new()
+        await act("trial",0)
+        await act("settings",1,features=["concierge"],limit=1)
+        results = await asyncio.gather(*(lic.require(t["id"],"concierge",consume=True) for _ in range(4)),return_exceptions=True)
+        assert results.count(None)==1 and sum(isinstance(x,HTTPException) for x in results)==3
+        with pytest.raises(HTTPException):
+            await lic.require(t["id"],"voice")
+        assert not (await act("suspend",2))["enabled"]
+        assert not (await act("monthly",3))["enabled"]
+        assert (await act("reinstate",4))["enabled"]
+        assert (await act("cancel",5))["enabled"]
+        assert not (await act("revoke",6))["enabled"]
+        with pytest.raises(HTTPException):
+            await act("reinstate",7)
+        with pytest.raises(HTTPException):
+            await lic.manager({"role":"operator"})
+    run(go)
+
+
+def test_expired_session_widget_key_social_and_recovery():
+    async def go(pool):
+        t=await new()
+        await act("trial",0)
+        uid=await pool.fetchval("INSERT INTO tenant_users(tenant_id,email,role,password_hash,active) VALUES($1,'a@acme.test','owner','',true) RETURNING id",t["id"])
+        session=await owner_auth.issue_session_for_user(uid,"a@acme.test","owner","acme")
+        headers={"Authorization":"Bearer "+session["access_token"]}
+        key=await api_keys.create_key(t["id"],"test")
+        await store.ensure_customer("acme","Acme")
+        await pool.execute("""INSERT INTO social_posts(id,customer_slug,content,status,scheduled_at,revision,approved_revision,account_ids)
+        VALUES('lt-test','acme','test','scheduled',now(),1,1,'[]'::jsonb)""")
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app),base_url="http://test") as client:
+            widget="/api/v1/widget-config?key="+t["public_key"]
+            assert (await client.get(widget)).status_code==200
+            page=await client.get("/owner/seo/workshop",headers=headers)
+            assert page.status_code==200 and "nonce=" in page.text
+            result=await client.post("/owner/seo/rank",headers=headers,json={"metrics":[{"c":1,"m":100,"p":5},{"c":0,"m":90,"p":10}]})
+            assert result.json()[0]["index"]==1
+            assert (await client.get("/admin/licences")).status_code in (401,503)
+            await pool.execute("UPDATE tenants SET licence_until=now()-interval '1 second'")
+            assert (await client.get(widget)).status_code==402
+            assert (await client.get("/owner/seo/access",headers=headers)).status_code==402
+            assert (await client.get("/owner/crm",headers=headers)).status_code==402
+            assert (await client.get("/owner/billing/status",headers=headers)).status_code==200
+            with pytest.raises(HTTPException) as exc:
+                await api_keys.authenticate("Bearer "+key["key"])
+            assert exc.value.status_code==402
+            assert not await store.claim_due_posts()
+            assert (await act("monthly",1))["enabled"]
+            assert (await client.get(widget)).status_code==200
+            assert len(await store.claim_due_posts())==1
+    run(go)
+
+
+def test_stripe_only_verified_paid_cycle_extends(monkeypatch):
+    async def go(pool):
+        t=await new()
+        await pool.execute("UPDATE tenants SET stripe_customer_id='cus_1',stripe_subscription_id='sub_1'")
+        obj={"id":"sub_1","customer":"cus_1","status":"active","current_period_end":int(datetime.now().timestamp())+86400,
+             "latest_invoice":{"id":"in_1","status":"open","amount_paid":100,"customer":"cus_1"}}
+        monkeypatch.setattr(lic,"get_settings",lambda:SimpleNamespace(stripe_secret_key="test"))
+        async def fake(*args,**kwargs):
+            return httpx.Response(200,json=obj,request=httpx.Request("GET","https://example.test"))
+        monkeypatch.setattr(httpx.AsyncClient,"get",fake)
+        assert not await lic.reconcile(t["id"],"cus_1","sub_1")
+        obj["latest_invoice"]["status"]="paid"
+        assert not await lic.reconcile(t["id"],"cus_other","sub_1")
+        assert await lic.reconcile(t["id"],"cus_1","sub_1")
+        assert not await lic.reconcile(t["id"],"cus_1","sub_1")
+        await act("suspend",1)
+        obj["latest_invoice"]["id"]="in_2"
+        await lic.reconcile(t["id"],"cus_1","sub_1")
+        assert not await pool.fetchval("SELECT licence_access($1)",t["id"])
+    run(go)
+
+
+def test_fallback_and_no_trial_billing():
+    assert "<Dial>+64210000000</Dial>" in phone_relay.twiml({"_licence_fallback":"+64210000000"})
+    assert "<Reject" in phone_relay.twiml({"_licence_fallback":""})
+    async def go(pool):
+        t=await new()
+        await act("trial",0)
+        await pool.execute("UPDATE tenants SET licence_until=now()-interval '1 day'")
+        await lic.reminders()
+        assert not await pool.fetchval("SELECT licence_access($1)",t["id"])
+        assert not await pool.fetchval("SELECT count(*) FROM platform_invoices")
+    run(go)
+
+
+def test_trial_upgrade_is_verified_and_keeps_the_same_workspace(monkeypatch):
+    async def go(pool):
+        t=await new()
+        await act("trial",0)
+        await pool.execute("INSERT INTO tenant_users(tenant_id,email,role,password_hash,active) VALUES($1,'a@acme.test','owner','',true)",t["id"])
+        obj={"id":"sub_123","customer":"cus_123","status":"active","current_period_end":int(datetime.now().timestamp())+2592000,
+             "latest_invoice":{"id":"in_123","status":"paid","amount_paid":19900,"customer":"cus_123","customer_email":"wrong@example.test"}}
+        async def fake(*args,**kwargs):
+            return httpx.Response(200,json=obj,request=httpx.Request("GET","https://example.test"))
+        monkeypatch.setattr(lic,"get_settings",lambda:SimpleNamespace(stripe_secret_key="test"))
+        monkeypatch.setattr(httpx.AsyncClient,"get",fake)
+        with pytest.raises(HTTPException):
+            await act("link",1,customer="cus_123",subscription="sub_123")
+        obj["latest_invoice"]["customer_email"]="a@acme.test"
+        result=await act("link",1,customer="cus_123",subscription="sub_123")
+        assert result["mode"]=="stripe" and result["enabled"] and result["cap"] is None
+        assert await pool.fetchval("SELECT count(*) FROM tenants")==1
+        with pytest.raises(HTTPException):
+            await act("link",1,customer="cus_123",subscription="sub_123")
+    run(go)

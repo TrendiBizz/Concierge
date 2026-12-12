@@ -351,7 +351,7 @@ async def meta_webhook_inbound(request: Request):
     stored = 0
     for ev in parse_meta_events(body):
         ch_row = await db.pool().fetchrow(
-            "SELECT tenant_id FROM tenant_meta_channels WHERE channel=$1 AND external_id=$2 AND enabled",
+            "SELECT tenant_id FROM tenant_meta_channels WHERE channel=$1 AND external_id=$2 AND enabled AND licence_access(tenant_id,'social')",
             ev["channel"], ev["external_id"],
         )
         if not ch_row:

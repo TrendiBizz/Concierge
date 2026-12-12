@@ -191,7 +191,7 @@ async def evaluate_call_sid(call_sid: str) -> dict | None:
         return None
     row = await db.pool().fetchrow(
         """SELECT p.*, t.* FROM phone_calls p JOIN tenants t ON t.id = p.tenant_id
-           WHERE p.call_sid = $1""", call_sid)
+           WHERE licence_allowed(t,'voice') AND p.call_sid = $1""", call_sid)
     if not row:
         return None
     data = dict(row)
@@ -216,7 +216,7 @@ async def sweep(limit: int = 100) -> int:
     rows = await db.pool().fetch(
         """SELECT p.* FROM phone_calls p
            JOIN tenants t ON t.id = p.tenant_id
-           WHERE t.missed_call_textback
+           WHERE licence_allowed(t,'voice') AND t.missed_call_textback
              AND (
                (p.ended_at IS NOT NULL AND p.ended_at > now() - interval '1 hour' * $2)
                OR (p.ended_at IS NULL AND p.started_at < now() - interval '2 minutes'

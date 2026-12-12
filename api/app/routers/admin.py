@@ -165,7 +165,7 @@ class CloneRequest(BaseModel):
 @router.post("/admin/tenants", dependencies=admin)
 async def admin_create_tenant(body: TenantCreate):
     data = body.model_dump()
-    tenant = await tenants.create(data.pop("name"), data.pop("site_url"), slug=data.pop("slug"), **data)
+    tenant = await tenants.create(data.pop("name"), data.pop("site_url"), slug=data.pop("slug"), licence_pending=True, **data)
     try:
         tenant = await reply_address.ensure(tenant)
     except Exception:  # noqa: BLE001 - tenant exists; the operator can retry routing

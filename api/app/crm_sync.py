@@ -249,7 +249,7 @@ async def pull_tenant(tenant_id, provider: str) -> dict:
 async def pull_all() -> None:
     for provider in ADAPTERS:
         rows = await db.pool().fetch(
-            "SELECT tenant_id FROM tenant_integrations WHERE provider=$1 AND status='connected'", provider)
+            "SELECT tenant_id FROM tenant_integrations WHERE licence_access(tenant_id,'crm') AND provider=$1 AND status='connected'", provider)
         for r in rows:
             await pull_tenant(r["tenant_id"], provider)
     try:

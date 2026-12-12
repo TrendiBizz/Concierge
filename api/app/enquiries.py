@@ -14,6 +14,9 @@ async def capture(tenant: dict, channel: str, source: str, message: str, *,
     if channel not in ("email", "sms", "phone", "chat", "form") or not source:
         raise ValueError("Authenticated channel event required")
 
+    if "licence_mode" in tenant:
+        from . import licensing
+        await licensing.require(tenant["id"], {"chat": "concierge", "phone": "voice", "form": "crm"}.get(channel, channel))
     # Whatever the person plainly told us is captured, on every channel. A chat visitor who writes
     # "it's Sarah from Acme, call me on 021 555 1234" used to leave no name, no company and no
     # number, even though all three were right there in the message.

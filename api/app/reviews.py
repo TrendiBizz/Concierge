@@ -184,7 +184,7 @@ async def public_reviews(key: str):
     """Only owner-approved reviews; author shown as first name + initial; reply only once approved."""
     rows = await db.pool().fetch(
         "SELECT r.reviewer_name, r.rating, r.comment, r.ai_draft_reply, r.reply_status FROM gbp_reviews r "
-        "JOIN tenants t ON t.id=r.tenant_id WHERE t.public_key=$1 AND r.show_on_site ORDER BY r.created_at DESC LIMIT 20", key)
+        "JOIN tenants t ON t.id=r.tenant_id WHERE t.public_key=$1 AND licence_allowed(t,'crm') AND r.show_on_site ORDER BY r.created_at DESC LIMIT 20", key)
     out = []
     for r in rows:
         parts = r["reviewer_name"].split()

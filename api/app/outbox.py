@@ -118,7 +118,11 @@ async def _deliver(row: dict) -> None:
         await _finish(row["id"], "skipped", "tenant_deleted")
         return
 
-    if row['kind'] == 'email_secretary_reply' and (not tenant.get('email_auto_reply') or not await channel_authorization.is_authorized(tenant['id'], 'email_read')):
+    if "licence_mode" in tenant and not await db.pool().fetchval(
+            "SELECT licence_access($1,$2)", row["tenant_id"], row["channel"] if row["channel"] in ("sms","email") else ""):
+        await _finish(row["id"], "skipped", "licence")
+        return
+    if row['kind'] == 'email_secretary_reply'  and (not tenant.get('email_auto_reply') or not await channel_authorization.is_authorized(tenant['id'], 'email_read')):
         await _finish(row['id'], 'skipped', 'email_secretary_authorization_revoked')
         return
 
@@ -318,6 +322,7 @@ async def process_once() -> int:
         UPDATE outbox SET status = 'sending', attempts = attempts + 1, claimed_at = now()
         WHERE id IN (
             SELECT id FROM outbox WHERE status = 'pending' AND send_at <= now()
+              AND licence_access(tenant_id,CASE WHEN channel IN ('sms','email') THEN channel ELSE '' END)
             ORDER BY send_at LIMIT 20 FOR UPDATE SKIP LOCKED
         )
         RETURNING *

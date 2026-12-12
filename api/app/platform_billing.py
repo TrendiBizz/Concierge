@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field
 from . import db, flood_guard, owner_auth, owner_invites, outbox, owner_notifications, subscription, tenants
 from .config import get_settings
 from .security import require_admin
+from .licensing import manager
 
 router = APIRouter(tags=["billing"])
 public_router = APIRouter(prefix="/receipt", tags=["billing"])
@@ -197,7 +198,7 @@ async def start_business(*, email: str, business: str, slug: str, website: str =
     # Inserting a tenant by hand here is how a verified purchase ended up with no business at all.
     # create() picks `slug-2` when the slug is taken, so use the row it returns. Looking the slug
     # up again would hand a second test purchase the first one's business.
-    tenant = await tenants.create(business[:120], website or None, slug=slug)
+    tenant = await tenants.create(business[:120], website or None, slug=slug, licence_pending=send_invite)
     if not tenant:
         raise RuntimeError("Business was not created")
     await db.pool().execute(
@@ -302,6 +303,10 @@ async def handle_checkout(session: dict, event_id: str = "") -> dict | None:
                 None, "provision_failed", f"{invoice['number']} {invoice['customer_email']}: {error}")
     if invoice.get("tenant_id"):
         await subscription.link_checkout(invoice["tenant_id"], session)
+        if not session.get("subscription") and session.get("payment_status") == "paid":
+            await db.pool().execute("""UPDATE tenants SET licence_mode='manual',licence_limit=NULL,
+                licence_until=now()+interval '1 month',licence_version=licence_version+1
+                WHERE id=$1 AND licence_mode='pending'""", invoice["tenant_id"])
     if not invoice.get("emailed_at"):
         await email_invoice(dict(invoice))
         await db.pool().execute(
@@ -355,7 +360,7 @@ class ManualCharge(BaseModel):
     reference: str = Field(default="", max_length=120)
 
 
-@router.post("/admin/billing/charge", dependencies=[Depends(require_admin)])
+@router.post("/admin/billing/charge", dependencies=[Depends(require_admin), Depends(manager)])
 async def manual_charge(body: ManualCharge):
     """A bank transfer, verified by a person. Same outcome: invoice, provisioning, email."""
     invoice = await issue(
@@ -368,7 +373,11 @@ async def manual_charge(body: ManualCharge):
         await db.pool().execute(
             "UPDATE platform_invoices SET emailed_at=now() WHERE id=$1", invoice["id"])
     if not invoice.get("tenant_id"):
-        await provision(invoice, intent["website"])
+        await provision(invoice)
+    if invoice.get("tenant_id"):
+        await db.pool().execute("""UPDATE tenants SET licence_mode='manual',licence_limit=NULL,
+            licence_until=now()+interval '1 month',licence_version=licence_version+1
+            WHERE id=$1 AND licence_mode IN ('trial','pending')""", invoice["tenant_id"])
     return invoice
 
 

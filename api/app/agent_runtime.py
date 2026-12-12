@@ -485,7 +485,7 @@ async def _claim(run_id) -> dict | None:
     row = await db.pool().fetchrow(
         "UPDATE agent_runs SET lease_owner=$2, lease_until=now() + ($3 * interval '1 second'), "
         "attempts=attempts+1, status='running', updated_at=now() "
-        "WHERE id=$1 AND status IN ('queued','running') "
+        "WHERE id=$1 AND licence_access(tenant_id,'concierge') AND status IN ('queued','running') "
         "AND (lease_until IS NULL OR lease_until < now() OR lease_owner=$2) RETURNING *",
         run_id, WORKER_ID, LEASE_SECONDS)
     if row is None:
@@ -503,7 +503,7 @@ async def _heartbeat(run_id) -> dict | None:
     """Extend the lease and return the live control fields. None means the lease was lost."""
     return await db.pool().fetchrow(
         "UPDATE agent_runs SET lease_until=now() + ($2 * interval '1 second'), updated_at=now() "
-        "WHERE id=$1 AND lease_owner=$3 AND status IN ('queued','running') "
+        "WHERE id=$1 AND licence_access(tenant_id,'concierge') AND lease_owner=$3 AND status IN ('queued','running') "
         "RETURNING status, steer, budget_minutes, budget_rounds",
         run_id, LEASE_SECONDS, WORKER_ID)
 
@@ -613,7 +613,7 @@ async def execute_run(run_id, tenant_id) -> None:
 
 async def resume_pending() -> int:
     rows = await db.pool().fetch(
-        "SELECT id, tenant_id FROM agent_runs WHERE status IN ('queued','running') "
+        "SELECT id, tenant_id FROM agent_runs WHERE licence_access(tenant_id,'concierge') AND status IN ('queued','running') "
         "AND (lease_until IS NULL OR lease_until < now()) ORDER BY created_at LIMIT 25")
     for row in rows:
         start(row["id"], row["tenant_id"])

@@ -62,7 +62,7 @@ async def overdue(tenant: dict, only_unalerted: bool = False, max_age_days: int 
                created_at, sla_alerted_at,
                floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::int AS minutes_waiting
         FROM leads
-        WHERE tenant_id = $1 AND status = 'new'
+        WHERE tenant_id = $1 AND licence_access(tenant_id,'crm') AND status = 'new'
           {"AND score >= $4" if min_score > 0 else ""}
           AND created_at < now() - make_interval(mins => $2)
           AND created_at > now() - make_interval(days => $3)

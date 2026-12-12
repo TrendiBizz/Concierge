@@ -771,6 +771,7 @@ async def claim_due_posts(now: datetime | None = None, limit: int = 10) -> list[
            WHERE id IN (
                SELECT id FROM social_posts
                WHERE status='scheduled'
+                 AND EXISTS (SELECT 1 FROM tenants t WHERE t.slug=social_posts.customer_slug AND licence_allowed(t,'social'))
                  AND id NOT LIKE 'demo-%'
                  AND approved_revision = revision
                  AND scheduled_at IS NOT NULL
@@ -878,6 +879,8 @@ async def publish_block_reason(customer_slug: str) -> str | None:
     """Why this business must not post live right now, or None. Dry runs skip this check."""
     if customer_slug.startswith(NEVER_LIVE_PREFIXES):
         return "Test business: live posting is disabled"
+    if not await db.pool().fetchval("SELECT licence_allowed(t,'social') FROM tenants t WHERE slug=$1", customer_slug):
+        return "Social licence inactive"
     rules = await get_rules(customer_slug)
     if rules.get("paused"):
         return "Posting is paused for this business"

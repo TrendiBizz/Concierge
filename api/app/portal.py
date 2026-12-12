@@ -42,7 +42,7 @@ def _page(title: str, body: str, status: int = 200) -> HTMLResponse:
 
 
 async def _tenant(slug: str) -> dict:
-    t = await db.pool().fetchrow("SELECT id,name,slug FROM tenants WHERE slug=$1", slug)
+    t = await db.pool().fetchrow("SELECT id,name,slug FROM tenants WHERE slug=$1 AND licence_allowed(tenants,'crm')", slug)
     if not t:
         raise HTTPException(404, "Not found")
     return dict(t)

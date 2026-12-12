@@ -112,12 +112,12 @@ async def get_by_id(tenant_id) -> dict | None:
 
 
 async def get_by_report_token(token: str) -> dict | None:
-    row = await db.pool().fetchrow("SELECT * FROM tenants WHERE report_token = $1", token)
+    row = await db.pool().fetchrow("SELECT * FROM tenants WHERE report_token = $1 AND licence_allowed(tenants,'reports')", token)
     return _load(row) if row else None
 
 
 async def get_by_calendar_token(token: str) -> dict | None:
-    row = await db.pool().fetchrow("SELECT * FROM tenants WHERE calendar_token = $1", token)
+    row = await db.pool().fetchrow("SELECT * FROM tenants WHERE calendar_token = $1 AND licence_allowed(tenants,'booking')", token)
     return _load(row) if row else None
 
 
@@ -159,8 +159,8 @@ async def create(name: str, site_url: str | None, slug: str | None = None, **fie
         row = await db.pool().fetchrow(
             """
             INSERT INTO tenants (slug, name, public_key, report_token, site_url, allowed_origins,
-                                 persona, greeting, booking_url, lead_webhook_url, incentive)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                                 persona, greeting, booking_url, lead_webhook_url, incentive, licence_mode, licence_until)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, CASE WHEN $12::text='pending' THEN NULL ELSE now()+interval '168 hours' END)
             ON CONFLICT (slug) DO NOTHING
             RETURNING *
             """,
@@ -175,6 +175,7 @@ async def create(name: str, site_url: str | None, slug: str | None = None, **fie
             fields.get("booking_url"),
             fields.get("lead_webhook_url"),
             fields.get("incentive") or "",
+            "pending" if fields.get("licence_pending") else "trial",
         )
         if row:
             break
@@ -208,7 +209,7 @@ async def update(slug: str, fields: dict) -> dict | None:
 
 async def clone(source: dict, name: str, site_url: str | None, slug: str | None = None) -> dict:
     """Snapshot: new tenant with the source's settings but fresh keys and an empty knowledge base."""
-    new = await create(name, site_url, slug=slug)
+    new = await create(name, site_url, slug=slug, licence_pending=True)
     copied = {field: source[field] for field in CLONE_FIELDS if source.get(field) is not None}
     return await update(new["slug"], copied) or new
 

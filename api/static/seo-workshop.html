@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trendi • Search workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:30px 5%}header{display:flex;justify-content:space-between;border-bottom:1px solid #bdcac1;padding-bottom:16px;font-weight:700}small,header{font-size:13px;letter-spacing:.04em}h1{font:normal clamp(38px,6vw,64px)/1.05 Georgia;margin:38px 0 10px;letter-spacing:-.04em}h2{font-size:23px;margin:0 0 8px}section{background:white;border:1px solid #d8dfd6;border-radius:16px;margin:22px 0;padding:clamp(16px,3vw,32px)}p{margin:8px 0 16px}button,select,input,textarea{font:inherit;border:1px solid #acbdb4;border-radius:8px;padding:10px;max-width:100%}button{background:#125d50;color:white;cursor:pointer;border:none;padding:11px 18px;font-weight:600}button:hover{background:#073e36}button:disabled{opacity:.45}label{display:block;font-weight:600;margin:15px 0 6px}textarea,input[type=text],select{width:100%}textarea{min-height:88px}a{color:#095f53}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}th{background:#e6f2eb}td:first-child{min-width:170px;overflow-wrap:anywhere}#results{overflow:auto;max-height:425px}output{display:block;color:#8c360c;margin:10px 0;font-weight:600}aside{background:#e6f2eb;padding:15px;border-radius:8px;margin:12px 0}#preview{color:#2143a4;font-size:20px;overflow-wrap:anywhere}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}details{margin-top:16px}summary{cursor:pointer;font-weight:600}small{color:#47615a}
+</style>
+<main>
+<header><span>TRENDI / SEARCH WORKSHOP</span><span>Studio · Licensed</span></header>
+<h1>What do customers ask?</h1>
+<p>Use Google searches to choose an edit. Prepare a local page and a matching content brief. Only numerical search metrics go to Trendi for ranking. Search phrases, page files and notes stay in this browser.</p>
+<section><h2>01 &nbsp; Find missed clicks</h2>
+<p>In <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>, select trendibizz.com → Performance → Search results → last 28 days. Enable clicks, impressions and average position. For a specific URL, add an exact Page filter first. Export CSV, unzip and open <b>Queries.csv</b> below.</p>
+<div class="row"><input type=file id=csv accept=".csv,text/csv" aria-label="Queries CSV"><button id=demo>Try example data</button></div>
+<label for=min>Minimum impressions</label><input type=number min=1 id=min value=10>
+<output id=status1 aria-live=polite>No data loaded. You can edit pages below without a CSV.</output><div id=results></div>
+<small>Zero clicks first, then positions 4–20, then higher impressions within each group. These are review priorities. A query alone does not identify its ranking URL. Click a phrase to draft a brief, then confirm its page in Search Console.</small></section>
+<section><h2>02 &nbsp; Prepare a page edit</h2>
+<label for=path>Live page</label><select id=path></select>
+<p id=why></p><a id=live target="_blank" rel="noopener">Compare with current page ↗</a>
+<label for=title>Proposed title</label><input type=text id=title>
+<label for=desc>Proposed search description</label><textarea id=desc></textarea>
+<aside><small id=addr></small><div id=preview></div><div id=snippet></div></aside>
+<small>Illustrative preview. Google can choose different text. Confirm product terms before use.</small>
+<label for=source>Current HTML source for this page</label>
+<p>Choose the original UTF-8 .html file from your current site build. This checks the canonical address and page topic, then changes only the title and description in a new copy. Existing social tags, schema, layout and scripts stay untouched. Use the original source in your project if your build regenerates HTML.</p>
+<input type=file id=source accept=".html,.htm,text/html">
+<output id=check aria-live=polite></output><button id=save disabled>Download edited HTML</button>
+<details><summary>How to verify an edit</summary><p>Compare the new file with the original. Check the heading, social previews, structured data and visible offer for consistency. Preview in staging. After release, record the date and compare two equal 28-day periods with the same page, query, country and device filters. Review clicks, impressions, CTR, position and enquiries together. Allow time for recrawling.</p></details>
+</section>
+<section><h2>03 &nbsp; Turn one answer into a guide and a video</h2>
+<p>Start with an actual question and your own explanation. Remove client details before using a transcript. Keep the most useful answer on the existing page.</p>
+<label for=q>Customer question or search phrase</label><input id=q type=text>
+<label for=answer>Short answer in your words</label><textarea id=answer></textarea>
+<label for=notes>Optional original transcript or demonstration notes</label><textarea id=notes placeholder="Add a concrete example or a real limitation…"></textarea>
+<button id=brief>Download content brief</button>
+<output id=msg></output>
+</section>
+<small>Based on <a href="https://www.youtube.com/watch?v=4gaM4hC9-rk" target="_blank" rel="noopener">AI for SEO</a> · 10:08 customer language · 31:59 missed clicks · 37:47 original material. Page suggestions reviewed 13 December 2026 NZ time. No ranking or traffic guarantees.</small>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),root='https://trendibizz.com';
+const pages={
+'/':['AI Receptionist for Calls, Chat & Bookings | Trendi','Trendi Concierge answers enquiries, captures leads and books appointments in one CRM. Start with website chat and add phone, email and SMS after testing.','What does an AI receptionist do when I’m busy?','Concierge answers from your business information, saves the enquiry and offers agreed appointment times. Phone, email and SMS need setup and testing.','Lead with what the assistant handles. Keep the homepage slogan and design.',/less busyness/i,'/after-hours-answering'],
+'/ai-office-cost':['AI Receptionist Pricing | USD $199 a Month | Trendi','See what USD $199 a month covers, how the three-month minimum works and which phone and SMS costs you pay separately.','How much does an AI receptionist cost for the first three months?','The minimum Trendi subscription totals USD $597 for three months at USD $199 per month. Your mobile plan, landline or forwarding costs may be extra.','Answer the minimum commitment question near the displayed price. Check current pricing first.',/199/,'/'],
+'/after-hours-answering':['After-Hours Call Answering & Appointment Booking | Trendi','See how Concierge handles enquiries after closing, records contact details and books agreed appointments so your team can follow up the next morning.','What happens when a customer calls after closing?','Once the phone channel is configured, Concierge can take the caller’s details and offer approved appointment times. Your team can review the enquiry the next morning.','Show what happens between an evening enquiry and the next morning.',/after.hours/i,'/ai-office-cost'],
+'/ai-office-builders':['AI Receptionist for Builders | Quotes & Site Visits | Trendi','On site when a quote request comes in? Concierge captures job details, records the enquiry in your CRM and can book an agreed site visit.','How do I handle quote requests while I’m on site?','Concierge collects the project details and can arrange a site visit during agreed hours. You can review the enquiry before preparing a quote.','Distinguish capturing a quote request from pricing a job.',/builders/i,'/after-hours-answering'],
+'/seo':['SEO & AI Visibility Services | Weekly Reports | Trendi','Trendi fixes technical SEO issues, develops content and checks indexing. Get weekly reports on the work and see what changed on your website.','How can I tell whether my SEO service is working?','Compare indexed pages, relevant searches, clicks and qualified enquiries before and after each change. Trendi checks indexing and reports weekly. Rankings and AI mentions vary.','Explain the work behind the service and how customers can evaluate it.',/visibility/i,'/']};
+let chosen='',rows=[],label='',src='',file='',version=0;
+function parse(s){
+ s=s.replace(/^\uFEFF/,'');const sep=s.split(/\r?\n/)[0].includes(';')?';':',';
+ let all=[],r=[],v='',quoted=false;
+ for(let i=0;i<=s.length;i++){
+ let c=s[i]??'\n';
+ if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else quoted=!quoted}
+ else if(!quoted&&(c===sep||c==='\n'||c==='\r')){r.push(v.trim());v='';if(c!==sep){if(r.some(Boolean))all.push(r);r=[]}}
+ else v+=c;
+ }
+ if(quoted||all.length<2)throw Error('Check the CSV format and data rows.');
+ const h=all.shift().map(x=>x.toLowerCase()),ix=[['top queries','query','queries'],['clicks'],['impressions'],['position','average position']].map(a=>h.findIndex(x=>a.includes(x)));
+ if(ix.includes(-1))throw Error('Use an English Queries.csv with clicks, impressions and position.');
+ return all.map((r,i)=>{
+ const [q,...n]=ix.map(k=>r[k]);const [c,m,p]=n.map(x=>x?Number(sep===';'?x.replace(',','.'):x.replaceAll(',','')):NaN);
+ if(!q||!Number.isInteger(c)||!Number.isInteger(m)||m<1||c<0||c>m||!Number.isFinite(p)||p<1)throw Error('Invalid metrics on data row '+(i+1));
+ return {q,c,m,p};
+ });
+}
+let latest=0;
+async function render(){
+ const id=++latest, original=rows.filter(x=>x.m>=Math.max(1,Number($('min').value)||1));
+ $('results').replaceChildren();
+ let data;
+ try{
+ const response=await fetch('/owner/seo/rank',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({metrics:original.map(({m,c,p})=>({m,c,p}))})});
+ if(!response.ok)throw Error(response.status===402?'Licence inactive. Check billing.':'Check sign-in and CSV size (up to 10,000 rows).');
+ const ranked=await response.json();
+ if(id!==latest)return;
+ data=ranked.map(r=>({...original[r.index],review:r.review}));
+ }catch(e){if(id===latest)$('status1').textContent=e.message;return}
+ $('status1').textContent=label+' · '+data.length+' of '+rows.length+' queries shown';
+ const t=document.createElement('table');$('results').replaceChildren(t);
+ const add=values=>{const tr=t.insertRow();for(const v of values){const cell=tr.insertCell();cell.append(v)}};
+ add(['Search phrase','Clicks','Impressions','CTR','Position','Review']);
+ for(const x of data){const b=document.createElement('button');b.textContent=x.q;b.onclick=()=>{chosen=x.q;$('q').value=x.q;$('answer').value='';$('notes').value='';$('q').focus()};
+ add([b,String(x.c),String(x.m),(100*x.c/x.m).toFixed(2)+'%',String(x.p),x.review])}
+}
+function load(s,l){latest++;chosen='';rows=[];label=l;$('results').replaceChildren();try{rows=parse(s);render()}catch(e){$('status1').textContent=e.message}}
+$('demo').onclick=()=>{$('csv').value='';load('Top queries,Clicks,Impressions,Position\n"after hours answering",0,155,8.2\nAI receptionist price,3,200,12\nbuilder calls,0,7,24','EXAMPLE ONLY')};
+$('csv').onchange=async()=>{const f=$('csv').files[0];if(f)load(await f.text(),f.name)};
+$('min').oninput=()=>{if(rows.length)render()};
+const path=()=>$('path').value,url=()=>root+path();
+for(const k in pages)$('path').add(new Option(k,k));
+function preview(){$('addr').textContent=url();$('preview').textContent=$('title').value;$('snippet').textContent=$('desc').value}
+function select(){
+ const [t,d,q,a,w]=pages[path()];$('title').value=t;$('desc').value=d;$('why').textContent=w;$('live').href=url();
+ $('q').value=chosen||q;$('answer').value=chosen?'':a;$('notes').value='';$('msg').textContent='';
+ version++;src='';$('source').value='';$('check').textContent='';$('save').disabled=true;preview()
+}
+$('path').onchange=select;$('title').oninput=$('desc').oninput=preview;select();
+const doc=s=>new DOMParser().parseFromString(s,'text/html');
+const meta='meta[name="description" i]';
+function edit(s){
+ const d=doc(s),links=d.querySelectorAll('link[rel~="canonical" i]'),h=d.querySelector('h1');
+ const fail=()=>{throw Error('Unexpected HTML structure. Use the original static page with one title, description and canonical URL.')};
+ if(links.length!==1||!h||d.head.querySelectorAll('title').length!==1||!d.head.querySelector('title')||d.querySelectorAll(meta).length!==1||!d.head.querySelector(meta))fail();
+ if(links[0].getAttribute('href').replace(/\/$/,'')!==url().replace(/\/$/,'')||!pages[path()][5].test(d.body.textContent))throw Error('Page mismatch. Check the canonical address and current page content.');
+ const t=$('title').value.trim(),a=$('desc').value.trim();
+ if(!t||!a)throw Error('Both fields are required.');
+ const escape=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const pattern=/<meta\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+ const tags=[...s.matchAll(pattern)].filter(m=>doc(m[0]).querySelector(meta));
+ const titles=[...s.split(/<\/head\s*>/i)[0].matchAll(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi)];
+ if(tags.length!==1||titles.length!==1)fail();
+ const attr=/\scontent\s*=\s*("[^"]*"|'[^']*')/i;
+ if(!attr.test(tags[0][0]))fail();
+ const out=s.replace(titles[0][0],x=>x.replace(/>[^]*<\//,()=> '>'+escape(t)+'</')).replace(tags[0][0],x=>x.replace(attr,()=> ' content="'+escape(a)+'"'));
+ const after=doc(out);
+ if(after.head.querySelector('title').textContent!==t||after.head.querySelector(meta).content!==a||after.body.innerHTML!==d.body.innerHTML)fail();
+ return out
+}
+$('source').onchange=async()=>{
+ const f=$('source').files[0],id=++version;$('save').disabled=true;src='';$('check').textContent='';if(!f)return;
+ try{const s=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer());if(id!==version)return;edit(s);src=s;file=f.name;$('check').textContent='Current title • '+doc(s).title+' — Current description • '+doc(s).head.querySelector(meta).content;$('save').disabled=false}
+ catch(e){$('check').textContent=e.message}
+};
+async function download(s,name,type){
+ const response=await fetch('/owner/seo/access',{cache:'no-store'});
+ if(!response.ok){alert('Please sign in and check your licence.');return false}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
+$('save').onclick=()=>{try{download(edit(src),'review-'+file,'text/html')}catch(e){$('check').textContent=e.message}};
+$('brief').onclick=async()=>{
+ const q=$('q').value.trim(),a=$('answer').value.trim(),notes=$('notes').value.trim();
+ if(!q||!a){$('msg').textContent='Add a question and a matching answer first.';return}
+ const related=pages[path()][6];
+ const lines=['# '+q,'Draft for '+url(),'','## Website answer',a,'','## Demonstration notes',notes||'Record a specific example and one limitation before publishing.','','Related reading • '+pages[related][2]+' '+root+related,'','## YouTube short','0–5 seconds • '+q,'5–25 seconds • '+a,'25–45 seconds • Show one step using test data. Explain what still needs human review.','Description • '+url(),'','## LinkedIn draft',q,'',a,'','See the details at '+url(),'','## Review','Check the actual ranking page, answer, prices and privacy. Add evidence from your own notes. Remove private details.','Baseline dates / clicks / impressions / CTR / position / enquiries','Release date','Follow-up period and results'];
+ if(!await download(lines.join('\n'),'Trendi-brief.md','text/markdown'))return;$('msg').textContent='Draft prepared for review.'
+};
+</script></html>

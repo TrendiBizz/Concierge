@@ -10,6 +10,7 @@ by Postgres itself.
 from __future__ import annotations
 
 TENANT_RLS_TABLES: tuple[str, ...] = (
+    "licence_receipts",
     "chunks",
     "conversations",
     "messages",

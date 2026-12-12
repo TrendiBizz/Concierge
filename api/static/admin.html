@@ -166,7 +166,7 @@
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-  var TABS = ["overview", "attention", "pipeline", "leads", "to-dos", "campaigns", "appointments", "conversations", "outbox", "setup"];
+  var TABS = ["overview", "attention", "pipeline", "leads", "to-dos", "campaigns", "appointments", "conversations", "outbox", "licences", "setup"];
 
   function renderTabs() {
     var box = $("tabs"); box.textContent = "";
@@ -611,12 +611,83 @@
     v.appendChild(card("Lead scoring", scBox));
   }
 
+  async function viewLicences(v, slug) {
+    const path = "/admin/licences/" + encodeURIComponent(slug);
+    const [data, history] = await Promise.all([api("/admin/licences"), api(path)]);
+    if (!current || current.slug !== slug || tab !== "licences") return;
+    const t = data.rows.find(x => x.slug === slug);
+    const status = x => x.lock || (x.enabled ? (x.mode === "review" ? "Review required" : "Active") :
+      x.mode === "pending" ? "Awaiting activation" : "Expired");
+    const panel = el("div"), notice = el("p", {role:"status"});
+    v.appendChild(card("Licence · " + t.name, panel));
+    panel.append(el("p",{text:status(t)+" · "+t.mode+" · "+(when(t.until)||"No expiry")+
+        " · "+t.used+" of "+(t.cap==null?"unlimited":t.cap)+" chat turns and voice starts"}));
+    panel.append(el("p",{text:"Enter a reason for the audit log. Verify the business website before starting a trial. Confirm bank payment before adding a month. These controls do not charge a card or cancel Stripe collection."}));
+    const reason=el("input",{placeholder:"Reason or payment reference",maxlength:"180","aria-label":"Reason"});
+    const expiry=el("input",{type:"datetime-local","aria-label":"Expiry in local time"});
+    const buttons=el("div"), settings=el("div");
+    panel.append(reason,notice,buttons);
+    let busy=false;
+    function action(label,action,extra,parent) {
+      const btn=el("button",{type:"button",text:label});
+      btn.disabled=t.lock==="revoked";
+      btn.addEventListener("click",async function(){
+        if(busy || !current || current.slug!==slug)return;
+        if(reason.value.trim().length<3){notice.textContent="Enter a reason first.";return;}
+        try {
+          const body=Object.assign({action,version:t.version,reason:reason.value.trim()},extra?extra():{});
+          if(!window.confirm(label+" for "+t.name+"?"+(action==="revoke"?" Permanent.":"")))return;
+          busy=true; btn.disabled=true;
+          await api(path,{method:"POST",body});
+          if(current && current.slug===slug)await render();
+        }catch(e){notice.textContent=e.message;btn.disabled=false;}finally{busy=false;}
+      });
+      (parent||buttons).append(btn,document.createTextNode(" "));
+    }
+    if(["review","pending"].includes(t.mode))action("Start 7-day trial","trial");
+    if(t.mode==="trial") [7,14].forEach(days=>action("Extend "+days+" days","extend",()=>({days})));
+    if(["trial","pending","review","manual"].includes(t.mode)){
+      const customer=el("input",{placeholder:"Stripe customer ID (cus_…)","aria-label":"Stripe customer ID"});
+      const subscription=el("input",{placeholder:"Subscription ID (sub_…)","aria-label":"Stripe subscription ID"});
+      buttons.append(el("p",{text:"Link an existing paid Stripe plan after verifying the business. The invoice email must match an active owner."}),customer,subscription);
+      action("Verify and link Stripe","link",()=>({customer:customer.value.trim(),subscription:subscription.value.trim()}));
+      buttons.append(el("p"));
+    }
+    if(t.mode!=="stripe"){
+      action("Record paid month","monthly");
+      buttons.append(expiry);
+      action("Set local expiry","expiry",()=>({until:new Date(expiry.value).toISOString()}));
+    }
+    if(t.mode==="manual")action("End after paid period","cancel");
+    action("Complimentary","complimentary");
+    if(t.lock==="suspended")action("Reinstate","reinstate");else action("Suspend","suspend");
+    action("Revoke permanently","revoke");
+    v.append(card("Products and usage",settings));
+    const boxes=data.products.map(p=>{
+      const b=el("input",{type:"checkbox",value:p}); b.checked=t.features.includes(p);
+      settings.append(el("label",{},[b," "+p+" "]));return b;
+    });
+    const cap=el("input",{type:"number",min:"0",max:"10000000",value:t.cap==null?"":t.cap});
+    const phone=el("input",{type:"tel",value:t.fallback,placeholder:"+64…"});
+    settings.append(el("p",{},[el("label",{},["Chat and voice starts per period (blank for unlimited) ",cap])]),
+      el("p",{},[el("label",{},["Approved Twilio fallback number (blank to reject) ",phone])]));
+    action("Save products and limits","settings",()=>({features:boxes.filter(b=>b.checked).map(b=>b.value),
+      limit:cap.value===""?null:Number(cap.value),fallback:phone.value.trim()}),settings);
+    v.append(card("All workspaces",table(["Business","Plan","Status","Days left","Stripe"],data.rows.map(x=>{
+      const b=el("button",{text:x.name});b.onclick=()=>{$("tenant").value=x.slug;$("tenant").dispatchEvent(new Event("change"));};
+      return [b,x.mode,x.retention_review?"Retention review":status(x),x.days==null?"—":Math.max(0,x.days),x.billing_status];
+    }))));
+    v.append(card("Payment and licence history",table(["When","Event","Details"],
+        history.map(x=>[when(x.created_at),x.kind,x.detail]))));
+  }
+
   async function render() {
     var v = $("view"); v.textContent = "";
     if (!current) { v.appendChild(card("", el("p", { text: "No customers yet. Choose Add customer to create a separate workspace and invite its owner." }))); return; }
     var slug = current.slug, days = $("days").value;
     try {
-      if (tab === "overview") await viewOverview(v, slug, days);
+      if (tab === "licences") await viewLicences(v,slug);
+      else if (tab === "overview") await viewOverview(v, slug, days);
       else if (tab === "attention") await viewAttention(v, slug);
       else if (tab === "pipeline") await viewPipeline(v, slug);
       else if (tab === "leads") await viewLeads(v, slug);

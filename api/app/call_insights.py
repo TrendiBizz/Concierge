@@ -238,7 +238,7 @@ async def analyse_call_sid(call_sid: str) -> dict | None:
         return None
     row = await db.pool().fetchrow(
         """SELECT p.*, t.* FROM phone_calls p JOIN tenants t ON t.id = p.tenant_id
-           WHERE p.call_sid = $1""", call_sid)
+           WHERE licence_allowed(t,'voice') AND p.call_sid = $1""", call_sid)
     if not row:
         return None
     data = dict(row)
@@ -256,7 +256,7 @@ async def sweep(limit: int = 50) -> int:
         """SELECT p.call_sid FROM phone_calls p
            LEFT JOIN call_insights i
              ON i.tenant_id = p.tenant_id AND i.call_sid = COALESCE(p.session_id, p.call_sid)
-           WHERE p.ended_at IS NOT NULL
+           WHERE licence_access(p.tenant_id,'voice') AND p.ended_at IS NOT NULL
              AND p.ended_at > now() - interval '1 hour' * $2
              AND i.id IS NULL
            ORDER BY p.ended_at DESC LIMIT $1""",

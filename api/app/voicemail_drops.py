@@ -138,7 +138,7 @@ async def deliver_due(place=None, limit: int = 20) -> int:
     # AMI returns as soon as the call is queued; a call nobody answered never reports back, so close it out here.
     await db.pool().execute("UPDATE voicemail_drops SET status='failed', reason='no_answer' WHERE status='placed' AND placed_at<now()-interval '15 minutes'")
     rows = await db.pool().fetch(
-        "SELECT * FROM voicemail_drops WHERE status='queued' AND scheduled_for<=now() ORDER BY scheduled_for LIMIT $1", limit)
+        "SELECT * FROM voicemail_drops WHERE licence_access(tenant_id,'voice') AND status='queued' AND scheduled_for<=now() ORDER BY scheduled_for LIMIT $1", limit)
     for d in rows:
         tenant = await db.pool().fetchrow("SELECT * FROM tenants WHERE id=$1", d["tenant_id"])
         lead = await db.pool().fetchrow("SELECT * FROM leads WHERE id=$1", d["lead_id"]) if d["lead_id"] else None
