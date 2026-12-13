@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Your seven-day trial | Trendi</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f8ff;color:#102341;font:17px/1.45 system-ui;margin:0}main{max-width:590px;margin:4vh auto;padding:20px}h1{font:normal 44px/1.05 Georgia;margin:20px 0}a{color:#1643ae}label{display:block;margin:12px 0}input,button,select{width:100%;padding:11px;border:1px solid #7387a6;border-radius:4px;font:inherit;background:white;color:inherit}button,.cta{display:block;background:#194ed2;color:white;padding:13px;border:0;cursor:pointer;text-align:center}details{margin:16px 0;padding:13px;background:white}summary{cursor:pointer}small{display:block;margin:8px 0}#status{font-weight:bold}
+</style>
+<main><a href="/">Trendi</a> / Trial
+<h1>Seven days to try Trendi.</h1>
+<div id="start">
+<p>Enter your details and email code to start. No card required. Access ends automatically after 168 hours unless extended.</p>
+<details id="request" open><summary>Need a code? Request one by email</summary>
+<form id="ask"><label>Product<select name="product"><option value="concierge">Concierge · 100 chat requests</option><option value="seo">SEO Workshop · self-service tools</option></select></label>
+<label>Work email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+<button>Send my trial code</button></form></details>
+<form id="activate">
+<label>Business name<input name="business" required autocomplete="organization" maxlength="160"></label>
+<label>Business website<input name="website" required placeholder="example.com" maxlength="250" autocomplete="url"></label>
+<label>Email that received the code<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Trial code<input name="code" required minlength="12" maxlength="100" autocomplete="one-time-code"></label>
+<label>Create a Studio password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<small>At least 12 characters. One trial per business. Download your personal access file after activation. Internet required.</small>
+<button>Start my seven days</button>
+</form></div>
+<p id="status" role="status"></p>
+<section id="ready" hidden><a class="cta" id="open" href="/studio/">Open your trial</a>
+<p><a href="/owner/trial/download" download>Download your trial access file</a></p>
+<p>Keep this file to return to your workspace. Sign in through <a href="/studio/">Studio</a> if asked.</p></section>
+<p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:admin@trendibizz.com">Get help</a></p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+if (location.hash === '#request') el('request').open = true;
+for (const form of document.forms) form.onsubmit = async event => {
+ event.preventDefault();
+ const ask = form.id === 'ask', button = form.querySelector('button');
+ button.disabled = true;
+ el('status').textContent = 'One moment…';
+ try {
+  const data = Object.fromEntries(new FormData(form));
+  const response = await fetch('/owner/trial/' + (ask ? 'request' : 'activate'), {
+   method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(typeof result.detail === 'string' ? result.detail : 'Check your details and try again.');
+  if (ask) {
+   el('activate').elements.email.value = data.email;
+   el('request').open = false;
+   el('status').textContent = 'If eligible, check your inbox for a code. If you have already requested one, use the original code or contact us.';
+   el('status').scrollIntoView();
+   return;
+  }
+  form.reset();
+  el('start').hidden = true;
+  el('status').textContent = 'Workspace ' + result.slug + ' is ready. Access ends ' + new Date(result.until).toLocaleString() + '.';
+  el('open').href = result.open;
+  el('ready').hidden = false;
+  try { localStorage.setItem('concierge.token','cookie'); } catch {}
+ } catch (err) { el('status').textContent = err.message; }
+ finally { button.disabled = false; }
+};
+</script></html>

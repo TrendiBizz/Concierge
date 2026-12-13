@@ -39,6 +39,7 @@ from . import privacy, privacy_retention
 from . import platform_billing
 from . import subscription
 from . import licensing
+from . import trial_offers
 from . import api_keys, integrations, owner_mfa, admin_operators, voice_routing, crawl_scheduler, booking_links, email_domain, analytics, tenant_payments, meta_inbound, tier2, social as social_module
 from .routers import (
     admin as admin_router, crm, email, owner_portal, owner_signin, public, social, telephony,
@@ -309,6 +310,7 @@ app.include_router(platform_billing.router)
 app.include_router(platform_billing.public_router)
 app.include_router(subscription.router)
 app.include_router(licensing.router)
+app.include_router(trial_offers.router)
 app.include_router(api_keys.owner_router)
 app.include_router(api_keys.api_router)
 app.include_router(integrations.owner_router)

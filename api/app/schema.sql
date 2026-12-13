@@ -2267,3 +2267,14 @@ CREATE OR REPLACE FUNCTION licence_access(tid uuid, feature text DEFAULT '') RET
 LANGUAGE sql STABLE AS $$
  SELECT coalesce((SELECT licence_allowed(t,feature) FROM tenants t WHERE t.id=tid),false)
 $$;
+
+CREATE TABLE IF NOT EXISTS trial_counter (
+    singleton boolean PRIMARY KEY CHECK(singleton), last_number bigint NOT NULL
+);
+INSERT INTO trial_counter VALUES (true,1226) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS trial_offers (
+    email text PRIMARY KEY, code_hash text UNIQUE NOT NULL,
+    number bigint UNIQUE, issued timestamptz NOT NULL DEFAULT now(),
+    activated timestamptz, tenant_id uuid UNIQUE REFERENCES tenants(id) ON DELETE SET NULL,
+    product text NOT NULL CHECK(product IN ('seo','concierge'))
+);

@@ -228,3 +228,38 @@ def test_paid_upgrade_replay_keeps_business_and_invoice(monkeypatch):
         assert await pool.fetchval("SELECT licence_mode FROM tenants WHERE id=$1", tid) == "stripe"
         assert await pool.fetchval("SELECT count(*) FROM outbox WHERE kind='customer_invoice'") == 1
     run(go)
+
+
+def test_numbered_offer_activation_expiry_and_download():
+    from app import trial_offers as trials
+    async def go(pool):
+        email = "first@shop.test"
+        invite = await trials.issue(trials.Offer(email=email, product="seo"), direct=True)
+        assert invite["number"] == 1227 and not await pool.fetchval("SELECT count(*) FROM tenants")
+        assert await pool.fetchval("SELECT code_hash FROM trial_offers") != invite["code"]
+        data = dict(email=email, website="shop.test", business="Demo Shop", code=invite["code"], password="long-password-demo")
+        url = "/owner/trial/activate"
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app),base_url="https://test") as client:
+            assert (await client.get("/owner/trial")).status_code == 200
+            assert (await client.post(url, json=dict(data,email="other@shop.test"))).status_code == 400
+            results = await asyncio.gather(*(client.post(url,json=data) for _ in range(2)))
+            assert sorted(x.status_code for x in results) == [200,400]
+            assert (await client.get("/owner/seo/workshop")).status_code == 200
+            assert (await client.get("/owner/crm")).status_code == 402
+            download = await client.get("/owner/trial/download")
+            assert download.status_code == 200 and "trial-1227" in download.text and invite["code"] not in download.text
+            assert await pool.fetchval("SELECT licence_until BETWEEN now()+interval '167 hours 59 minutes' AND now()+interval '168 hours' FROM tenants")
+            await pool.execute("UPDATE tenants SET licence_until=now()")
+            assert (await client.get("/owner/trial/download")).status_code == 402
+            assert (await client.get("/owner/seo/workshop")).status_code == 402
+            await act("extend",0,"trial-1227")
+            assert (await client.get("/owner/seo/workshop")).status_code == 200
+            await new("trendi-support","https://support.test")
+            await trials.issue(trials.Offer(email="next@other.test"))
+            msg=await pool.fetchval("SELECT body FROM outbox WHERE to_addr='next@other.test'")
+            code=msg.split("code is ")[1].split(".")[0]
+            second=dict(data,email="next@other.test",code=code)
+            assert (await client.post(url,json=second)).status_code == 409
+            reply=await client.post(url,json=dict(second,website="other.test"))
+            assert reply.json()["number"] == 1228
+    run(go)
