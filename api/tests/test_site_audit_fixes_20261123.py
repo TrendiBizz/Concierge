@@ -83,7 +83,8 @@ def test_three_month_minimum_is_kept_with_implementation_reason():
     assert "setup, testing and implementation" in html
     assert "rents the phone number" not in html.lower()
     assert "number rental" not in html.lower()
-    assert "trial" not in html.lower()
+    assert 'href="/owner/trial">Start a 7-day trial' in html
+    assert "Your trial ends automatically after seven days" in html
 
 
 def test_integrations_listed_are_the_ones_in_code():

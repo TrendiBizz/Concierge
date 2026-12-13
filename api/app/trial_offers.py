@@ -21,7 +21,86 @@ class Offer(BaseModel):
     product: Literal["seo", "concierge"] = "concierge"
 
 
+LANDINGS = frozenset("""
+/
+/about
+/after-hours-answering
+/ai-answering-service
+/ai-answering-service-vs-human
+/ai-chat-widget
+/ai-office
+/ai-office-builders
+/ai-office-clinics
+/ai-office-cost
+/ai-office-real-estate
+/ai-phone-answering
+/ai-receptionist-for-accountants
+/ai-receptionist-for-dentists
+/ai-receptionist-for-electricians
+/ai-receptionist-for-mechanics
+/ai-receptionist-for-plumbers
+/ai-receptionist-for-property-managers
+/ai-seo-services
+/ai-visibility
+/allo-alternative
+/best-ai-office
+/concierge
+/contact
+/dialpad-ai-receptionist-alternative
+/generative-engine-optimization
+/get-mentioned-chatgpt-perplexity
+/glossary
+/gohighlevel-alternative
+/goodcall-alternative
+/guide
+/help
+/how-does-an-ai-office-work
+/indexing-time
+/llms-txt
+/missed-call-text-back
+/news
+/news/1password-breach-what-to-do
+/news/australia-post-breach-former-staff-exposed-2026-12-13
+/news/boston-scientific-vishing-2026
+/news/changi-airport-breach-2026-12-12
+/news/chrome-p256-ca-deadline-2026-12-12
+/news/chu-de-bordeaux-breach
+/news/nemesiis-iis-patch-and-check-2026-12-10
+/news/netscaler-bootkit-survives-reset-2026-12-12
+/news/php2shell-binance-security-2026
+/news/security-roundup-machine-speed-2026-12-09
+/news/telegraph-c2-publishing-platform-2026-12-10
+/news/weekly-exploited-flaws-roundup-2026-12-08
+/news/what-stops-artex
+/news/woolworths-cyberattack-lessons-2026-12-11
+/partners
+/penetration-testing
+/penetration-testing-checklist
+/pricing
+/privacy
+/research/ai-crawler-blocking-2026
+/robots-txt-ai-search
+/ruby-receptionists-alternative
+/sample-report
+/security
+/security-check
+/seo
+/smith-ai-alternative
+/terms
+/tools/missed-call-cost-calculator
+/tools/robots-ai-check
+/tools/site-check
+/trendi-vs-firstindex
+/trendi-vs-otterly
+/trendi-vs-profound
+/virtual-receptionist
+/why-business-not-showing-on-google
+""".split())
+
+
 class Details(BaseModel):
+    source: str = ""
+    landing: str = ""
     email: str = Field(max_length=254)
     business: str = Field(min_length=1, max_length=160)
     website: str = Field(min_length=3, max_length=250)
@@ -127,8 +206,11 @@ async def activate(body: Details, request: Request):
         uid = await c.fetchval("""INSERT INTO tenant_users(tenant_id,email,role,password_hash,active)
             VALUES($1,$2,'owner',$3,true) RETURNING id""", tid, email, password)
         await c.execute("UPDATE trial_offers SET tenant_id=$1,number=$2,activated=now() WHERE email=$3", tid, number, email)
+        # Untrusted attribution is informational only. Keep only known public paths.
+        source = body.source if body.source in {"campaign","direct","search","referral","internal"} else "unknown"
+        landing = body.landing if body.landing in LANDINGS else "unknown"
         await c.execute("INSERT INTO billing_events(tenant_id,kind,detail) VALUES($1,'licence_trial',$2)",
-                        tid, f"Trial {number} activated via verified email")
+                        tid, f"Trial {number} activated via verified email source={source} landing={landing}")
         token = secrets.token_urlsafe(32)
         await c.execute("""INSERT INTO tenant_sessions(user_id,token_hash,expires_at)
             VALUES($1,$2,now()+interval '24 hours')""", uid, owner_auth.digest(token))

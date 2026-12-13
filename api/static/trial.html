@@ -29,6 +29,7 @@
 </main>
 <script>
 const el = id => document.getElementById(id);
+if (location.hash === '#seo') el('ask').elements.product.value = 'seo';
 if (location.hash === '#request') el('request').open = true;
 for (const form of document.forms) form.onsubmit = async event => {
  event.preventDefault();
@@ -37,6 +38,12 @@ for (const form of document.forms) form.onsubmit = async event => {
  el('status').textContent = 'One moment…';
  try {
   const data = Object.fromEntries(new FormData(form));
+  if (!ask) {
+   try {
+    const entry = JSON.parse(sessionStorage.getItem('trendi.entry.v1'));
+    if (entry) { data.source = entry.source; data.landing = entry.landing; }
+   } catch { /* Activation must work without storage. */ }
+  }
   const response = await fetch('/owner/trial/' + (ask ? 'request' : 'activate'), {
    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
   });

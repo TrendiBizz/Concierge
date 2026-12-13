@@ -237,7 +237,7 @@ def test_numbered_offer_activation_expiry_and_download():
         invite = await trials.issue(trials.Offer(email=email, product="seo"), direct=True)
         assert invite["number"] == 1227 and not await pool.fetchval("SELECT count(*) FROM tenants")
         assert await pool.fetchval("SELECT code_hash FROM trial_offers") != invite["code"]
-        data = dict(email=email, website="shop.test", business="Demo Shop", code=invite["code"], password="long-password-demo")
+        data = dict(source="search", landing="/ai-office-cost", email=email, website="shop.test", business="Demo Shop", code=invite["code"], password="long-password-demo")
         url = "/owner/trial/activate"
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app),base_url="https://test") as client:
             assert (await client.get("/owner/trial")).status_code == 200
@@ -246,6 +246,7 @@ def test_numbered_offer_activation_expiry_and_download():
             assert sorted(x.status_code for x in results) == [200,400]
             assert (await client.get("/owner/seo/workshop")).status_code == 200
             assert (await client.get("/owner/crm")).status_code == 402
+            assert await pool.fetchval("SELECT count(*) FROM billing_events WHERE detail LIKE '%source=search landing=/ai-office-cost'") == 1
             download = await client.get("/owner/trial/download")
             assert download.status_code == 200 and "trial-1227" in download.text and invite["code"] not in download.text
             assert await pool.fetchval("SELECT licence_until BETWEEN now()+interval '167 hours 59 minutes' AND now()+interval '168 hours' FROM tenants")

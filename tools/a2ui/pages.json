@@ -48,6 +48,30 @@
     "added": false
   },
   {
+    "file": "ai-receptionist-for-accountants.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-for-dentists.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-for-electricians.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-for-mechanics.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-for-plumbers.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-for-property-managers.html",
+    "added": false
+  },
+  {
     "file": "ai-seo-services.html",
     "added": false
   },
@@ -136,7 +160,19 @@
     "added": false
   },
   {
+    "file": "news/australia-post-breach-former-staff-exposed-2026-12-13.html",
+    "added": false
+  },
+  {
     "file": "news/boston-scientific-vishing-2026.html",
+    "added": false
+  },
+  {
+    "file": "news/changi-airport-breach-2026-12-12.html",
+    "added": false
+  },
+  {
+    "file": "news/chrome-p256-ca-deadline-2026-12-12.html",
     "added": false
   },
   {
@@ -148,11 +184,35 @@
     "added": false
   },
   {
+    "file": "news/nemesiis-iis-patch-and-check-2026-12-10.html",
+    "added": false
+  },
+  {
+    "file": "news/netscaler-bootkit-survives-reset-2026-12-12.html",
+    "added": false
+  },
+  {
     "file": "news/php2shell-binance-security-2026.html",
     "added": false
   },
   {
+    "file": "news/security-roundup-machine-speed-2026-12-09.html",
+    "added": false
+  },
+  {
+    "file": "news/telegraph-c2-publishing-platform-2026-12-10.html",
+    "added": false
+  },
+  {
+    "file": "news/weekly-exploited-flaws-roundup-2026-12-08.html",
+    "added": false
+  },
+  {
     "file": "news/what-stops-artex.html",
+    "added": false
+  },
+  {
+    "file": "news/woolworths-cyberattack-lessons-2026-12-11.html",
     "added": false
   },
   {
@@ -241,42 +301,6 @@
   },
   {
     "file": "why-business-not-showing-on-google.html",
-    "added": false
-  },
-  {
-    "file": "news/security-roundup-machine-speed-2026-12-09.html",
-    "added": false
-  },
-  {
-    "file": "news/telegraph-c2-publishing-platform-2026-12-10.html",
-    "added": false
-  },
-  {
-    "file": "news/weekly-exploited-flaws-roundup-2026-12-08.html",
-    "added": false
-  },
-  {
-    "file": "news/australia-post-breach-former-staff-exposed-2026-12-13.html",
-    "added": false
-  },
-  {
-    "file": "news/changi-airport-breach-2026-12-12.html",
-    "added": false
-  },
-  {
-    "file": "news/chrome-p256-ca-deadline-2026-12-12.html",
-    "added": false
-  },
-  {
-    "file": "news/nemesiis-iis-patch-and-check-2026-12-10.html",
-    "added": false
-  },
-  {
-    "file": "news/netscaler-bootkit-survives-reset-2026-12-12.html",
-    "added": false
-  },
-  {
-    "file": "news/woolworths-cyberattack-lessons-2026-12-11.html",
     "added": false
   }
 ]
