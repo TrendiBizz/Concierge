@@ -140,7 +140,7 @@ def test_the_page_is_substantial_and_correctly_indexed():
     assert '<link href="https://trendibizz.com/tools/missed-call-cost-calculator" rel="canonical"/>' in page
     words = len(re.findall(r"[A-Za-z0-9']+", re.sub(r"<[^>]+>", " ", page[page.find("<main"):page.find("</main>")])))
     assert words > 800, f"only {words} words in main content"
-    assert '"FAQPage"' in page and '"WebApplication"' in page
+    assert '"FAQPage"' in page and '"SoftwareApplication"' in page
 
 
 def test_the_calculator_is_in_the_sitemap_and_linked_from_the_site():
