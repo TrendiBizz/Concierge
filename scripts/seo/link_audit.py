@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 SITE = Path(__file__).resolve().parents[2] / "website"
 # Served by the API / proxy, not files in website/
-DYNAMIC = ("/api/", "/studio", "/healthz", "/demo", "/onboarding")
+DYNAMIC = ("/owner/trial", "/api/", "/studio", "/healthz", "/demo", "/onboarding")
 
 
 class P(HTMLParser):

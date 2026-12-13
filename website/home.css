@@ -1,25 +1,25 @@
 body.page-index {
-  color-scheme: light;
-  --paper:#f8f5ed; --wash-soft:#efece2; --wash:#e7ebe1; --card:#fffefa;
-  --ink:#132f2d; --ink-2:#27423d; --muted:#48615a; --rule:#becac0; --rule-strong:#829b8e;
-  --accent:#a33119; --accent-soft:#9a391e; --accent-line:#cc9278; --btn:#a33119;
-  --btn-hover:#772617; --on-accent:white; --deep:#132f2d; --pink:#a33119;
-  --hi:#f5c6aa; --on-hi:#142d29; --band-bg:#143833; --band-ink:white; --band-muted:#e1eee5;
-  color:var(--ink); background:var(--paper);
+  color-scheme:light;
+  --paper:#fff; --wash-soft:#f3f6fc; --wash:#e7eef9; --card:#fff;
+  --ink:#102343; --ink-2:#283f62; --muted:#465e80; --rule:#d8e2ef; --rule-strong:#a4b5cf;
+  --accent:#194ed2; --accent-soft:#305fc5; --accent-line:#aac5f2; --btn:#194ed2;
+  --btn-hover:#113998; --on-accent:white; --deep:#0a1934; --pink:#194ed2;
+  --hi:#91dcff; --on-hi:#102343; --band-bg:#102343; --band-ink:white; --band-muted:#c3d3ef;
+  color:var(--ink);background:white;
 }
 .page-index .front,.page-index .fold {width:min(1140px,90%);margin-inline:auto}
 .page-index .front {padding:clamp(32px,5vw,86px) 0; display:grid; grid-template-columns:1.15fr 1fr; gap:6%;align-items:center}
 .front-copy,.front #example{min-width:0}
 .front p {font-size:1.17rem;line-height:1.46; margin:0 0 1.1rem; color:var(--ink-2)}
 .page-index .front h1 {font:600 clamp(3rem,5vw,4.9rem)/1.02 Gambetta,Georgia,serif;letter-spacing:-.04em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
-.front h1 em {color:var(--accent);font-family:Georgia,serif;font-weight:400}
+.front h1 em {color:var(--accent);font:inherit}
 .front .kicker,.front small {font:600 .78rem/1.4 Switzer,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .front .actions {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .front a {font-weight:600;color:var(--accent);text-underline-offset:4px}
-.front .actions a:first-child {background:var(--btn);color:white;padding:13px 20px;text-decoration:none;border-radius:4px}
+.front .actions a:first-child {background:var(--btn);color:white;padding:13px 20px;text-decoration:none;border-radius:8px}
 .front .actions a:first-child:hover {background:var(--btn-hover)}
 .front .price {font-size:.93rem;margin:16px 0 0}
-.front #example {background:var(--card);padding:clamp(18px,2.4vw,36px);border:1px solid var(--ink);box-shadow:7px 7px #cedaca;scroll-margin-top:110px}
+.front #example {background:var(--card);padding:clamp(18px,2.4vw,36px);border:1px solid #c7d6ed;border-radius:16px;box-shadow:0 16px 38px #15397b14;scroll-margin-top:110px}
 .sequence {display:flex;gap:3px;margin:0 0 18px}
 .sequence button {flex:1;cursor:pointer;background:var(--wash-soft);color:var(--ink);min-height:46px;border:0;font:600 1rem Switzer,sans-serif;padding:6px 2px;border-radius:0}
 .sequence [aria-pressed=true] {color:white;background:var(--ink)}
@@ -32,7 +32,7 @@ body.page-index {
 .page-index #trendi-lang {position:relative;inset:auto;z-index:5}
 .page-index #trendi-lang>button {padding:7px 8px}
 .page-index #trendi-lang-panel {position:absolute;right:0;top:100%;width:min(260px,78vw);z-index:8}
-.page-index :focus-visible {outline:3px solid #b44823;outline-offset:3px}
+.page-index :focus-visible {outline:3px solid #194ed2;outline-offset:3px}
 @media(max-width:900px) {
   .page-index .front {display:block;padding:24px 0}
   .front #example {margin:23px 0 10px}
@@ -47,3 +47,32 @@ body.page-index {
   .page-index #trendi-lang-panel {position:static}
   .fold>summary {padding-right:60px}
 }
+
+.front .kicker{color:#194ed2}
+.front #example{padding:0;overflow:hidden}
+#example .kicker{background:#102343;color:#fff;padding:20px 25px;margin:0}
+#example .kicker:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#91dcff;margin-right:12px}
+#example .sequence{gap:0;background:#f3f6fc;border-bottom:1px solid #d7e2f5;margin-bottom:0}
+.sequence button{background:transparent;border-bottom:3px solid transparent;padding:13px 0}
+.sequence button[aria-pressed=true]{color:#1543b7;border-color:#194ed2;background:white}
+.sequence button:hover{background:#eaf1ff}
+.sequence button:focus-visible{outline-offset:-4px}
+#example .moment{padding:24px 25px 8px}
+#example blockquote{font-family:Switzer,system-ui,sans-serif;font-weight:500;letter-spacing:-.025em;line-height:1.26}
+#tour-link{display:block;padding:17px 25px;border-top:1px solid #d8e2ef;background:#f5f9ff;text-decoration:none}
+#tour-link:hover{text-decoration:underline}
+.front .actions a:nth-child(2){padding:12px 16px;border:1px solid #b5c7e4;border-radius:8px;text-decoration:none;color:#102343}
+.front .actions a:nth-child(2):hover{background:#edf3ff}
+.front .actions a:last-child{font-size:.95rem}
+.page-index .fold>summary{font-family:Switzer,system-ui,sans-serif}
+@media(max-width:600px){
+ .front .actions{gap:10px}
+ .front .actions a:first-child,.front .actions a:nth-child(2){padding:11px 12px;font-size:.91rem}
+ .front .actions a:last-child{display:none}
+ .front .price{line-height:1.5}
+ #example .moment{padding:18px 18px 6px}
+ #example .kicker,#tour-link{padding:15px 18px}
+}
+
+/* Keep the navy wordmark on the homepage’s light surfaces in both system themes. */
+body.page-index header.site .brand img, body.page-index footer.site .footer-logo { content: normal; }

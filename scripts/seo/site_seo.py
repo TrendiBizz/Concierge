@@ -142,7 +142,7 @@ def redirect_sources(root: Path = SITE_ROOT) -> set[str]:
     return sources
 
 
-APP_PATHS = {"/studio", "/studio/", "/studio/install"}
+APP_PATHS = {"/owner/trial", "/studio", "/studio/", "/studio/install"}
 
 
 def resolves(root: Path, url: str, redirects: set[str] | None = None) -> bool:

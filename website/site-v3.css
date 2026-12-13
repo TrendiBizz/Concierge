@@ -1,4 +1,4 @@
-/* Site v3 · "violet turned up" · Gambetta + Switzer · light and dark
+/* Site v3 · Navy and cobalt · Gambetta + Switzer · light and dark
    Loaded by every page after the shared sheets. Token-driven: it re-declares the shared tokens, so the existing
    components pick up the new palette. Homepage-only touches are scoped to body.page-index.
    Dark follows the visitor's system setting, as the site already did.
@@ -16,16 +16,16 @@
 body{
   --font:"Switzer",system-ui,sans-serif;
   --font-display:"Gambetta","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --paper:#f1ebfa; --wash-soft:#e9e0f6; --wash:#e5dbf5; --card:#fbf8ff;
-  --ink:#1a1030; --ink-2:#3e3160; --muted:#594d78;
-  --rule:#d7cbea; --rule-strong:#b4a3d6;
-  --accent:#5830ae; --accent-soft:#7a55c4; --accent-line:#b9a6e0;
-  --btn:#5830ae; --btn-hover:#46248a; --on-accent:#ffffff;
-  --deep:#1a1030; --pink:#a3198a;
-  /* decorative peach and green washes become violet tints (status text colours are untouched) */
-  --warn-wash:#f6f0fd; --warn-line:#cbbbe8; --ok-wash:#ece3f8; --ok-line:#b9a6e0;
-  --hi:#ff5caa; --on-hi:#1a1030;
-  --band-bg:#1a1030; --band-ink:#f4eeff; --band-muted:#cfc2ea;
+  --paper:#ffffff; --wash-soft:#f3f6fc; --wash:#e7eef9; --card:#ffffff;
+  --ink:#102343; --ink-2:#283f62; --muted:#4c6382;
+  --rule:#d9e1ef; --rule-strong:#a5b6ce;
+  --accent:#194ed2; --accent-soft:#305fc5; --accent-line:#b7d2fa;
+  --btn:#194ed2; --btn-hover:#113998; --on-accent:#ffffff;
+  --deep:#102343; --pink:#1744b2;
+  /* neutral washes (status text colours are untouched) */
+  --warn-wash:#f5f8ff; --warn-line:#ccdaf1; --ok-wash:#edf4ff; --ok-line:#b7d2fa;
+  --hi:#91dcff; --on-hi:#102343;
+  --band-bg:#102343; --band-ink:#f2f7ff; --band-muted:#c3d3ef;
   /* derived aliases must be re-declared here, because styles.css resolves them at :root */
   --bg:var(--paper); --surface:var(--card); --tint:var(--wash-soft); --surface-tint:var(--wash-soft);
   --line:var(--rule); --line-strong:var(--rule-strong);
@@ -38,15 +38,15 @@ body{
 /* ---------- tokens: dark ---------- */
 @media(prefers-color-scheme:dark){
   body{
-    --paper:#150b28; --wash-soft:#1b0f35; --wash:#20123f; --card:#20123f;
-    --ink:#f4eeff; --ink-2:#d8ccf0; --muted:#b2a5d0;
-    --rule:#33215c; --rule-strong:#4b3480;
-    --accent:#b79cff; --accent-soft:#a98bf5; --accent-line:#5b3f94;
-    --btn:#b79cff; --btn-hover:#a07ef5; --on-accent:#150b28;
-    --deep:#0f0820; --pink:#ff8ac8;
-    --warn-wash:#1f1340; --warn-line:#4b3480; --ok-wash:#25164a; --ok-line:#5b3f94;
-    --hi:#ff5caa; --on-hi:#150b28;
-    --band-bg:#5830ae; --band-ink:#ffffff; --band-muted:#e2d8fa;
+    --paper:#09162c; --wash-soft:#0f2241; --wash:#14294b; --card:#14294b;
+    --ink:#f2f7ff; --ink-2:#dce8fa; --muted:#b6cae4;
+    --rule:#284063; --rule-strong:#49638a;
+    --accent:#90bcff; --accent-soft:#aacaff; --accent-line:#446baf;
+    --btn:#90bcff; --btn-hover:#b8d8ff; --on-accent:#09162c;
+    --deep:#061328; --pink:#99daff;
+    --warn-wash:#172944; --warn-line:#49638a; --ok-wash:#173450; --ok-line:#446baf;
+    --hi:#91dcff; --on-hi:#09162c;
+    --band-bg:#102343; --band-ink:#ffffff; --band-muted:#dfefff;
     --bg:var(--paper); --surface:var(--card); --tint:var(--wash-soft); --surface-tint:var(--wash-soft);
     --line:var(--rule); --line-strong:var(--rule-strong);
     --navy:var(--accent); --navy-deep:var(--btn-hover); --navy-raised:var(--accent-soft); --navy-line:var(--accent-line);
@@ -89,7 +89,7 @@ details summary{font-size:1.2rem}
 .cta-band h2,.cta-band p,.cta-band label{color:var(--band-ink)}
 .cta-band .fine,.cta-band .eyebrow{color:var(--band-muted)}
 .cta-band .btn,.cta-band .btn.lime{background:var(--hi);color:var(--on-hi);border-color:var(--hi)}
-.cta-band .btn:hover,.cta-band .btn.lime:hover{background:#ff7fbb;color:var(--on-hi)}
+.cta-band .btn:hover,.cta-band .btn.lime:hover{background:#c3ecff;color:var(--on-hi)}
 .rollout .pricing.featured{background:var(--band-bg);color:var(--band-ink)}
 .rollout .pricing.featured .terms,.rollout .pricing.featured p{color:var(--band-muted)}
 .rollout .pricing.featured .btn{background:var(--hi);color:var(--on-hi)!important}
@@ -181,3 +181,8 @@ header.site{backdrop-filter:blur(8px)}
     }
   }
 }
+
+header.site{background:var(--paper);border-bottom:1px solid var(--rule)}
+nav.main a:hover{text-decoration:underline;text-underline-offset:5px}
+nav.main .nav-start{background:var(--btn);color:var(--on-accent);border-color:var(--btn)}
+@media(prefers-color-scheme:dark){body:not(.page-index) header.site .brand img,body:not(.page-index) footer.site .footer-logo{content:url(/brand/logo-horizontal-dark.svg?v=20261213b);filter:none}}

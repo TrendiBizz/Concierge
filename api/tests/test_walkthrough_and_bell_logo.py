@@ -38,7 +38,7 @@ def test_no_purple_arrow_logo_remains_in_live_brand_or_app_files():
 def test_brand_svgs_use_concierge_bell_tile():
     for name in ("logo-refresh.svg", "logo-horizontal.svg", "logo-horizontal-dark.svg", "mark-refresh.svg", "logo-symbol.svg"):
         text = (WEBSITE / "brand" / name).read_text(encoding="utf-8")
-        assert 'fill="#7142d6"' in text, name
+        assert 'fill="#194ed2"' in text, name
         assert "M22 68 A28 28 0 0 1 78 68 Z" in text, f"{name} missing bell dome path"
         assert 'cx="39" cy="57"' in text and 'cx="50" cy="57"' in text and 'cx="61" cy="57"' in text, (
             f"{name} missing three dots inside bell"
@@ -68,7 +68,7 @@ def test_walkthrough_accessibility_wording_and_bell_icon():
     for page_name, expected_steps in (("index.html", 10), ("concierge.html", 11)):
         html = (WEBSITE / page_name).read_text(encoding="utf-8")
         assert f'data-steps="{expected_steps}"' in html, page_name
-        assert 'src="/brand/mark-refresh.svg?v=20261124"' in html, page_name
+        assert 'src="/brand/mark-refresh.svg?v=20261213b"' in html, page_name
         assert 'role="tablist"' in html and 'role="tabpanel"' in html, page_name
         assert "Illustrative example · No live customer data" in html, page_name
         assert not re.search(r"<aside[^>]*class=\"walkthrough\"[^>]*>.*?style=", html), (

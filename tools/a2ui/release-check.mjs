@@ -12,6 +12,9 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     const layout = await page.evaluate(()=>[document.documentElement.scrollWidth,document.body.scrollHeight,document.querySelector('.sequence').getBoundingClientRect().top]);
     console.log(width,layout);
+    for (const logo of ['header.site .brand img','footer.site .footer-logo']) {
+      assert.equal(await page.locator(logo).evaluate(el => getComputedStyle(el).content),'normal');
+    }
     assert.ok(layout[0]<=width && layout[2]<844);
     for (const index of [1,2,0]) {
       await page.locator('.sequence button').nth(index).click({timeout:3500});
@@ -21,7 +24,9 @@ try {
     await page.locator('#tour-link').click({timeout:3500});
     assert.ok(await page.locator('.walkthrough-launch').isVisible());
     await page.locator('.walkthrough-launch').click({timeout:3500});
-    assert.equal(await page.locator('.actions a').first().getAttribute('href'),'/concierge-start');
+    assert.equal(await page.locator(".actions a").first().getAttribute("href"),"/owner/trial");
+    assert.equal(await page.locator(".actions a").first().evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(25, 78, 210)");
+    assert.equal(await page.locator('.actions a').nth(1).getAttribute('href'),'/concierge-start');
     await page.close();
   }
   const studio = await browser.newPage();
