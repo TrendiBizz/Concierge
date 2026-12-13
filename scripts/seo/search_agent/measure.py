@@ -23,9 +23,12 @@ def agg(rows):
 
 def main():
     end = dt.date.today() - dt.timedelta(days=2); w = lambda a, b: (end - dt.timedelta(days=a), end - dt.timedelta(days=b))
-    now_q = gsc(*w(27, 0), ["query"]); prev_q = gsc(*w(55, 28), ["query"])
+    now_q = gsc(*w(27, 0), ["query"])
     now_p = {urllib.parse.urlparse(x["keys"][0]).path: x for x in gsc(*w(27, 0), ["page"])}; prev_p = {urllib.parse.urlparse(x["keys"][0]).path: x for x in gsc(*w(55, 28), ["page"])}
-    n = agg(now_q); p = agg(prev_q); bands = lambda rows, k: sum(1 for x in rows if x["position"] <= k and x["impressions"] >= 3)
+    # Query rows omit anonymised searches. Use property totals for traffic.
+    n = agg(gsc(*w(27, 0), ["date"]))
+    p = agg(gsc(*w(55, 28), ["date"]))
+    bands = lambda rows, k: sum(1 for x in rows if x["position"] <= k and x["impressions"] >= 3)
     row = dict(date=dt.date.today(), impr=n["impr"], clicks=n["clicks"], avg_pos=round(n["pos"], 1), q_top10=bands(now_q, 10), q_top20=bands(now_q, 20), q_top50=bands(now_q, 50), queries=len(now_q), prev_impr=p["impr"], prev_clicks=p["clicks"])
     f = OUT / "scorecard.csv"; new = not f.exists()
     with f.open("a", newline="") as fh:
@@ -39,4 +42,5 @@ def main():
         ap_, bp = (a or {}).get("position", 0), (b or {}).get("position", 0); gain = ai > bi or (ap_ and bp and ap_ < bp - 1)
         verdict = "WAIT" if age < 4 else ("KEEP" if gain else ("MERGE_OR_REMOVE" if age >= 12 else "REWRITE" if age >= 8 else "JUDGE_LATER"))
         print(f"{verdict:16} wk{age:>2} {path:40} impr {bi}->{ai} pos {bp:.0f}->{ap_:.0f}  clicks {(a or {}).get('clicks', 0)}")
-main()
+if __name__ == "__main__":
+    main()
