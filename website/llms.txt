@@ -10,6 +10,9 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 
 ## Public pages
 
+- [Accessible business Concierge](https://trendibizz.com/accessible-business-concierge): anonymous origin, text-first workflows for deaf and hard of hearing owners, setup checks and limitations.
+- [AI receptionist vs answering service](https://trendibizz.com/ai-receptionist-vs-answering-service): fair workflow comparison, examples, decision guidance and pricing links.
+
 - [Concierge help and onboarding](https://trendibizz.com/help): seven short captioned setup videos, the full walkthrough, and how to ask for help.
 - [News and resources](https://trendibizz.com/news): news, research, guides and tools, with an RSS feed.
 - [RSS feed](https://trendibizz.com/rss.xml): the same list as the news and resources page, as RSS 2.0.
