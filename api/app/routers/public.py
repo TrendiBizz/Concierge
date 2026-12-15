@@ -750,7 +750,8 @@ async def website_enquiry(body: SiteEnquiry, request: Request):
     ip = forwarded or (request.client.host if request.client else "")
     try:
         return await site_enquiry.submit(
-            **body.model_dump(), ip=ip, user_agent=request.headers.get("user-agent", ""))
+            **body.model_dump(exclude={"addons"}), addons=body.addons,
+            ip=ip, user_agent=request.headers.get("user-agent", ""))
     except site_enquiry.Refused as error:
         raise HTTPException(error.status, str(error)) from None
 

@@ -6,3 +6,9 @@
 [data-addons] :is(input:not([type=checkbox]),select,textarea){display:block;box-sizing:border-box;width:100%;color:#132d35;background:white;padding:.7rem;border:1px solid #70878a;border-radius:.5rem;font:inherit;margin-top:.4rem}
 [data-addons] input[type=checkbox]{display:inline-block;width:1.15rem;height:1.15rem;margin:0 .6rem 0 0;vertical-align:middle;appearance:auto}
 [data-addons] p{font-size:1rem;line-height:1.5;margin:.8rem 0}
+.addon-page{padding-block:3rem}
+.addon-page h1{font-size:clamp(2rem,5vw,4rem);margin:2rem 0 1rem}
+[data-addons] summary{cursor:pointer;font-weight:700;padding:1rem 0}
+[data-addons] details{margin:1rem 0;border-block:1px solid currentColor}
+[data-addons] article:has(input:checked){border-width:2px}
+[data-addons] a.btn{margin-top:1rem}

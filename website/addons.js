@@ -11,7 +11,7 @@
   }
   let c;
   try {
-    const response = await fetch('/api/onboarding/catalog/' + kind);
+    const response = await fetch(kind === 'seo' ? '/api/onboarding/catalog/seo' : '/api/onboarding/catalog/concierge');
     if (!response.ok) throw Error();
     c = await response.json();
   } catch {
@@ -23,11 +23,11 @@
   try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
   const selected = new Set(c.addons.filter(a => saved?.ids?.includes(a.id)).map(a => a.id));
   const answers = {};
-  el(root, 'h2', c.product_line + ' add-ons');
+  if (form) el(root, 'h2', c.product_line + ' add-ons');
   el(root, 'p', 'Optional requests for review. We’ll confirm feasibility and pricing before setup. No automatic charges or activation.');
   if (form) el(root, 'p', 'Details go to Trendi, including for local installations. Leave out passwords, access keys and personal customer records.');
   const type = el(el(root, 'label', 'Business type'), 'select');
-  type.add(new Option('All businesses', 'other_custom'));
+  type.add(new Option('Other / custom selection', 'other_custom'));
   for (const [id,b] of Object.entries(c.business_types)) {
     if (id !== 'other_custom') type.add(new Option(b.label, id));
   }
@@ -38,13 +38,17 @@
   count.setAttribute('aria-live','polite');
   const list = el(root, 'div');
   list.className = 'addon-list';
+  const drawer = el(root,'details');
+  el(drawer,'summary','Browse all additional add-ons');
+  const more = el(drawer,'div');
+  more.className = 'addon-list';
   const next = form ? null : el(root,'a','Review my selection');
   if (next) next.className = 'btn';
   function update() {
     const ids = [...selected];
     count.textContent = ids.length + ' selected';
     try { sessionStorage.setItem(key, JSON.stringify({ids, type:type.value})); } catch {}
-    if (next) next.href = kind === 'seo' ? '#addon-review' : '/concierge-start#addon-review';
+    if (next) next.href = kind === 'seo' ? '/seo#addon-review' : '/concierge-start#addon-review';
     if (form) form.addonSelection = ids.length ? {
       catalog_id:c.catalog_id, business_type:type.value, selected_addons:ids,
       intake_data:Object.fromEntries(ids.map(id => [id, answers[id] || {}]))
@@ -52,19 +56,21 @@
   }
   function render() {
     list.replaceChildren();
+    more.replaceChildren();
     const b = c.business_types[type.value];
-    const rank = a => selected.has(a.id) ? 0 : b.recommended_addons.includes(a.id) ? 1 :
-      c.featured_global_checkboxes.includes(a.id) ? 2 : b.optional_relevant_addons.includes(a.id) ? 3 : 4;
+    const rank = a => selected.has(a.id) ? 0 : b.recommended_addons.includes(a.id) ? 2 :
+      c.featured_global_checkboxes.includes(a.id) ? 1 : b.optional_relevant_addons.includes(a.id) ? 3 : 4;
     for (const a of [...c.addons].sort((a,b) => rank(a)-rank(b))) {
       if (!selected.has(a.id) && !(a.name+' '+a.category+' '+a.customer_outcome).toLowerCase().includes(query.value.toLowerCase())) continue;
-      const card = el(list,'article');
-      el(card,'small', (b.recommended_addons.includes(a.id) ? 'Recommended · ' : '') + a.category);
+      const primary = rank(a) < 4;
+      const card = el(primary ? list : more,'article');
+      el(card,'small', (c.featured_global_checkboxes.includes(a.id) ? 'Featured · ' : b.recommended_addons.includes(a.id) ? 'Recommended · ' : '') + a.category);
       const label = el(card,'label');
       const box = el(label,'input');
       box.type = 'checkbox';
       box.checked = selected.has(a.id);
-      label.append(a.id === 'private_local_edition' ? 'Private local edition' : a.name);
-      el(card,'p',a.id === 'private_local_edition' ? 'Discuss local installation and data handling requirements.' : a.customer_outcome);
+      label.append(a.name);
+      el(card,'p',a.customer_outcome);
       const fields = el(card,'div');
       function show() {
         fields.replaceChildren();
@@ -90,7 +96,9 @@
       };
       show();
     }
-    if (!list.children.length) el(list,'p','No matches. Try a different search.');
+    drawer.hidden = !more.children.length;
+    if (query.value) drawer.open = true;
+    if (!list.children.length && !more.children.length) el(list,'p','No matches. Try a different search.');
     update();
   }
   type.onchange = query.oninput = render;
@@ -100,4 +108,5 @@
     setTimeout(render, 0);
   });
   render();
+  if (form && location.hash === '#addon-review') root.scrollIntoView();
 })();

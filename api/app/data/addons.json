@@ -282,10 +282,10 @@
     "addons": [
       {
         "id": "private_local_edition",
-        "name": "Concierge Private Local Edition (Zero-Cloud Data Residency)",
+        "name": "Private Local Edition (Zero-Cloud Data Residency)",
         "category": "Privacy, Security & Executive Control",
         "availability_note": "Explicitly offered for privacy-regulated and strict data-residency clients.",
-        "checkbox_label": "Enable Private Local Edition (Zero-Cloud Data Residency)",
+        "checkbox_label": "Private Local Edition (Zero-Cloud Data Residency)",
         "target_customer_examples": [
           "Law firms and legal practices",
           "Accounting and CPA firms",
@@ -294,7 +294,7 @@
           "Property managers handling sensitive tenant and trust records",
           "Government and defense contractors"
         ],
-        "customer_outcome": "Assistant-level help (inbox triage, weekly KPI brief, follow-up chasing) running strictly on your own computer using your own AI account—zero client data leaves your machine and nothing sends without your approval.",
+        "customer_outcome": "Request local processing of operational records on your own hardware. For law firms, accounting practices, medical and dental clinics, financial services, property managers and government. We verify data flows before activation. This enquiry is sent to Trendi.",
         "intake_fields": [
           {
             "key": "operating_system",
@@ -318,6 +318,12 @@
             "label": "Preferred timezone & window for 30-min remote local setup",
             "type": "text",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I understand that this enquiry is sent to Trendi and will supply no confidential records here.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -332,7 +338,7 @@
         "name": "B2B CRM Sales Ops Co-Pilot",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Selectable add-on for B2B sales teams using existing enterprise CRMs.",
-        "checkbox_label": "Enable B2B CRM Sales Ops Co-Pilot",
+        "checkbox_label": "B2B CRM Sales Ops Co-Pilot",
         "customer_outcome": "Cuts sales rep call prep from 20 minutes to 2 minutes, drafts same-day follow-ups, and delivers automated Monday pipeline reviews directly inside your existing CRM.",
         "intake_fields": [
           {
@@ -353,10 +359,10 @@
             "required": true
           },
           {
-            "key": "sales_playbook_notes",
-            "label": "Link or notes on sales playbook & objection scripts",
-            "type": "textarea",
-            "required": false
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -368,10 +374,10 @@
       },
       {
         "id": "executive_kpi_dashboard",
-        "name": "Executive KPI Visual Dashboard",
+        "name": "Executive KPI Visual Dashboard (Available on Request)",
         "category": "Privacy, Security & Executive Control",
         "availability_note": "Available on request for any Concierge client needing visual executive reporting beyond text-based summaries.",
-        "checkbox_label": "Request Executive KPI Visual Dashboard (Available on Request)",
+        "checkbox_label": "Executive KPI Visual Dashboard (Available on Request)",
         "customer_outcome": "Run your business on live numbers instead of gut feel—unites accounting, CRM, and ad accounts into one visual dashboard of your 5 to 10 core KPIs plus an automated Monday morning summary email.",
         "intake_fields": [
           {
@@ -391,6 +397,12 @@
             "label": "Emails for automated Monday KPI summary",
             "type": "text",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -405,7 +417,7 @@
         "name": "Omnichannel Shared Team Inbox",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Customer-specific integration wired directly into Concierge.",
-        "checkbox_label": "Add Omnichannel Shared Team Inbox",
+        "checkbox_label": "Omnichannel Shared Team Inbox",
         "customer_outcome": "Zero missed DMs or inquiries—pulls WhatsApp, Instagram, Facebook Messenger, SMS, website chat, and email onto one shared team screen with auto-assignment and optional AI frontline replies.",
         "intake_fields": [
           {
@@ -421,10 +433,10 @@
             "required": true
           },
           {
-            "key": "enable_ai_frontline",
-            "label": "Enable AI frontline auto-replies",
+            "key": "setup_consent",
             "type": "checkbox",
-            "required": false
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -439,7 +451,7 @@
         "name": "Interactive Quote & Lead Qualification Flow",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Customer-specific integration wired directly into Concierge booking.",
-        "checkbox_label": "Add Interactive Quote & Lead Qualifier (Website & WhatsApp)",
+        "checkbox_label": "Interactive Quote & Lead Qualification Flow",
         "customer_outcome": "Captures and qualifies hot leads on your website or WhatsApp, gives an instant ballpark quote range, and books them straight onto your calendar with all answers pre-loaded in the invite.",
         "intake_fields": [
           {
@@ -464,6 +476,12 @@
               "Both"
             ],
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -478,7 +496,7 @@
         "name": "<60-Second Speed-to-Lead & Workflow Automation",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Customer-specific automation backbone wired into Concierge.",
-        "checkbox_label": "Enable <60-Second Speed-to-Lead Automation",
+        "checkbox_label": "<60-Second Speed-to-Lead & Workflow Automation",
         "customer_outcome": "Every web form or ad lead receives a personalized text reply in under 60 seconds, 24/7, while automatically logging in your CRM and alerting the owner so hot jobs stop going to competitors.",
         "intake_fields": [
           {
@@ -494,10 +512,10 @@
             "required": true
           },
           {
-            "key": "field_software",
-            "label": "Existing job software (if any, e.g., Tradify, ServiceM8, Housecall Pro)",
-            "type": "text",
-            "required": false
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -512,7 +530,7 @@
         "name": "Automated Accounts Payable (AP) Invoice Parsing",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Customer-specific document pipeline.",
-        "checkbox_label": "Add Automated AP Invoice Parsing",
+        "checkbox_label": "Automated Accounts Payable (AP) Invoice Parsing",
         "customer_outcome": "Eliminates hours of manual bill data entry every week by reading PDF, scanned, or photographed supplier bills, coding them to the right vendor and account, and queuing them for one-click approval.",
         "intake_fields": [
           {
@@ -532,6 +550,12 @@
             "label": "Email of person approving coded bills",
             "type": "email",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -546,7 +570,7 @@
         "name": "Searchable Digital Document Archive & AI Q&A",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Customer-specific document archive.",
-        "checkbox_label": "Add Searchable Digital Document Archive & AI Q&A",
+        "checkbox_label": "Searchable Digital Document Archive & AI Q&A",
         "customer_outcome": "Turns physical filing cabinets and scattered legacy PDFs into an encrypted, auto-tagged, full-text searchable archive where staff find any document in 10 seconds via AI Q&A.",
         "intake_fields": [
           {
@@ -559,6 +583,12 @@
             "key": "folder_tags",
             "label": "Preferred document categories/tags (e.g., Leases, Tax, Client IDs)",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -574,7 +604,7 @@
         "name": "Private Internal SOP & Staff Handbook Bot",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Customer-specific internal knowledge base.",
-        "checkbox_label": "Add Private Internal SOP & Staff Handbook Bot",
+        "checkbox_label": "Private Internal SOP & Staff Handbook Bot",
         "customer_outcome": "Gives staff and new hires instant, accurate answers from your private SOPs, handbooks, and price sheets—cutting onboarding from weeks to days and stopping constant interruptions to the owner.",
         "intake_fields": [
           {
@@ -587,6 +617,12 @@
             "key": "monthly_refresh_contact",
             "label": "Contact email for monthly document updates",
             "type": "email",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -602,7 +638,7 @@
         "name": "Automated E-Signatures & Contract Intake",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add Automated E-Signatures & Contract Templates",
+        "checkbox_label": "Automated E-Signatures & Contract Intake",
         "customer_outcome": "Gets leases, quotes, and work orders signed in minutes instead of days by turning your top contracts into autofill intake forms with instant e-signature links and full audit trails.",
         "intake_fields": [
           {
@@ -615,6 +651,12 @@
             "key": "sender_emails",
             "label": "Staff emails authorized to send contracts",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -630,7 +672,7 @@
         "name": "Automated Invoicing & Accounts Receivable (AR) Chasing",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add Automated Invoicing & AR Chasing",
+        "checkbox_label": "Automated Invoicing & Accounts Receivable (AR) Chasing",
         "customer_outcome": "Brings cash in faster and stops the owner chasing late payers via one-click payment-link invoices, automated 3/7/14/30-day reminders, AI-drafted escalations, and a weekly receivables report.",
         "intake_fields": [
           {
@@ -654,6 +696,12 @@
             "label": "Email for weekly aged-receivables report",
             "type": "email",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -668,7 +716,7 @@
         "name": "Inbound Call Quality Scorecards & Rep Coaching",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Requires call recording enabled on client phone system.",
-        "checkbox_label": "Add Weekly Inbound Call Scorecards & Rep Coaching",
+        "checkbox_label": "Inbound Call Quality Scorecards & Rep Coaching",
         "customer_outcome": "Know exactly which calls should have booked or upsold and why they didn't—delivers a weekly speaker-labeled scorecard with booking rates, missed upsells, and coaching tips per rep.",
         "intake_fields": [
           {
@@ -681,6 +729,12 @@
             "key": "upsell_checklist",
             "label": "Key booking goals & upsell offers reps should mention",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm permission to use call recordings for coaching and will provide the required notices.",
             "required": true
           }
         ],
@@ -696,7 +750,7 @@
         "name": "Past-Customer Win-Back & Reactivation Campaigns",
         "category": "Content, Social & Omni-Channel Marketing",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add Past-Customer Email Win-Back Campaigns",
+        "checkbox_label": "Past-Customer Win-Back & Reactivation Campaigns",
         "customer_outcome": "Turns dormant customers already sitting in your database into repeat bookings through a 3-email comeback sequence plus two monthly list campaigns.",
         "intake_fields": [
           {
@@ -709,6 +763,12 @@
             "key": "sending_domain",
             "label": "Sending domain for email authentication",
             "type": "text",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm permission to contact the intended recipients and will honour opt-outs.",
             "required": true
           }
         ],
@@ -724,7 +784,7 @@
         "name": "Same-Day Branded Sales Proposal Generator",
         "category": "Lead Capture, Inbox & Speed-to-Close",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add Same-Day Branded Proposal Generator",
+        "checkbox_label": "Same-Day Branded Sales Proposal Generator",
         "customer_outcome": "Generates editable, on-brand slide proposals the same day directly from a quick rep form or sales call recording—eliminating 2 to 3 day design delays so deals close faster.",
         "intake_fields": [
           {
@@ -743,6 +803,12 @@
             "label": "Brand colors, fonts, or link to past winning proposals",
             "type": "textarea",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -757,7 +823,7 @@
         "name": "Fleet GPS Tracking & On Our Way Customer Alerts",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Standard Concierge add-on for field-service fleets.",
-        "checkbox_label": "Add Fleet GPS Tracking & Customer Arrival Alerts",
+        "checkbox_label": "Fleet GPS Tracking & On Our Way Customer Alerts",
         "customer_outcome": "Tracks every vehicle in your fleet, automatically texts customers when their technician is 10 minutes away, and sends an end-of-day AI recap of late arrivals, detours, and long idle stops.",
         "intake_fields": [
           {
@@ -775,6 +841,12 @@
               "In-Vehicle GPS Hardware"
             ],
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm permission to use vehicle location data and contact the recipients.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -789,7 +861,7 @@
         "name": "AI Applicant Scoring & Hiring Shortlist Desk",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add AI Applicant Scoring & Hiring Shortlist Desk",
+        "checkbox_label": "AI Applicant Scoring & Hiring Shortlist Desk",
         "customer_outcome": "Automatically scores incoming job applicants against your checklist and delivers a shortlist of the top 10%—each with a candidate summary and custom interview screening questions.",
         "intake_fields": [
           {
@@ -802,6 +874,12 @@
             "key": "hiring_manager_email",
             "label": "Email to receive top-10% shortlists",
             "type": "email",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm permission to process applicant information and will retain human review of hiring decisions.",
             "required": true
           }
         ],
@@ -817,13 +895,19 @@
         "name": "Staff Time-Leak & Workflow Efficiency Audit",
         "category": "Back-Office, Paperwork & Cash Flow",
         "availability_note": "One-time diagnostic assessment add-on.",
-        "checkbox_label": "Add Staff Time-Leak & Workflow Efficiency Audit",
+        "checkbox_label": "Staff Time-Leak & Workflow Efficiency Audit",
         "customer_outcome": "Privately analyzes where your owner and up to two key staff lose hours each week and delivers a ranked roadmap of the top 5 time sinks plus exact automation fixes.",
         "intake_fields": [
           {
             "key": "participant_emails",
             "label": "Emails of owner and up to 2 staff participating",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm staff have been informed and the proposed monitoring is authorised.",
             "required": true
           }
         ],
@@ -839,7 +923,7 @@
         "name": "Barcode Inventory & Low-Stock Reorder Alerts",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Standard Concierge add-on.",
-        "checkbox_label": "Add Barcode Inventory & Low-Stock Reorder Alerts",
+        "checkbox_label": "Barcode Inventory & Low-Stock Reorder Alerts",
         "customer_outcome": "Replaces stock spreadsheets with one live view of what is in stock, low, and on order—complete with barcode labels, supplier records, and automated reorder alerts before best-sellers run out.",
         "intake_fields": [
           {
@@ -852,6 +936,12 @@
             "key": "reorder_alert_contact",
             "label": "Email/mobile for low-stock alerts",
             "type": "text",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -867,7 +957,7 @@
         "name": "After-Hours AI Security Camera Intrusion Alerts",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Requires existing IP/RTSP cameras and a dedicated local PC.",
-        "checkbox_label": "Add After-Hours AI Security Camera Intrusion Alerts",
+        "checkbox_label": "After-Hours AI Security Camera Intrusion Alerts",
         "customer_outcome": "Connects your existing yard, lot, or job-site cameras to AI person/vehicle detection that texts the owner immediately if anyone enters after hours.",
         "intake_fields": [
           {
@@ -887,6 +977,12 @@
             "label": "Owner mobile number for intrusion alerts",
             "type": "text",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm authority to process footage from the specified cameras and provide required notices.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -901,7 +997,7 @@
         "name": "Private 24/7 Course & Licensing Exam Tutor",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Specialist add-on for training schools and licensing providers.",
-        "checkbox_label": "Add Private 24/7 AI Exam & Course Tutor",
+        "checkbox_label": "Private 24/7 Course & Licensing Exam Tutor",
         "customer_outcome": "Turns your textbooks and study guides into a private 24/7 AI student tutor with practice quizzes and question banks—improving student preparedness and cutting repeat instructor questions.",
         "intake_fields": [
           {
@@ -914,6 +1010,12 @@
             "key": "student_volume",
             "label": "Estimated monthly active students",
             "type": "number",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -929,13 +1031,19 @@
         "name": "Business Sale & M&A Listing Pack Generator",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Specialist add-on for business brokers and M&A advisors.",
-        "checkbox_label": "Add Business Sale & M&A Listing Pack Generator",
+        "checkbox_label": "Business Sale & M&A Listing Pack Generator",
         "customer_outcome": "Gets new business listings to market in days instead of weeks by automatically drafting complete marketing packages, blind teasers, and target buyer lists ready for final broker review.",
         "intake_fields": [
           {
             "key": "annual_listing_volume",
             "label": "Average business listings per year",
             "type": "number",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -951,13 +1059,19 @@
         "name": "Photo-to-3D Printable Replacement Part Modeling",
         "category": "Field Ops, Yard & Specialist Modules",
         "availability_note": "Specialist add-on for non-load-bearing replacement parts only.",
-        "checkbox_label": "Add On-Demand 3D Replacement Part Modeling",
+        "checkbox_label": "Photo-to-3D Printable Replacement Part Modeling",
         "customer_outcome": "Gets downed machinery back in service in days instead of waiting weeks for backordered parts by turning a photo and dimensions of a broken non-load-bearing part into a ready-to-print 3D CAD file.",
         "intake_fields": [
           {
             "key": "non_load_bearing_consent",
             "label": "Confirm modeled parts are non-load-bearing and require client fitment verification",
             "type": "checkbox",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1151,7 +1265,7 @@
         "id": "monthly_search_visibility_scorecard",
         "name": "Monthly Search & Local Visibility Scorecard",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Enable Monthly Search & Local Visibility Scorecard",
+        "checkbox_label": "Monthly Search & Local Visibility Scorecard",
         "customer_outcome": "Know whether you are winning or losing in local search every month via a clear 2-page scorecard covering 30 keyword rankings, Google clicks, backlinks, top 3 competitors, Google Business Profile health, and 3 prioritized fixes.",
         "intake_fields": [
           {
@@ -1161,15 +1275,15 @@
             "required": true
           },
           {
-            "key": "gbp_url",
-            "label": "Google Business Profile link",
-            "type": "url",
-            "required": false
-          },
-          {
             "key": "top_competitors",
             "label": "Top 3 local competitor URLs",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1184,7 +1298,7 @@
         "id": "live_ai_visibility_tracker",
         "name": "Live AI Search Visibility & Citation Tracker",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Enable Live AI Search Visibility & Citation Tracking",
+        "checkbox_label": "Live AI Search Visibility & Citation Tracker",
         "customer_outcome": "Proof of whether ChatGPT, Claude, Perplexity, and Gemini recommend you or your competitors—plus exact monthly steps to close citation gaps and win AI search recommendations.",
         "intake_fields": [
           {
@@ -1204,6 +1318,12 @@
             "label": "Top 3 competitor names to benchmark against",
             "type": "textarea",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -1217,7 +1337,7 @@
         "id": "weekly_competitor_digest",
         "name": "Weekly Competitor Intelligence Digest",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Enable Weekly Competitor Intelligence Digest",
+        "checkbox_label": "Weekly Competitor Intelligence Digest",
         "customer_outcome": "Stay one step ahead of your market with a 5-minute weekly digest flagging every competitor price change, new offer, service launch, and key hire across 20 to 30 tracked rival pages.",
         "intake_fields": [
           {
@@ -1231,6 +1351,12 @@
             "label": "Email for weekly competitor digest",
             "type": "email",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -1242,10 +1368,10 @@
       },
       {
         "id": "post_job_review_booster",
-        "name": "Post-Job Review Booster & Negative Feedback Shield",
+        "name": "Post-Job Feedback and Review Requests",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Enable 5-Star Review Booster & Negative Feedback Shield",
-        "customer_outcome": "Generates more 5-star Google reviews and prevents public 1-star reviews via a 1-question post-job text that routes happy customers straight to Google while privately alerting the owner to unhappy responses, plus a monthly sentiment summary.",
+        "checkbox_label": "Post-Job Feedback and Review Requests",
+        "customer_outcome": "Invite customers to leave honest reviews and flag service issues for follow-up.",
         "intake_fields": [
           {
             "key": "google_review_link",
@@ -1258,20 +1384,25 @@
             "label": "Owner mobile/email for immediate negative feedback alerts",
             "type": "text",
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I confirm permission to contact customers for feedback.",
+            "required": true
           }
         ],
         "setup_steps": [
-          "Build 1-question post-job SMS survey with conditional routing logic.",
-          "Connect job-completion trigger or quick-send dispatch link.",
-          "Schedule monthly customer sentiment report."
+          "Confirm customer permissions and review link.",
+          "Offer the same review link to every recipient and route concerns to the owner."
         ],
-        "smoke_test_verification": "Test both a positive reply (confirming Google Review redirect) and a negative reply (confirming instant private owner alert)."
+        "smoke_test_verification": "Check that positive and negative test responses receive the same review options."
       },
       {
         "id": "uptime_booking_ssl_guard",
         "name": "24/7 Website, Booking & SSL Uptime Guard",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Enable 24/7 Website, Booking & SSL Uptime Guard",
+        "checkbox_label": "24/7 Website, Booking & SSL Uptime Guard",
         "customer_outcome": "Learn your site, checkout, or booking form is down before a single customer or ad dollar is lost—with 24/7 monitoring of uptime, SSL certificates, and domain expiry plus instant SMS alerts and monthly reports.",
         "intake_fields": [
           {
@@ -1284,6 +1415,12 @@
             "key": "outage_alert_mobile",
             "label": "Mobile/email for instant outage alerts",
             "type": "text",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1298,7 +1435,7 @@
         "id": "website_visual_polish_48h",
         "name": "48-Hour Website Visual Polish & Modernization",
         "category": "Search, AI Visibility & Reputation",
-        "checkbox_label": "Add 48-Hour Website Visual Polish & Modernization",
+        "checkbox_label": "48-Hour Website Visual Polish & Modernization",
         "customer_outcome": "Turns a dated or generic website into a high-trust, modern storefront in 48 hours without sacrificing existing SEO structure.",
         "intake_fields": [
           {
@@ -1308,10 +1445,10 @@
             "required": true
           },
           {
-            "key": "brand_style_notes",
-            "label": "Brand colors, logo, or reference sites you like",
-            "type": "textarea",
-            "required": false
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -1325,7 +1462,7 @@
         "id": "social_media_autopilot",
         "name": "Voice-Matched Social Media Autopilot",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Enable Voice-Matched Social Media Autopilot",
+        "checkbox_label": "Voice-Matched Social Media Autopilot",
         "customer_outcome": "Keeps Instagram, Facebook, and LinkedIn active every week without hiring a social media manager—12 to 16 voice-matched posts scheduled monthly from one calendar plus a monthly performance report.",
         "intake_fields": [
           {
@@ -1338,6 +1475,12 @@
             "key": "brand_voice_samples",
             "label": "Links to past posts or notes on your brand tone",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I control these accounts and will approve content before publication.",
             "required": true
           }
         ],
@@ -1352,7 +1495,7 @@
         "id": "automated_listing_video_reels",
         "name": "Automated Property & Catalog Vertical Video Reels",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add Automated Vertical Listing Video Reels",
+        "checkbox_label": "Automated Property & Catalog Vertical Video Reels",
         "customer_outcome": "Generates ready-to-post 30-second vertical Instagram/TikTok reels with captions and music the day each new property or product listing goes live—zero editor delays.",
         "intake_fields": [
           {
@@ -1365,6 +1508,12 @@
             "key": "brand_kit_notes",
             "label": "Brand colors, logo URL, and music/style preference",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1379,7 +1528,7 @@
         "id": "longform_to_social_clips",
         "name": "Long-Form Video to Captioned Social Clips Engine",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add Long-Form Video to Short-Form Clips Engine",
+        "checkbox_label": "Long-Form Video to Captioned Social Clips Engine",
         "customer_outcome": "Turns videos or podcasts you already record into 8 to 10 curated, captioned vertical clips per episode (30 to 40 shorts/month) scheduled across Reels, TikTok, and YouTube Shorts with zero extra recording.",
         "intake_fields": [
           {
@@ -1389,10 +1538,10 @@
             "required": true
           },
           {
-            "key": "caption_style_preference",
-            "label": "Preferred caption style/colors",
-            "type": "text",
-            "required": false
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -1406,7 +1555,7 @@
         "id": "offline_qr_link_attribution",
         "name": "Offline Marketing QR & Link Attribution Tracker",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add Offline Marketing QR & Link Attribution",
+        "checkbox_label": "Offline Marketing QR & Link Attribution Tracker",
         "customer_outcome": "Stop wasting budget on offline channels that do not convert—places unique tracked QR codes and short links on every truck wrap, yard sign, flyer, and mailer with a monthly ROI attribution report.",
         "intake_fields": [
           {
@@ -1419,6 +1568,12 @@
             "key": "destination_url",
             "label": "Target landing page URL for scans/clicks",
             "type": "url",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1433,7 +1588,7 @@
         "id": "daily_buying_intent_monitor",
         "name": "Daily Buying-Intent Social Thread Monitor",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Enable Daily Buying-Intent Social Thread Monitor",
+        "checkbox_label": "Daily Buying-Intent Social Thread Monitor",
         "customer_outcome": "Receive 5 warm leads raising their hand in public every day across Reddit, X, YouTube, and LinkedIn—each with a helpful, voice-matched reply drafted for you plus insights on what buyers dislike about competitors.",
         "intake_fields": [
           {
@@ -1446,6 +1601,12 @@
             "key": "daily_digest_email",
             "label": "Email for daily 5-thread digest",
             "type": "email",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1460,7 +1621,7 @@
         "id": "weekly_branded_audio_briefing",
         "name": "Automated Weekly Branded Audio Briefing / Podcast",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add Weekly Branded Audio Briefing / Podcast",
+        "checkbox_label": "Automated Weekly Branded Audio Briefing / Podcast",
         "customer_outcome": "Turns your newsletters, articles, or industry updates into a polished 10-minute weekly branded podcast you can share with clients or teams without ever recording a word.",
         "intake_fields": [
           {
@@ -1479,6 +1640,12 @@
               "Public Podcast"
             ],
             "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
+            "required": true
           }
         ],
         "setup_steps": [
@@ -1492,7 +1659,7 @@
         "id": "web_app_security_audit",
         "name": "6-Phase Web App & Site Security Audit",
         "category": "Privacy, Security & Executive Control",
-        "checkbox_label": "Add 6-Phase Web App & Site Security Audit",
+        "checkbox_label": "6-Phase Web App & Site Security Audit",
         "customer_outcome": "Finds exposed API keys, open databases, and auth flaws before hackers or customers do—delivered as a plain-English report with exact fixes and optional ongoing release re-checks.",
         "intake_fields": [
           {
@@ -1505,6 +1672,12 @@
             "key": "written_testing_authorization",
             "label": "I am the authorized owner and grant written permission to run a structured security audit",
             "type": "checkbox",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1519,7 +1692,7 @@
         "id": "ecommerce_product_image_sets",
         "name": "E-Commerce Lifestyle & Infographic Product Image Sets",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add 7-Image Product Listing Sets",
+        "checkbox_label": "E-Commerce Lifestyle & Infographic Product Image Sets",
         "customer_outcome": "Turns plain product photos into a 7-image high-converting lifestyle and infographic listing set in 48 hours while preserving your exact product details.",
         "intake_fields": [
           {
@@ -1532,6 +1705,12 @@
             "key": "key_product_features",
             "label": "Top 3 to 5 features/dimensions to call out on infographics",
             "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],
@@ -1546,7 +1725,7 @@
         "id": "multilingual_video_dubbing",
         "name": "Multilingual Creator-Voice Video Dubbing",
         "category": "Content, Social & Omni-Channel Marketing",
-        "checkbox_label": "Add Multilingual Creator-Voice Video Dubbing",
+        "checkbox_label": "Multilingual Creator-Voice Video Dubbing",
         "customer_outcome": "Unlocks a brand-new international audience from videos you have already made by dubbing them into secondary languages (e.g., Spanish) in your own voice with translated captions.",
         "intake_fields": [
           {
@@ -1565,6 +1744,12 @@
             "key": "voice_cloning_consent",
             "label": "I grant explicit written consent to clone my voice solely for dubbing my own videos",
             "type": "checkbox",
+            "required": true
+          },
+          {
+            "key": "setup_consent",
+            "type": "checkbox",
+            "label": "I am authorised to request this service and permit Trendi to process these details for setup review.",
             "required": true
           }
         ],

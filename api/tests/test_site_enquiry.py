@@ -218,8 +218,15 @@ def test_addon_manifest_survives_long_message(fake):
     selection = Selection(catalog_id="concierge_addons", business_type="other_custom",
                           selected_addons=[key], intake_data={key: {
                               "operating_system": "macOS", "client_ai_account_ready": True,
-                              "remote_install_slot": "NZ mornings"}})
-    run(site_enquiry.submit(**good(kind="concierge", message="a"*4000, addons=selection)))
+                              "remote_install_slot": "NZ mornings", "setup_consent": True}})
+    from fastapi.testclient import TestClient
+    payload = dict(kind="concierge", message="a"*4000, name="Example", email="test@example.com",
+                   website="https://example.com", addons=selection.model_dump())
+    client = TestClient(main.app)
+    assert client.post("/api/enquiry", json=payload).status_code == 200
+    payload["addons"]["intake_data"][key]["setup_consent"] = False
+    assert client.post("/api/enquiry", json=payload).status_code == 400
+    assert len(fake.inserts) == 1
     saved = json.loads(fake.inserts[0][4].splitlines()[-1])
     assert saved["privacy_local_mode"]
     assert saved["provisioning_queue"][0]["intake_submitted"]["remote_install_slot"] == "NZ mornings"

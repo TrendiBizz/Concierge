@@ -100,6 +100,10 @@
     "added": false
   },
   {
+    "file": "concierge/add-ons.html",
+    "added": true
+  },
+  {
     "file": "contact.html",
     "added": false
   },
@@ -262,6 +266,10 @@
   {
     "file": "seo.html",
     "added": false
+  },
+  {
+    "file": "seo/add-ons.html",
+    "added": true
   },
   {
     "file": "smith-ai-alternative.html",

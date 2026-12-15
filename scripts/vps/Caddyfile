@@ -43,7 +43,7 @@
     # The website's enquiry forms post to the API; everything else on the apex is the static site.
     @enquiry {
         host trendibizz.com
-        path /api/enquiry /api/checkout-intent
+        path /api/enquiry /api/checkout-intent /api/onboarding/catalog/seo /api/onboarding/catalog/concierge /api/onboarding/addons
     }
     handle @enquiry {
         reverse_proxy api:8000 {

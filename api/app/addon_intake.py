@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, Validat
 
 from . import owner_auth
 
-router = APIRouter(prefix="/api/onboarding")
+router = APIRouter()
 catalogs = {c["catalog_id"]: c for c in json.loads(
     Path(__file__).with_name("data").joinpath("addons.json").read_text(encoding="utf8"))}
 
@@ -28,7 +28,17 @@ class Preview(Selection):
     client_email: str = Field(max_length=320)
 
 
-@router.get("/catalog/{kind}")
+@router.get("/api/onboarding/catalog/concierge")
+def concierge_catalog():
+    return catalog("concierge")
+
+
+@router.get("/api/onboarding/catalog/seo")
+def seo_catalog():
+    return catalog("seo")
+
+
+
 def catalog(kind: str):
     c = catalogs.get(kind.removesuffix("_addons") + "_addons")
     if not c:
@@ -39,6 +49,8 @@ def catalog(kind: str):
 
 def valid(field, value):
     t = field["type"]
+    if isinstance(value, str) and (not value.strip() or len(value) > 600):
+        return False
     if value is None or value == "":
         return not field["required"]
     if t == "checkbox":
@@ -99,7 +111,7 @@ def build(s, kind, name, email):
                                        all_smoke_tests_passed=False, welcome_pack_sent=False))
 
 
-@router.post("/addons")
+@router.post("/api/onboarding/addons")
 def preview(body: Preview):
     return {"ok": True, "manifest": build(body, body.catalog_id.removesuffix("_addons"),
                                           body.client_name, body.client_email)}

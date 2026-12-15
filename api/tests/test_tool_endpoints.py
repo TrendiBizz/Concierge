@@ -69,7 +69,12 @@ def test_endpoints_cover_every_tool_the_pages_call():
     spec = importlib.util.spec_from_file_location("c", ROOT / "scripts" / "verify" / "check_page_api_contract.py")
     contract = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contract)
-    tools = {p for p in contract.page_calls(ROOT) if p not in ("/api/enquiry", "/api/checkout-intent")}  # form posts store a row; not read-only tools
+    paths = set(contract.page_calls(ROOT))
+    # The onboarding catalogue has its own full response and consent tests in test_addon_intake.
+    catalogs = {"/api/onboarding/catalog/concierge", "/api/onboarding/catalog/seo"}
+    assert catalogs <= paths
+    assert catalogs <= set(contract.api_routes(ROOT))
+    tools = paths - catalogs - {"/api/enquiry", "/api/checkout-intent"}
     assert tools == names, "a page calls a tool endpoint that tool_endpoints.py does not smoke-test (or the reverse)"
     assert called == set()
 
