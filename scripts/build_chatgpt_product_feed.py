@@ -37,7 +37,7 @@ REQUIRED = COLUMNS[:9]
 AVAILABILITY = {"in_stock", "out_of_stock", "pre_order", "backorder", "unknown"}
 
 CONCIERGE_CORE = (
-    "Concierge is an AI receptionist for small business. It answers from your own website and "
+    "Concierge is an AI receptionist for business. It answers from your own website and "
     "business information, captures contact details and records every enquiry in a built-in CRM. "
     "It includes agreed appointment times, booking records and follow-up tasks, new-enquiry alerts "
     "to the email and phone you nominate, website chat added with one line of code, and a private "
