@@ -254,7 +254,7 @@
     // Drag down from the handle or anywhere the content is scrolled to the top.
     var y0 = null, t0 = 0, dy = 0;
     dlg.addEventListener("pointerdown", function (e) {
-      if (e.target === dlg || body.scrollTop > 0) return;
+      if (e.target === dlg || body.scrollTop > 0 || e.target.closest("a,button,input,select,textarea")) return;
       y0 = e.clientY; t0 = Date.now(); dy = 0; dlg.classList.add("tui-dragging");
       // Capture, so the release still arrives when the finger or mouse ends up off the sheet or the screen.
       if (dlg.setPointerCapture) dlg.setPointerCapture(e.pointerId);

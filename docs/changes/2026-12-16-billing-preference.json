@@ -1,0 +1,7 @@
+{
+  "change":"Linked yearly billing copy to a selectable plan preference in setup.",
+  "customer_effect":"Customers can indicate yearly billing without a separate email.",
+  "verification":"Chrome verified yearly query preselection. No payment attempted.",
+  "offer_decision":"Preference only. Pricing and payment still require confirmation.",
+  "addon_ids":[]
+}

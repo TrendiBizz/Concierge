@@ -1,0 +1,7 @@
+{
+  "change":"Added a five-measure local target dashboard on selection, updated catalogue labels and added selected item summaries. Manual figures are excluded from form submission and session storage.",
+  "customer_effect":"Customers can enter figures and compare targets immediately. Connected reporting and delivery remain subject to authorised setup.",
+  "verification":"Local Chrome tested 120% target, removal and re-selection, and 22 Concierge and 15 SEO IDs transferred to form state. Five intake tests passed.",
+  "offer_decision":"Manual use included with selection. No paid or connected services activated.",
+  "addon_ids":["executive_kpi_dashboard"]
+}

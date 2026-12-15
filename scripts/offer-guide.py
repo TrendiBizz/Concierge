@@ -30,6 +30,8 @@ def whats_new(product, months):
             html.append(f'<li><strong>{escape(title)}</strong><p>{escape(body)}</p></li>')
         html.append('</ul></details>' if index else '</ul>')
     html.append('<a class="refresh-text-link" href="#add-ons">Compare add-ons ↓</a></div></section>')
+    other, label = ('seo', 'SEO') if product == 'concierge' else ('concierge', 'Concierge')
+    html.insert(-1, f'<p><a href="/{other}#whats-new">See what’s new in {label}</a></p>')
     return html
 
 news = json.loads(Path('docs/public-updates.json').read_text())

@@ -24,7 +24,7 @@
   const selected = new Set(c.addons.filter(a => saved?.ids?.includes(a.id)).map(a => a.id));
   const answers = {};
   if (form) el(root, 'h2', kind === 'concierge' ? '2. Choose optional add-ons' : c.product_line + ' add-ons');
-  el(root, 'p', 'Optional requests for review. We’ll confirm feasibility and pricing before setup. No automatic charges or activation.');
+  el(root, 'p', 'Tick an add-on to include it in setup. We’ll confirm pricing and any required connections before activation. Ticking a box never charges you.');
   if (form) el(root, 'p', 'Details go to Trendi, including for local installations. Leave out passwords, access keys and personal customer records.');
   const type = el(el(root, 'label', 'Business type'), 'select');
   type.add(new Option('Other / custom selection', 'other_custom'));
@@ -36,6 +36,44 @@
   query.type = 'search';
   const count = el(root, 'p');
   count.setAttribute('aria-live','polite');
+  const summary = el(root,'ul');
+  const dashboardId = 'executive_kpi_dashboard';
+  const panel = el(root,'section');
+  panel.hidden = true;
+  function dashboard() {
+    if (panel.childElementCount) return;
+    el(panel,'h3','Executive KPI Visual Dashboard');
+    el(panel,'p','Enter your own figures. These stay on this page and are cleared when you leave or untick. Connected reports and emails require separate setup.');
+    const grid = el(panel,'div');
+    grid.className = 'kpi-grid';
+    for (const metric of ['Sales','Enquiries','Bookings','Invoices paid','Repeat customers']) {
+      const card = el(grid,'article');
+      function field(label, type, value) {
+        const input = el(el(card,'label',label),'input');
+        input.type = type;
+        input.value = value;
+        input.autocomplete = 'off';
+        input.setAttribute('form','local-kpi-only');
+        if (type === 'number') input.step = 'any';
+        return input;
+      }
+      field('Measure','text',metric);
+      const actual = field('Actual','number','');
+      const target = field('Target','number','');
+      const bar = el(card,'progress');
+      bar.max = 100;
+      bar.value = 0;
+      bar.setAttribute('aria-label','Percentage of target');
+      const result = el(card,'p','Enter a figure and a positive target.');
+      result.setAttribute('aria-live','polite');
+      actual.oninput = target.oninput = () => {
+        const pct = actual.valueAsNumber / target.valueAsNumber * 100;
+        const valid = target.valueAsNumber > 0 && Number.isFinite(pct);
+        bar.value = valid ? Math.min(100,Math.max(0,pct)) : 0;
+        result.textContent = valid ? Number(pct.toFixed(1)) + '% of target' : 'Enter a figure and a positive target.';
+      };
+    }
+  }
   const list = el(root, 'div');
   list.className = 'addon-list';
   const drawer = el(root,'details');
@@ -47,6 +85,11 @@
   function update() {
     const ids = [...selected];
     count.textContent = ids.length + ' selected';
+    summary.replaceChildren();
+    for (const a of c.addons) if (selected.has(a.id)) el(summary,'li',a.name);
+    panel.hidden = !selected.has(dashboardId);
+    if (panel.hidden) panel.replaceChildren();
+    else dashboard();
     try { sessionStorage.setItem(key, JSON.stringify({ids, type:type.value})); } catch {}
     if (next) next.href = kind === 'seo' ? '/seo#addon-review' : '/concierge-start#setup';
     if (form) form.addonSelection = ids.length ? {
@@ -68,6 +111,7 @@
       const label = el(card,'label');
       const box = el(label,'input');
       box.type = 'checkbox';
+      box.dataset.addonId = a.id;
       box.checked = selected.has(a.id);
       label.append(a.name);
       el(card,'p',a.customer_outcome);
@@ -93,6 +137,8 @@
       box.onchange = () => {
         if (box.checked) selected.add(a.id); else selected.delete(a.id);
         show(); update();
+        if (box.checked && a.id === dashboardId) panel.scrollIntoView({block:'center'});
+
       };
       show();
     }

@@ -374,11 +374,11 @@
       },
       {
         "id": "executive_kpi_dashboard",
-        "name": "Executive KPI Visual Dashboard (Available on Request)",
+        "name": "Executive KPI Visual Dashboard",
         "category": "Privacy, Security & Executive Control",
-        "availability_note": "Available on request for any Concierge client needing visual executive reporting beyond text-based summaries.",
-        "checkbox_label": "Executive KPI Visual Dashboard (Available on Request)",
-        "customer_outcome": "Run your business on live numbers instead of gut feel—unites accounting, CRM, and ad accounts into one visual dashboard of your 5 to 10 core KPIs plus an automated Monday morning summary email.",
+        "availability_note": "Select to open a manual dashboard immediately. Account connections require authorisation.",
+        "checkbox_label": "Executive KPI Visual Dashboard",
+        "customer_outcome": "Tick to compare five figures with your targets here. For connected reporting and Monday summaries, complete setup and authorise your data sources.",
         "intake_fields": [
           {
             "key": "data_sources",

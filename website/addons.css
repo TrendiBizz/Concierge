@@ -16,3 +16,5 @@
 .walkthrough .tour-mode{display:block;margin:.75rem auto;padding:.55rem 1rem;border:1px solid currentColor;border-radius:.5rem;color:inherit;background:transparent;cursor:pointer;font:inherit}
 .walkthrough .tour-mode:focus-visible{outline:3px solid #75d4ff;outline-offset:3px}
 .walkthrough:has(.tour-mode) .walkthrough-step-name{white-space:normal;overflow-wrap:anywhere}
+[data-addons] .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;margin-bottom:1rem}
+[data-addons] .kpi-grid progress{width:100%;accent-color:var(--btn)}

@@ -46,7 +46,7 @@ window.TRENDI = {
     }
   ],
 
-  // Concierge monthly plan (USD 199/month, 3-month minimum). Yearly billing available on request.
+  // Concierge monthly plan (USD 199/month, 3-month minimum). Yearly billing preference is captured during setup.
   // checkout: false routes buttons back to /concierge-start without removing the checkout link.
   concierge: {
     checkout: true,

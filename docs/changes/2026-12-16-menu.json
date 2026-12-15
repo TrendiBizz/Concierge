@@ -1,0 +1,7 @@
+{
+  "change":"Added What’s New after Concierge in shared headers, cross-linked product updates and stopped mobile drag capture on interactive elements. Clarified the checklist wording for obtaining logs.",
+  "customer_effect":"Visitors can reach product updates from the main menu on desktop and mobile.",
+  "verification":"Chrome navigation at 390, 1200 and 1440 pixels. The previous mobile handler failed the link check. Checked all 86 shared headers.",
+  "offer_decision":"Included site navigation improvement.",
+  "addon_ids":[]
+}
