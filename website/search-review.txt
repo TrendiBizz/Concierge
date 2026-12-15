@@ -24,7 +24,8 @@ user estimates. Illustrations do not predict revenue. Compare /concierge,
  /ai-answering-service and /after-hours-answering for product scope,
 phone setup and out-of-hours handover. Optional services require setup.
 Explore /concierge/add-ons and /seo/add-ons. Selection does not charge a card.
-The robots checker tests rules. It cannot confirm Google indexing or AI use.
+Use /seo#search-workbench to review the eight interactive tools. Test the
+provided examples and confirm no form is sent. The robots checker tests rules. It cannot confirm Google indexing or AI use.
 
 What requires authorised evidence
 Search Console property totals use complete 28-day windows with a four-day

@@ -1,0 +1,50 @@
+# Trendi search review and release register
+
+Effective 16 December 2026. Product owner Jo. The public protocol is at https://trendibizz.com/search-review.txt with check definitions at https://trendibizz.com/search-review.json. Public reviewers can test web behaviour without access to accounts. Never publish private measurements, internal logs or customer details as website assets. This register supersedes the older measurement instructions where they differ.
+
+## Operating evidence
+
+The daily Mac job com.trendi.search-evidence runs at 08:20 local time while the user session is available. Retain the existing discovery and alert jobs. The entry point is scripts/seo/search_agent/cycle.py. Install with scripts/seo/search_agent/install.py from this dedicated worktree. It uses the existing SEO Python environment, Rust compiler, local Chrome, existing Playwright installation, Search Console read access and the existing server connection for fixed, read-only aggregate reports. A failed job is visible in heartbeat.json and launchctl. If the heartbeat is old, label evidence stale and examine job-error.log. A sleeping or offline Mac may delay collection. Do not point a scheduled job at unreviewed code.
+
+Private evidence on Jo's Mac lives under ~/OpenBot/Shared/trendi-seo/review. Open index.html for page, keyword and market performance, actions, index verdicts, paid invoices and job results. Open market.html for the December Treg sample. latest.json, dated JSON snapshots, market.json, aggregates.json, decisions.json, decisions.md and period review drafts support authorised AI review. Daily runs do not make paid calls. Keep the private files outside the public site.
+
+## Measurement contract
+
+- Use final Search Console web property totals and a four-day buffer. On 16 December the 15 November–12 December period had 1,212 impressions and 2 clicks, versus 298 and 0 in the prior 28 days. Report CTR as clicks divided by impressions. Query and URL rows are diagnostic and subject to privacy filtering and row limits. Never treat missing rows as rank zero.
+- Compare visible terms in Rust. Keep brand, buyer intent, market and device distinct. The panel in panel.py maps 100 terms to existing destinations. A proposed mapping is a test hypothesis. Never bulk-generate landing pages from it.
+- Report index discovery, coverage, canonical and last crawl separately. The old cost URL redirects to the indexed destination. Four priority pages were discovered but unindexed on 16 December. Review again after Google crawls. No resubmission routine promises indexing.
+- Rank opportunities out of 100 using commercial fit 25, impressions 20, position 15, sampled competitor weakness 15, conversion evidence 15 and readiness 10. Show coverage. Conversion evidence is unassigned until traffic and goal counts have aligned time windows. A missing component earns no points. The first two briefs are review candidates only.
+- Enquiries use the first allowed path and channel per browser tab. Stored, non-spam enquiries, contacted leads, resolved requests, verified trials and paid invoices are distinct. A contacted or resolved request is not proof of qualification. Paid revenue is gross by currency, linked to the earliest verified trial for a tenant when possible. Privacy settings, new tabs and unlinked invoices can lose attribution. Unknown means unknown.
+- Review AI Mode buyer prompts and ordinary search AI Overviews separately from ungrounded model tests. A mention, a verified source URL and attributed business are different events. Compare repeat panels with the same provider, location, prompt and language. Review citation accuracy and potential name collisions by hand.
+
+## Work register
+
+| Area | Operating state and acceptance test |
+|---|---|
+| Measurement | Re-run a day twice and verify one row in the private scorecard. Retain historical reports unchanged. Check property, date and country totals. |
+| Market monitoring | Four countries, 100 proposed terms, ten competitor domains, domain samples, related questions and 25 AI Mode prompts. Separate first page and extended search panels. Verify actual result depth, error rates and reservations before interpreting gaps. No recurring Treg authorisation. |
+| Cost and intent | Release 58eb42eb. Compare the price page with the old redirected URL recorded separately. Check volume, CTR, useful calculator interactions and accepted enquiries. |
+| Answering and booking | Inspect phone answering and after-hours pages for unique purpose. Review example handover, business-specific controls and trade language before publishing new variants. |
+| Industry coverage | Keep existing industry pages and all 15 catalogue business types. Prioritise distinct trade and professional workflows evidenced by demand. Require three independent enquiries or threads, or twenty GSC impressions without a matching destination, plus verified capabilities. Never imply unsupported practice integrations. |
+| Free tools | Validate missed calls, ROI, quote comparison and structured data separately. The SEO workbench provides eight additional browser exercises. User-provided data and simulations are labelled. Do not present them as live Google or AI provider reports. |
+| Authority | Check overlapping referring domains for topical relevance, editorial integrity and genuine audience. Review existing original crawler research, calculator methodology, product video and accessibility story for useful citations. No paid links, automatic emails, submissions or public posting. |
+| Conversion and revenue | Confirm source on accepted enquiries and verified activations, reconcile invoice totals by currency. Qualified lead status and refunds need explicit CRM definitions before reporting net ROI. |
+| Experiments | Review actions on 30 Dec 2026, 13 Jan, 10 Feb and 10 Mar 2027. Review changes on a matched query and URL cohort. Check for concurrent releases, seasonality, algorithm changes and indexing delay. Low volume extends observation. Never remove a page automatically. |
+| Dashboard | Internal local dashboard only. Before moving private reports to Studio, establish platform-operator access distinct from customer owner access, test cross-tenant denial, add a private aggregate ingestion route and test revocation. No customer receives another account's reporting. |
+| Customer offering | Monitor, competitor intelligence, keyword discovery, AI visibility, search-to-sales, content revisions, indexing, authority, health reports, experiments, benchmarks and conversion analysis are pilot capabilities. Map to existing SEO add-ons before pricing. Require customer consent, data isolation, delivery tests and a verified case study for any claim about results. |
+
+## Cadence and decision rules
+
+Daily runs read public checks, authorised aggregates and the current market snapshot. Each Monday review the existing opportunity report and two candidate improvements. Monthly review referral opportunities, highest-value gaps, cost per usable result, account authorisation and the incomplete cells. Quarterly reconcile service revenue and study which industries support additional investment. The first run of each period records a draft for human review.
+
+At day 14 inspect crawl and rendering. At days 28, 56 and 84 compare like periods. If impressions are sparse extend observation. Investigate regressions before rolling back. Keep stable top-three pages under observation. Positions 4–10 warrant snippet review, 11–20 stronger evidence and internal links, 21–40 intent comparison, deeper positions discovery and differentiation. Never infer a ranking gain from passing release checks.
+
+Provisional 30/90-day targets are 2,000/5,000 property impressions, 10/50 clicks, 0.5%/1% CTR, 2/10 top-ten placements on the original 52-cell sample, 90%/100% priority canonical coverage and 95%/98% AI answer completion. Treat these as planning targets. Do not change the cohort when comparing results. Expanding to 250 terms requires a cost and reliability review.
+
+## Cost and approval
+
+Automatic top-ups were disabled before the approved US$3.50 pilot. Research uses the shared locked reservations.jsonl ledger. Each name is reserved before a request, including errors. The ledger records pessimistic ceilings. Reconcile against the Treg wallet and per-call receipts. No automated replenishment. Do not reset the ledger, schedule paid calls, duplicate provider runs or expand beyond the pilot. Future weekly ranking, supplier refresh and multi-engine checks require a new explicit allowance.
+
+## Independent verification
+
+Run scripts/seo/search_agent/test_review.py, the Rust tests in compare.rs, the site SEO and link audits, editorial gates and API suite. Run public_review.py against production and browser.cjs with local Chrome and Playwright. The HTTP result excludes browser checks. Report attempted and passed counts separately and attach timestamps. Deployment records belong in changes.csv and docs/changes/. Use only the repository release and parity scripts.

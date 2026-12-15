@@ -1,0 +1,8 @@
+#search-workbench{max-width:54rem;margin:2rem auto}
+#search-workbench details{padding:1rem 0;border-bottom:1px solid currentColor}
+#search-workbench summary{cursor:pointer;font-weight:650}
+#search-workbench label{display:block;margin:.85rem 0}
+#search-workbench input:not([type=checkbox]),#search-workbench textarea,#search-workbench select{display:block;width:100%;max-width:31rem;box-sizing:border-box;margin-top:.3rem;padding:.7rem;font:inherit;border:1px solid #768592;border-radius:.45rem;color:CanvasText;background:Canvas}
+#search-workbench textarea{min-height:9rem}
+#search-workbench input[type=checkbox]{float:left;margin:.35rem .65rem .3rem 0;width:1.1rem;height:1.1rem}
+#search-workbench output{display:block;padding:1rem;font-weight:600;line-height:1.6;background:rgba(80,150,170,.12);border-radius:.5rem;overflow-wrap:anywhere}

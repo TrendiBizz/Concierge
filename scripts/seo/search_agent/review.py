@@ -81,6 +81,14 @@ def run():
     <small>TRENDI / INTERNAL ONLY</small><h1>Organic search review</h1>"""
     report+=f"Run {TODAY} · 28 days ending {results['end']} · compared with preceding 28 days"
     report+=table('Google Search Console','Period|Impressions|Clicks|CTR|Position',[[label,d['impr'],d['clicks'],f"{100*d['clicks']/d['impr']:.2f}%" if d['impr'] else 'Unknown',round(d['pos'],2)] for label,d in [('Current',now),('Previous',prev)]])
+    report+='<p><a href="market.html">Treg market research</a> · <a href="#outcomes">Outcomes and job status</a> · <a href="https://trendibizz.com/search-review.txt">Public method</a></p>'
+    records=[]
+    for i,period in enumerate(['current','previous']):
+        for row in simplify(data[str(i)+'query']):
+            if any('\t' in str(v) or '\n' in str(v) for v in row):continue
+            records.append('\t'.join([period]+list(map(str,row))))
+    comparison=subprocess.run([str(OUT/'compare')],input='\n'.join(reversed(records)),text=True,capture_output=True,check=True)
+    report+=table('Query movement · positive is better','Query|Impressions|Clicks|Position|Gain|Action',[row.split('\t') for row in comparison.stdout.splitlines()])
     report+=table('Index inspection','URL|Google status|Canonical|Crawl',indexed)
     report+=table('Next two reviews','Page|Query|Action|Impressions|Position|State',plans)
     report+=table('Priority by evidence','Points|Coverage %|Query|Destination|Impressions|Position|Clicks|Reported URL',candidates[:30])

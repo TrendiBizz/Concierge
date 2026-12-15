@@ -20,3 +20,5 @@ One loop, run weekly. Pages are built from evidence of demand, linked into the s
 
 ## Scorecard (one line each week)
 New pages shipped, pages improved, backlog rows added, fresh-question replies drafted, replies that had a Trendi link, GSC impressions and clicks (monthly).
+
+The current measuring procedure, baseline, evidence boundaries and review dates are in [SEO_REVIEW.md](SEO_REVIEW.md).

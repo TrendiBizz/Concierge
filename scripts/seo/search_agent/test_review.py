@@ -3,6 +3,11 @@ from pathlib import Path
 import measure,panel,pilot,depth
 
 class Tests(unittest.TestCase):
+    def test_review_rules(self):
+        from decisions import evaluate
+        self.assertIn('Sparse',evaluate(90,0,0,0,0,None,None))
+        self.assertIn('Investigate',evaluate(60,60,90,1,5,32,10))
+        self.assertIn('Observe',evaluate(1,120,80,20,0,3,10))
     def test_repeat(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'r.csv'

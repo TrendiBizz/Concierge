@@ -28,7 +28,7 @@ def call(job):
         if len(rows)%20==0 or not hasattr(call,"wallet"):
             call.wallet=json.loads(subprocess.check_output(['treg','--json','balance'],timeout=25))
         wallet=call.wallet
-        if wallet['org_id']!=169323 or wallet['balance_micro']-cap-total<5500000: raise RuntimeError('credit floor')
+        if wallet['org_id']!=169323 or min(wallet['balance_micro']-cap-500000,9672817-total-cap)<5500000: raise RuntimeError('credit floor')
         with ledger.open('a') as log:
             log.write(json.dumps(dict(name=name,cap=cap,provider=provider,body=body))+'\n')
             log.flush();os.fsync(log.fileno())

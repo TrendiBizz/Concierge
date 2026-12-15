@@ -1,0 +1,7 @@
+{
+  "change": "Add budget-sharing first-page recovery, AI Mode buyer panel and private receipt processing.",
+  "customer_effect": "Market research only. No customer activation.",
+  "verification": "Checked AI panel completeness, errors, reserve ceilings and parsed provider results.",
+  "offer_decision": "Internal pilot",
+  "addon_ids": []
+}
