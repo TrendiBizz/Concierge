@@ -74,3 +74,22 @@ def test_walkthrough_accessibility_wording_and_bell_icon():
         assert not re.search(r"<aside[^>]*class=\"walkthrough\"[^>]*>.*?style=", html), (
             f"{page_name} walkthrough must not use inline style attributes (CSP style-src 'self')"
         )
+
+
+def test_assisted_setup_matches_studio_and_preserves_feature_tour():
+    import json
+    js = (WEBSITE / "refresh.js").read_text()
+    guide = json.JSONDecoder().raw_decode(js.split("var onboarding = ", 1)[1])[0]
+    labels = [row[0] for row in guide]
+    assert labels == ["Business", "Add-ons", "Request", "Scope", "Invite", "Website",
+                      "Review", "Launch", "Install", "Verify", "Channels"]
+    page = (WEBSITE / "concierge.html").read_text()
+    assert re.findall(r'class="walkthrough-step-name">([^<]+)', page) == labels
+    assert 'data-tour-mode' in page and 'Explore features' in page
+    assert 'href="/concierge/add-ons"' in page
+    assert 'href="/concierge-start"' in page
+    studio = (WEBSITE.parent / "web/portal/src/OnboardingHub.tsx").read_text()
+    for action in ("Quick Setup", "Save & Launch Concierge", "Verify widget on my site"):
+        assert action in studio and action in str(guide)
+    form = (WEBSITE / "concierge-start.html").read_text()
+    assert form.index('name="website"') < form.index('id="addon-review"') < form.index('type="submit"')

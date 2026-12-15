@@ -108,6 +108,90 @@
 
   var n = Math.min(all.length, Number(demo.getAttribute('data-steps')) || 10);
   var stages = all.slice(0, n);
+  var featureStages = stages;
+  var mode = demo.querySelector('[data-tour-mode]');
+  var onboarding = [
+  [
+    "Business",
+    "Tell us about your business",
+    "Enter your website, business name and contact email.",
+    "Tell us which enquiries or bookings you want help with.",
+    "Setup request"
+  ],
+  [
+    "Add-ons",
+    "Choose optional add-ons",
+    "Select your business type and the services you need.",
+    "Open the full catalogue for more options, or continue without extras.",
+    "Your selection"
+  ],
+  [
+    "Request",
+    "Send your setup request",
+    "Complete the fields and permissions for each selected add-on.",
+    "Check your details and send the request. This does not activate paid services.",
+    "Request for review"
+  ],
+  [
+    "Scope",
+    "Agree the work and price",
+    "Review what Trendi can support, the cost and any accounts needed.",
+    "Confirm the scope before setup begins. You can change your selection here.",
+    "Agreed scope"
+  ],
+  [
+    "Invite",
+    "Sign in to Studio",
+    "Use your private invitation to open Quick Setup.",
+    "Existing customers can sign in directly. Keep passwords out of the enquiry form.",
+    "Private access"
+  ],
+  [
+    "Website",
+    "Configure from your website",
+    "Enter your website in Quick Setup and choose Auto-configure.",
+    "Check the imported information. If the site blocks access, ask Trendi to help.",
+    "Website information"
+  ],
+  [
+    "Review",
+    "Check details and test answers",
+    "Confirm your business name, alert email and optional mobile.",
+    "Review hours and services. Try common questions and correct any missing answers.",
+    "Ready for review"
+  ],
+  [
+    "Launch",
+    "Save and launch Concierge",
+    "Select Save & Launch Concierge when the answers are ready.",
+    "Resolve any missing information first. Launching does not install the website widget.",
+    "Studio launch"
+  ],
+  [
+    "Install",
+    "Put chat on your website",
+    "Request installation from Trendi or use the manual instructions.",
+    "If you have no website yet, you can share the hosted chat link instead.",
+    "Website installation"
+  ],
+  [
+    "Verify",
+    "Verify the live widget",
+    "Choose Verify widget on my site after installation.",
+    "Open the public page and test a conversation and handover. Resolve any failed checks.",
+    "Live website check"
+  ],
+  [
+    "Channels",
+    "Activate optional services",
+    "Connect only the accounts and channels you approve.",
+    "Check permissions and test each requested add-on or channel before enabling it.",
+    "Optional activation"
+  ]
+].map(function (item) {
+    return [item[1], item[2], item[3], item[4], item[0], 'Your next step', 'What to expect'];
+  });
+  if (mode) stages = onboarding;
   var rail = demo.querySelector('.walkthrough-steps');
   var scene = demo.querySelector('.walkthrough-scene');
   var launch = demo.querySelector('.walkthrough-launch');
@@ -164,7 +248,7 @@
     if (roleOut) roleOut.textContent = s[6];
     scene.querySelector('.walkthrough-question').textContent = s[1];
     scene.querySelector('.walkthrough-answer').textContent = s[2];
-    scene.querySelector('.walkthrough-result').textContent = '✓ ' + s[3];
+    scene.querySelector('.walkthrough-result').textContent = stages === onboarding ? (step + 1 < n ? 'Next · ' + stages[step + 1][0] : 'End of setup guide') : '✓ ' + s[3];
     if (counter) counter.textContent = pad(step + 1) + ' / ' + pad(n);
     if (progressFill) progressFill.style.setProperty('--wt-progress', pct + '%');
     if (progressTrack) {
@@ -202,9 +286,14 @@
     toggle.textContent = on ? 'Ⅱ Pause walkthrough' : '▶ Resume walkthrough';
     if (on) {
       timer = setInterval(function () {
+        if (mode && step === n - 1) {
+          play(false);
+          toggle.textContent = '▶ Replay walkthrough';
+          return;
+        }
         step = (step + 1) % n;
         render();
-      }, 4500);
+      }, mode ? 7500 : 4500);
     }
   }
 
@@ -215,6 +304,21 @@
     if (focusTab && tabs[step]) tabs[step].focus();
   }
 
+  if (mode) {
+    mode.addEventListener('click', function () {
+      var setup = stages !== onboarding;
+      stages = setup ? onboarding : featureStages;
+      mode.textContent = setup ? 'Explore features' : 'View setup guide';
+      demo.querySelector('.walkthrough-top strong').textContent = setup ? 'How to set up Concierge' : 'See Concierge in action';
+      demo.querySelector('.walkthrough-top small').textContent = setup ? 'From request to verified chat' : 'Examples of everyday tasks';
+      demo.querySelector('h2').textContent = demo.querySelector('.walkthrough-top strong').textContent;
+      tabs.forEach(function (tab, i) {
+        tab.querySelector('.walkthrough-step-name').textContent = stages[i][4];
+      });
+      goTo(0, false);
+      toggle.textContent = '▶ Play walkthrough';
+    });
+  }
   if (launch) {
     launch.addEventListener('click', function () {
       if (reducedMotion) {
@@ -227,6 +331,7 @@
   }
 
   toggle.addEventListener('click', function () {
+    if (mode && !playing && step === n - 1) { step = 0; render(); }
     play(!playing);
   });
 

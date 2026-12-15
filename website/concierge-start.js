@@ -64,7 +64,7 @@
     }).then(function (res) {
       if (res.ok) {
         if (button) button.disabled = false;
-        status.textContent = "Thanks — we have your request. We will reply to " + values.get("email").trim() + " within one business day.";
+        status.textContent = "Thanks — we have your request. We will reply to " + values.get("email").trim() + " within one business day to confirm scope, pricing and next steps. Your request is awaiting review.";
         form.reset();
         return;
       }

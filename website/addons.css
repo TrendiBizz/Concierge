@@ -12,3 +12,7 @@
 [data-addons] details{margin:1rem 0;border-block:1px solid currentColor}
 [data-addons] article:has(input:checked){border-width:2px}
 [data-addons] a.btn{margin-top:1rem}
+
+.walkthrough .tour-mode{display:block;margin:.75rem auto;padding:.55rem 1rem;border:1px solid currentColor;border-radius:.5rem;color:inherit;background:transparent;cursor:pointer;font:inherit}
+.walkthrough .tour-mode:focus-visible{outline:3px solid #75d4ff;outline-offset:3px}
+.walkthrough:has(.tour-mode) .walkthrough-step-name{white-space:normal;overflow-wrap:anywhere}

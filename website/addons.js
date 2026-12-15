@@ -23,7 +23,7 @@
   try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
   const selected = new Set(c.addons.filter(a => saved?.ids?.includes(a.id)).map(a => a.id));
   const answers = {};
-  if (form) el(root, 'h2', c.product_line + ' add-ons');
+  if (form) el(root, 'h2', kind === 'concierge' ? '2. Choose optional add-ons' : c.product_line + ' add-ons');
   el(root, 'p', 'Optional requests for review. We’ll confirm feasibility and pricing before setup. No automatic charges or activation.');
   if (form) el(root, 'p', 'Details go to Trendi, including for local installations. Leave out passwords, access keys and personal customer records.');
   const type = el(el(root, 'label', 'Business type'), 'select');
@@ -42,13 +42,13 @@
   el(drawer,'summary','Browse all additional add-ons');
   const more = el(drawer,'div');
   more.className = 'addon-list';
-  const next = form ? null : el(root,'a','Review my selection');
+  const next = form ? null : el(root,'a',kind === 'concierge' ? 'Continue to setup request' : 'Continue to SEO enquiry');
   if (next) next.className = 'btn';
   function update() {
     const ids = [...selected];
     count.textContent = ids.length + ' selected';
     try { sessionStorage.setItem(key, JSON.stringify({ids, type:type.value})); } catch {}
-    if (next) next.href = kind === 'seo' ? '/seo#addon-review' : '/concierge-start#addon-review';
+    if (next) next.href = kind === 'seo' ? '/seo#addon-review' : '/concierge-start#setup';
     if (form) form.addonSelection = ids.length ? {
       catalog_id:c.catalog_id, business_type:type.value, selected_addons:ids,
       intake_data:Object.fromEntries(ids.map(id => [id, answers[id] || {}]))
