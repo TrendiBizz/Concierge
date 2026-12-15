@@ -29,7 +29,10 @@ from .. import (
 from ..security import html_with_script_nonce
 
 log = logging.getLogger("concierge")
+from .. import addon_intake as addon_api
+
 router = APIRouter()
+router.include_router(addon_api.router)
 
 
 def _main():
@@ -727,6 +730,7 @@ async def onboarding_page():
 
 
 class SiteEnquiry(BaseModel):
+    addons: addon_api.Selection | None = None
     model_config = ConfigDict(extra="forbid")
     kind: Literal["seo", "concierge", "security"]
     email: str = Field(max_length=320)

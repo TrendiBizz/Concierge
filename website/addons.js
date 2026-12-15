@@ -1,0 +1,103 @@
+(async function () {
+  const root = document.querySelector('[data-addons]');
+  if (!root) return;
+  const kind = root.dataset.addons;
+  const form = root.closest('form');
+  function el(parent, tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  let c;
+  try {
+    const response = await fetch('/api/onboarding/catalog/' + kind);
+    if (!response.ok) throw Error();
+    c = await response.json();
+  } catch {
+    root.textContent = 'Optional add-ons are unavailable. You can still send an enquiry.';
+    return;
+  }
+  const key = c.storage_key;
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
+  const selected = new Set(c.addons.filter(a => saved?.ids?.includes(a.id)).map(a => a.id));
+  const answers = {};
+  el(root, 'h2', c.product_line + ' add-ons');
+  el(root, 'p', 'Optional requests for review. We’ll confirm feasibility and pricing before setup. No automatic charges or activation.');
+  if (form) el(root, 'p', 'Details go to Trendi, including for local installations. Leave out passwords, access keys and personal customer records.');
+  const type = el(el(root, 'label', 'Business type'), 'select');
+  type.add(new Option('All businesses', 'other_custom'));
+  for (const [id,b] of Object.entries(c.business_types)) {
+    if (id !== 'other_custom') type.add(new Option(b.label, id));
+  }
+  type.value = saved?.type || 'other_custom';
+  const query = el(el(root, 'label', 'Find an add-on'), 'input');
+  query.type = 'search';
+  const count = el(root, 'p');
+  count.setAttribute('aria-live','polite');
+  const list = el(root, 'div');
+  list.className = 'addon-list';
+  const next = form ? null : el(root,'a','Review my selection');
+  if (next) next.className = 'btn';
+  function update() {
+    const ids = [...selected];
+    count.textContent = ids.length + ' selected';
+    try { sessionStorage.setItem(key, JSON.stringify({ids, type:type.value})); } catch {}
+    if (next) next.href = kind === 'seo' ? '#addon-review' : '/concierge-start#addon-review';
+    if (form) form.addonSelection = ids.length ? {
+      catalog_id:c.catalog_id, business_type:type.value, selected_addons:ids,
+      intake_data:Object.fromEntries(ids.map(id => [id, answers[id] || {}]))
+    } : undefined;
+  }
+  function render() {
+    list.replaceChildren();
+    const b = c.business_types[type.value];
+    const rank = a => selected.has(a.id) ? 0 : b.recommended_addons.includes(a.id) ? 1 :
+      c.featured_global_checkboxes.includes(a.id) ? 2 : b.optional_relevant_addons.includes(a.id) ? 3 : 4;
+    for (const a of [...c.addons].sort((a,b) => rank(a)-rank(b))) {
+      if (!selected.has(a.id) && !(a.name+' '+a.category+' '+a.customer_outcome).toLowerCase().includes(query.value.toLowerCase())) continue;
+      const card = el(list,'article');
+      el(card,'small', (b.recommended_addons.includes(a.id) ? 'Recommended · ' : '') + a.category);
+      const label = el(card,'label');
+      const box = el(label,'input');
+      box.type = 'checkbox';
+      box.checked = selected.has(a.id);
+      label.append(a.id === 'private_local_edition' ? 'Private local edition' : a.name);
+      el(card,'p',a.id === 'private_local_edition' ? 'Discuss local installation and data handling requirements.' : a.customer_outcome);
+      const fields = el(card,'div');
+      function show() {
+        fields.replaceChildren();
+        if (!form || !box.checked) return;
+        const data = answers[a.id] ||= {};
+        for (const f of a.intake_fields) {
+          const line = el(fields,'label',f.label + (f.required ? ' *' : ''));
+          const input = el(line,['select','textarea'].includes(f.type) ? f.type : 'input');
+          if (f.type === 'select') {
+            input.add(new Option('Choose…',''));
+            f.options.forEach(v => input.add(new Option(v,v)));
+          } else if (input.tagName === 'INPUT') input.type = f.type;
+          input.required = f.required;
+          if (f.type === 'number') input.step = 'any';
+          if (f.type === 'checkbox') input.checked = data[f.key] === true;
+          else { input.value = data[f.key] ?? ''; input.maxLength = 600; }
+          input.oninput = () => { data[f.key] = f.type === 'checkbox' ? input.checked : input.value.trim(); update(); };
+        }
+      }
+      box.onchange = () => {
+        if (box.checked) selected.add(a.id); else selected.delete(a.id);
+        show(); update();
+      };
+      show();
+    }
+    if (!list.children.length) el(list,'p','No matches. Try a different search.');
+    update();
+  }
+  type.onchange = query.oninput = render;
+  if (form) form.addEventListener('reset', () => {
+    selected.clear();
+    for (const id of Object.keys(answers)) delete answers[id];
+    setTimeout(render, 0);
+  });
+  render();
+})();

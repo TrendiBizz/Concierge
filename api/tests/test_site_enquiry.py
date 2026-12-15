@@ -209,3 +209,17 @@ def test_the_enquiry_alert_to_an_owner_shows_no_dedupe_key():
         for text in (body, subject):
             assert not any(w in text.lower() for w in _INTERNAL), (channel, text)
             assert "t-1:" not in text, (channel, text)
+
+
+def test_addon_manifest_survives_long_message(fake):
+    import json
+    from app.addon_intake import Selection
+    key = "private_local_edition"
+    selection = Selection(catalog_id="concierge_addons", business_type="other_custom",
+                          selected_addons=[key], intake_data={key: {
+                              "operating_system": "macOS", "client_ai_account_ready": True,
+                              "remote_install_slot": "NZ mornings"}})
+    run(site_enquiry.submit(**good(kind="concierge", message="a"*4000, addons=selection)))
+    saved = json.loads(fake.inserts[0][4].splitlines()[-1])
+    assert saved["privacy_local_mode"]
+    assert saved["provisioning_queue"][0]["intake_submitted"]["remote_install_slot"] == "NZ mornings"

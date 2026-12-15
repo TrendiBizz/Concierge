@@ -39,6 +39,7 @@
       "Plan interest: " + values.get("plan") + "\n" +
       "What I would like help with: " + (channels.join(", ") || "Please advise") + "\n\n" +
       "Business details and questions:\n" + values.get("details").trim();
+    if (form.addonSelection) text += "\nRequested add-ons: " + form.addonSelection.selected_addons.join(", ") + "\nPlease contact me for setup details.";
     draft.textContent = text;
     email.href = "mailto:admin@trendibizz.com?subject=" + encodeURIComponent("Concierge setup request") + "&body=" + encodeURIComponent(text);
     var button = form.querySelector('button[type="submit"]');
@@ -54,7 +55,7 @@
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        kind: "concierge", email: values.get("email").trim(), name: values.get("business").trim(),
+        addons: form.addonSelection, kind: "concierge", email: values.get("email").trim(), name: values.get("business").trim(),
         website: url.href, message: values.get("details").trim(), plan: String(values.get("plan") || ""),
         channels: channels, trap: String(values.get("trap") || "")
       })

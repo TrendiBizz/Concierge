@@ -242,6 +242,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var draft = buildDraft();
+      if (form.addonSelection) draft.body += "\nRequested add-ons: " + form.addonSelection.selected_addons.join(", ") + "\nPlease contact me for setup details.";
       var button = form.querySelector('button[type="submit"]');
       if (button) { button.disabled = true; }
       say("Sending…");
@@ -250,7 +251,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind: "seo", email: field("email"), name: field("name"), website: field("site"),
+          addons: form.addonSelection, kind: "seo", email: field("email"), name: field("name"), website: field("site"),
           message: draft.body, referral: cleanRef(field("ref")), trap: field("trap")
         })
       }).then(function (r) {

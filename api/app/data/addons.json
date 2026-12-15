@@ -1,0 +1,1580 @@
+[
+  {
+    "catalog_id": "concierge_addons",
+    "product_line": "Concierge",
+    "version": "1.0.0",
+    "storage_key": "trendi_selected_concierge_addons",
+    "ui_behavior": {
+      "selection_mode": "multi_select_checkbox",
+      "group_by_business_type": true,
+      "allow_additional_catalog_addons": true,
+      "additional_catalog_drawer_label": "Need something else? Browse all Concierge add-ons",
+      "reveal_intake_fields_on_check": true,
+      "carry_selections_from_public_menu_to_install": true
+    },
+    "featured_global_checkboxes": [
+      "private_local_edition",
+      "b2b_crm_sales_ops",
+      "executive_kpi_dashboard"
+    ],
+    "business_types": {
+      "builders_construction": {
+        "label": "Builders & Construction",
+        "recommended_addons": [
+          "speed_to_lead_automation",
+          "interactive_quote_qualifier",
+          "same_day_proposal_generator",
+          "automated_esignatures",
+          "automated_invoicing_ar_chasing",
+          "automated_ap_invoice_parsing",
+          "after_hours_camera_alerts"
+        ],
+        "optional_relevant_addons": [
+          "executive_kpi_dashboard",
+          "private_sop_handbook_bot",
+          "fleet_gps_customer_alerts",
+          "staff_time_leak_audit",
+          "ai_applicant_scoring_desk"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "plumbers": {
+        "label": "Plumbers",
+        "recommended_addons": [
+          "speed_to_lead_automation",
+          "interactive_quote_qualifier",
+          "fleet_gps_customer_alerts",
+          "automated_invoicing_ar_chasing",
+          "inbound_call_scorecards",
+          "past_customer_winback",
+          "omnichannel_shared_inbox"
+        ],
+        "optional_relevant_addons": [
+          "private_sop_handbook_bot",
+          "barcode_inventory_alerts",
+          "automated_ap_invoice_parsing",
+          "executive_kpi_dashboard",
+          "ai_applicant_scoring_desk"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "electricians": {
+        "label": "Electricians",
+        "recommended_addons": [
+          "speed_to_lead_automation",
+          "interactive_quote_qualifier",
+          "fleet_gps_customer_alerts",
+          "automated_invoicing_ar_chasing",
+          "inbound_call_scorecards",
+          "past_customer_winback",
+          "omnichannel_shared_inbox"
+        ],
+        "optional_relevant_addons": [
+          "private_sop_handbook_bot",
+          "barcode_inventory_alerts",
+          "automated_ap_invoice_parsing",
+          "same_day_proposal_generator",
+          "executive_kpi_dashboard"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "dentists_medical": {
+        "label": "Dentists & Medical Clinics",
+        "recommended_addons": [
+          "private_local_edition",
+          "omnichannel_shared_inbox",
+          "past_customer_winback",
+          "inbound_call_scorecards",
+          "private_sop_handbook_bot",
+          "ai_applicant_scoring_desk"
+        ],
+        "optional_relevant_addons": [
+          "executive_kpi_dashboard",
+          "digital_document_archive",
+          "automated_esignatures",
+          "staff_time_leak_audit"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "mechanics_auto_repair": {
+        "label": "Mechanics & Auto Repair",
+        "recommended_addons": [
+          "omnichannel_shared_inbox",
+          "inbound_call_scorecards",
+          "past_customer_winback",
+          "barcode_inventory_alerts",
+          "after_hours_camera_alerts",
+          "automated_invoicing_ar_chasing"
+        ],
+        "optional_relevant_addons": [
+          "speed_to_lead_automation",
+          "private_sop_handbook_bot",
+          "automated_ap_invoice_parsing",
+          "executive_kpi_dashboard"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "accountants_financial": {
+        "label": "Accountants & Financial Practices",
+        "recommended_addons": [
+          "private_local_edition",
+          "automated_ap_invoice_parsing",
+          "digital_document_archive",
+          "automated_esignatures",
+          "automated_invoicing_ar_chasing",
+          "staff_time_leak_audit"
+        ],
+        "optional_relevant_addons": [
+          "executive_kpi_dashboard",
+          "private_sop_handbook_bot",
+          "same_day_proposal_generator",
+          "ai_applicant_scoring_desk"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "law_firms_legal": {
+        "label": "Law Firms & Legal Practices",
+        "recommended_addons": [
+          "private_local_edition",
+          "digital_document_archive",
+          "automated_esignatures",
+          "automated_invoicing_ar_chasing",
+          "private_sop_handbook_bot",
+          "staff_time_leak_audit"
+        ],
+        "optional_relevant_addons": [
+          "omnichannel_shared_inbox",
+          "speed_to_lead_automation",
+          "executive_kpi_dashboard"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "real_estate_agents": {
+        "label": "Real Estate Agents & Brokerages",
+        "recommended_addons": [
+          "omnichannel_shared_inbox",
+          "speed_to_lead_automation",
+          "automated_esignatures",
+          "same_day_proposal_generator",
+          "past_customer_winback"
+        ],
+        "optional_relevant_addons": [
+          "interactive_quote_qualifier",
+          "private_sop_handbook_bot",
+          "executive_kpi_dashboard",
+          "staff_time_leak_audit"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "property_managers": {
+        "label": "Property Managers",
+        "recommended_addons": [
+          "private_local_edition",
+          "omnichannel_shared_inbox",
+          "private_sop_handbook_bot",
+          "automated_esignatures",
+          "digital_document_archive",
+          "ai_applicant_scoring_desk"
+        ],
+        "optional_relevant_addons": [
+          "automated_invoicing_ar_chasing",
+          "automated_ap_invoice_parsing",
+          "executive_kpi_dashboard",
+          "staff_time_leak_audit"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "b2b_sales_saas_agencies": {
+        "label": "B2B Sales, SaaS & Agencies",
+        "recommended_addons": [
+          "b2b_crm_sales_ops",
+          "same_day_proposal_generator",
+          "executive_kpi_dashboard",
+          "staff_time_leak_audit",
+          "ai_applicant_scoring_desk",
+          "automated_invoicing_ar_chasing"
+        ],
+        "optional_relevant_addons": [
+          "speed_to_lead_automation",
+          "automated_esignatures",
+          "private_sop_handbook_bot",
+          "private_local_edition"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "ecommerce_retail": {
+        "label": "E-Commerce & Online Retail",
+        "recommended_addons": [
+          "omnichannel_shared_inbox",
+          "barcode_inventory_alerts",
+          "past_customer_winback",
+          "executive_kpi_dashboard"
+        ],
+        "optional_relevant_addons": [
+          "automated_ap_invoice_parsing",
+          "private_sop_handbook_bot",
+          "after_hours_camera_alerts"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "manufacturing_equipment_repair": {
+        "label": "Manufacturing, Yards & Equipment Repair",
+        "recommended_addons": [
+          "barcode_inventory_alerts",
+          "photo_to_3d_part_modeling",
+          "after_hours_camera_alerts",
+          "automated_invoicing_ar_chasing",
+          "automated_ap_invoice_parsing"
+        ],
+        "optional_relevant_addons": [
+          "executive_kpi_dashboard",
+          "fleet_gps_customer_alerts",
+          "private_sop_handbook_bot"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "training_licensing_schools": {
+        "label": "Training & Licensing Schools",
+        "recommended_addons": [
+          "private_exam_course_tutor",
+          "omnichannel_shared_inbox",
+          "speed_to_lead_automation",
+          "automated_esignatures",
+          "past_customer_winback"
+        ],
+        "optional_relevant_addons": [
+          "private_sop_handbook_bot",
+          "automated_invoicing_ar_chasing"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "business_brokers_ma": {
+        "label": "Business Brokers & M&A Advisors",
+        "recommended_addons": [
+          "business_sale_listing_packs",
+          "private_local_edition",
+          "automated_esignatures",
+          "digital_document_archive",
+          "same_day_proposal_generator"
+        ],
+        "optional_relevant_addons": [
+          "b2b_crm_sales_ops",
+          "executive_kpi_dashboard"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "other_custom": {
+        "label": "Other Business (Custom Selection)",
+        "recommended_addons": [
+          "omnichannel_shared_inbox",
+          "speed_to_lead_automation",
+          "automated_invoicing_ar_chasing",
+          "staff_time_leak_audit"
+        ],
+        "optional_relevant_addons": [
+          "private_local_edition",
+          "executive_kpi_dashboard",
+          "b2b_crm_sales_ops"
+        ],
+        "allow_additional_catalog_addons": true
+      }
+    },
+    "addons": [
+      {
+        "id": "private_local_edition",
+        "name": "Concierge Private Local Edition (Zero-Cloud Data Residency)",
+        "category": "Privacy, Security & Executive Control",
+        "availability_note": "Explicitly offered for privacy-regulated and strict data-residency clients.",
+        "checkbox_label": "Enable Private Local Edition (Zero-Cloud Data Residency)",
+        "target_customer_examples": [
+          "Law firms and legal practices",
+          "Accounting and CPA firms",
+          "Medical and dental clinics",
+          "Financial advisors and wealth managers",
+          "Property managers handling sensitive tenant and trust records",
+          "Government and defense contractors"
+        ],
+        "customer_outcome": "Assistant-level help (inbox triage, weekly KPI brief, follow-up chasing) running strictly on your own computer using your own AI account—zero client data leaves your machine and nothing sends without your approval.",
+        "intake_fields": [
+          {
+            "key": "operating_system",
+            "label": "Primary computer OS (Mac recommended)",
+            "type": "select",
+            "options": [
+              "macOS",
+              "Windows",
+              "Linux"
+            ],
+            "required": true
+          },
+          {
+            "key": "client_ai_account_ready",
+            "label": "Confirm you have or will provide your own AI model subscription",
+            "type": "checkbox",
+            "required": true
+          },
+          {
+            "key": "remote_install_slot",
+            "label": "Preferred timezone & window for 30-min remote local setup",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Verify client hardware compatibility and private AI account credentials.",
+          "Install local assistant harness directly on the client's designated machine.",
+          "Configure inbox triage, weekly KPI brief, and follow-up chaser workflows with mandatory manual send-approval gates."
+        ],
+        "smoke_test_verification": "Run one live inbox triage and weekly brief locally on-machine and verify zero outbound messages send without explicit owner approval."
+      },
+      {
+        "id": "b2b_crm_sales_ops",
+        "name": "B2B CRM Sales Ops Co-Pilot",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Selectable add-on for B2B sales teams using existing enterprise CRMs.",
+        "checkbox_label": "Enable B2B CRM Sales Ops Co-Pilot",
+        "customer_outcome": "Cuts sales rep call prep from 20 minutes to 2 minutes, drafts same-day follow-ups, and delivers automated Monday pipeline reviews directly inside your existing CRM.",
+        "intake_fields": [
+          {
+            "key": "crm_platform",
+            "label": "Existing CRM Platform",
+            "type": "select",
+            "options": [
+              "HubSpot",
+              "Close",
+              "Other"
+            ],
+            "required": true
+          },
+          {
+            "key": "sales_rep_count",
+            "label": "Number of sales reps",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "sales_playbook_notes",
+            "label": "Link or notes on sales playbook & objection scripts",
+            "type": "textarea",
+            "required": false
+          }
+        ],
+        "setup_steps": [
+          "Authenticate client CRM and ingest existing sales playbook documents.",
+          "Configure department co-pilot workspace on client's team AI plan.",
+          "Map pipeline stages to automated call-prep, follow-up draft, and Monday review triggers."
+        ],
+        "smoke_test_verification": "Generate one live call-prep brief and follow-up draft for an active prospect in the client's CRM."
+      },
+      {
+        "id": "executive_kpi_dashboard",
+        "name": "Executive KPI Visual Dashboard",
+        "category": "Privacy, Security & Executive Control",
+        "availability_note": "Available on request for any Concierge client needing visual executive reporting beyond text-based summaries.",
+        "checkbox_label": "Request Executive KPI Visual Dashboard (Available on Request)",
+        "customer_outcome": "Run your business on live numbers instead of gut feel—unites accounting, CRM, and ad accounts into one visual dashboard of your 5 to 10 core KPIs plus an automated Monday morning summary email.",
+        "intake_fields": [
+          {
+            "key": "data_sources",
+            "label": "Data sources to connect (e.g., Xero, QuickBooks, CRM, Ads)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "top_five_kpis",
+            "label": "List the 5 numbers you check every Monday",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "monday_email_recipients",
+            "label": "Emails for automated Monday KPI summary",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision isolated client visual dashboard instance.",
+          "Connect read-only credentials to accounting, CRM, and ad platforms.",
+          "Build 5 to 10 custom KPI charts and schedule the Monday morning executive email."
+        ],
+        "smoke_test_verification": "Cross-check live dashboard numbers against the client's latest accounting/CRM report and trigger a test Monday email."
+      },
+      {
+        "id": "omnichannel_shared_inbox",
+        "name": "Omnichannel Shared Team Inbox",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Customer-specific integration wired directly into Concierge.",
+        "checkbox_label": "Add Omnichannel Shared Team Inbox",
+        "customer_outcome": "Zero missed DMs or inquiries—pulls WhatsApp, Instagram, Facebook Messenger, SMS, website chat, and email onto one shared team screen with auto-assignment and optional AI frontline replies.",
+        "intake_fields": [
+          {
+            "key": "channels",
+            "label": "Channels to connect (WhatsApp, Instagram, Facebook, SMS, Email, Web Chat)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "team_seat_emails",
+            "label": "Staff email addresses needing inbox access",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "enable_ai_frontline",
+            "label": "Enable AI frontline auto-replies",
+            "type": "checkbox",
+            "required": false
+          }
+        ],
+        "setup_steps": [
+          "Provision client shared inbox workspace and create staff seats.",
+          "Connect selected social, messaging, SMS, and email channels via OAuth/API.",
+          "Configure intent-based routing rules, canned replies, and optional AI frontline agent."
+        ],
+        "smoke_test_verification": "Send one live test message from each connected channel and verify instant arrival, routing, and staff notification."
+      },
+      {
+        "id": "interactive_quote_qualifier",
+        "name": "Interactive Quote & Lead Qualification Flow",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Customer-specific integration wired directly into Concierge booking.",
+        "checkbox_label": "Add Interactive Quote & Lead Qualifier (Website & WhatsApp)",
+        "customer_outcome": "Captures and qualifies hot leads on your website or WhatsApp, gives an instant ballpark quote range, and books them straight onto your calendar with all answers pre-loaded in the invite.",
+        "intake_fields": [
+          {
+            "key": "qualifying_questions",
+            "label": "Your 3 to 5 key lead qualification questions",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "ballpark_pricing_rules",
+            "label": "Ballpark quote ranges or pricing logic",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "embed_channels",
+            "label": "Where to deploy (Website, WhatsApp, or Both)",
+            "type": "select",
+            "options": [
+              "Website",
+              "WhatsApp",
+              "Both"
+            ],
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Build branching qualification and quote-range logic from client pricing rules.",
+          "Wire booking completion directly into Concierge calendar and CRM.",
+          "Embed widget on client website and/or connect to WhatsApp."
+        ],
+        "smoke_test_verification": "Complete one end-to-end test flow and verify quote range accuracy plus calendar invite population with lead answers."
+      },
+      {
+        "id": "speed_to_lead_automation",
+        "name": "<60-Second Speed-to-Lead & Workflow Automation",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Customer-specific automation backbone wired into Concierge.",
+        "checkbox_label": "Enable <60-Second Speed-to-Lead Automation",
+        "customer_outcome": "Every web form or ad lead receives a personalized text reply in under 60 seconds, 24/7, while automatically logging in your CRM and alerting the owner so hot jobs stop going to competitors.",
+        "intake_fields": [
+          {
+            "key": "lead_sources",
+            "label": "Inbound lead sources (Web Forms, Facebook Ads, Google Ads)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "owner_alert_mobile",
+            "label": "Mobile number for instant owner lead alerts",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "field_software",
+            "label": "Existing job software (if any, e.g., Tradify, ServiceM8, Housecall Pro)",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "setup_steps": [
+          "Deploy client workflow automation container and connect lead form webhooks.",
+          "Configure personalized AI SMS reply templates matched to inquiry type.",
+          "Wire automatic CRM logging and instant owner SMS/email escalation."
+        ],
+        "smoke_test_verification": "Submit a live test web form and verify the personalized SMS arrives in under 60 seconds and logs in the CRM."
+      },
+      {
+        "id": "automated_ap_invoice_parsing",
+        "name": "Automated Accounts Payable (AP) Invoice Parsing",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Customer-specific document pipeline.",
+        "checkbox_label": "Add Automated AP Invoice Parsing",
+        "customer_outcome": "Eliminates hours of manual bill data entry every week by reading PDF, scanned, or photographed supplier bills, coding them to the right vendor and account, and queuing them for one-click approval.",
+        "intake_fields": [
+          {
+            "key": "accounting_software",
+            "label": "Accounting platform",
+            "type": "select",
+            "options": [
+              "Xero",
+              "QuickBooks",
+              "MYOB",
+              "Other"
+            ],
+            "required": true
+          },
+          {
+            "key": "approver_email",
+            "label": "Email of person approving coded bills",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Create dedicated client bill-intake email and upload dropbox.",
+          "Connect document parser and vendor/account coding rules to client's chart of accounts.",
+          "Configure human-in-the-loop approval step before posting to accounting software."
+        ],
+        "smoke_test_verification": "Process 5 sample supplier bills and confirm 100% line-item, tax, and account-code accuracy with the approver."
+      },
+      {
+        "id": "digital_document_archive",
+        "name": "Searchable Digital Document Archive & AI Q&A",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Customer-specific document archive.",
+        "checkbox_label": "Add Searchable Digital Document Archive & AI Q&A",
+        "customer_outcome": "Turns physical filing cabinets and scattered legacy PDFs into an encrypted, auto-tagged, full-text searchable archive where staff find any document in 10 seconds via AI Q&A.",
+        "intake_fields": [
+          {
+            "key": "estimated_document_count",
+            "label": "Estimated number of existing files/boxes to digitize",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "folder_tags",
+            "label": "Preferred document categories/tags (e.g., Leases, Tax, Client IDs)",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision encrypted client document archive and OCR indexing pipeline.",
+          "Configure auto-tagging rules and email/scanner ingestion for all future files.",
+          "Enable natural-language AI Q&A across the indexed archive."
+        ],
+        "smoke_test_verification": "Upload a test batch of documents and run 3 live natural-language Q&A queries confirming sub-10-second retrieval."
+      },
+      {
+        "id": "private_sop_handbook_bot",
+        "name": "Private Internal SOP & Staff Handbook Bot",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Customer-specific internal knowledge base.",
+        "checkbox_label": "Add Private Internal SOP & Staff Handbook Bot",
+        "customer_outcome": "Gives staff and new hires instant, accurate answers from your private SOPs, handbooks, and price sheets—cutting onboarding from weeks to days and stopping constant interruptions to the owner.",
+        "intake_fields": [
+          {
+            "key": "sop_source_link",
+            "label": "Link or note on SOPs, handbooks, and price sheets to ingest",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "monthly_refresh_contact",
+            "label": "Contact email for monthly document updates",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision isolated private knowledge workspace with zero public model training.",
+          "Ingest, chunk, and index all uploaded SOPs, policies, and price lists.",
+          "Provide private staff login link or internal chat embed and schedule monthly refresh checks."
+        ],
+        "smoke_test_verification": "Run 10 real employee policy and pricing questions against the bot and verify every answer cites the correct internal document."
+      },
+      {
+        "id": "automated_esignatures",
+        "name": "Automated E-Signatures & Contract Intake",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add Automated E-Signatures & Contract Templates",
+        "customer_outcome": "Gets leases, quotes, and work orders signed in minutes instead of days by turning your top contracts into autofill intake forms with instant e-signature links and full audit trails.",
+        "intake_fields": [
+          {
+            "key": "contract_types",
+            "label": "List up to 5 most-used contracts, leases, or work orders",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "sender_emails",
+            "label": "Staff emails authorized to send contracts",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision branded client e-signature workspace.",
+          "Convert uploaded documents into dynamic templates with signature, date, and signing-order fields.",
+          "Connect intake form to auto-populate fields and dispatch signing links."
+        ],
+        "smoke_test_verification": "Complete one end-to-end internal test signing and verify final signed PDF and timestamped audit trail."
+      },
+      {
+        "id": "automated_invoicing_ar_chasing",
+        "name": "Automated Invoicing & Accounts Receivable (AR) Chasing",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add Automated Invoicing & AR Chasing",
+        "customer_outcome": "Brings cash in faster and stops the owner chasing late payers via one-click payment-link invoices, automated 3/7/14/30-day reminders, AI-drafted escalations, and a weekly receivables report.",
+        "intake_fields": [
+          {
+            "key": "payment_gateway",
+            "label": "Preferred payment processor (e.g., Stripe, Bank Transfer)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "reminder_tone",
+            "label": "Preferred reminder tone",
+            "type": "select",
+            "options": [
+              "Friendly & Polite",
+              "Firm & Professional"
+            ],
+            "required": true
+          },
+          {
+            "key": "ar_report_email",
+            "label": "Email for weekly aged-receivables report",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision branded client billing portal and connect payment gateway.",
+          "Configure 3, 7, 14, and 30-day reminder cadences and escalation draft rules.",
+          "Schedule weekly owner aged-receivables summary email."
+        ],
+        "smoke_test_verification": "Send a $1 test invoice internally to confirm one-click payment link and automated reminder trigger."
+      },
+      {
+        "id": "inbound_call_scorecards",
+        "name": "Inbound Call Quality Scorecards & Rep Coaching",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Requires call recording enabled on client phone system.",
+        "checkbox_label": "Add Weekly Inbound Call Scorecards & Rep Coaching",
+        "customer_outcome": "Know exactly which calls should have booked or upsold and why they didn't—delivers a weekly speaker-labeled scorecard with booking rates, missed upsells, and coaching tips per rep.",
+        "intake_fields": [
+          {
+            "key": "phone_system",
+            "label": "Current phone/call-recording provider",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "upsell_checklist",
+            "label": "Key booking goals & upsell offers reps should mention",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Connect automated call-recording ingestion pipeline.",
+          "Configure transcription, speaker labeling, and client-specific booking/upsell scoring rubric.",
+          "Schedule weekly automated scorecard delivery to owner/manager."
+        ],
+        "smoke_test_verification": "Score 3 recent recorded calls and calibrate booking/upsell feedback with the owner."
+      },
+      {
+        "id": "past_customer_winback",
+        "name": "Past-Customer Win-Back & Reactivation Campaigns",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add Past-Customer Email Win-Back Campaigns",
+        "customer_outcome": "Turns dormant customers already sitting in your database into repeat bookings through a 3-email comeback sequence plus two monthly list campaigns.",
+        "intake_fields": [
+          {
+            "key": "comeback_offer",
+            "label": "Preferred comeback offer or seasonal hook",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "sending_domain",
+            "label": "Sending domain for email authentication",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision client email-sending workspace and configure SPF/DKIM/DMARC DNS records.",
+          "Clean and import past-customer database with unsubscribe compliance.",
+          "Draft and load 3-email win-back sequence and monthly campaign schedule."
+        ],
+        "smoke_test_verification": "Run a seed-list deliverability test confirming inbox placement before launching to the full list."
+      },
+      {
+        "id": "same_day_proposal_generator",
+        "name": "Same-Day Branded Sales Proposal Generator",
+        "category": "Lead Capture, Inbox & Speed-to-Close",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add Same-Day Branded Proposal Generator",
+        "customer_outcome": "Generates editable, on-brand slide proposals the same day directly from a quick rep form or sales call recording—eliminating 2 to 3 day design delays so deals close faster.",
+        "intake_fields": [
+          {
+            "key": "input_method",
+            "label": "Preferred proposal trigger",
+            "type": "select",
+            "options": [
+              "Rep Intake Form",
+              "Sales Call Recording",
+              "Both"
+            ],
+            "required": true
+          },
+          {
+            "key": "brand_notes",
+            "label": "Brand colors, fonts, or link to past winning proposals",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Build locked master slide deck template matching client brand guidelines.",
+          "Wire rep intake form and/or call-recording automation into the deck generator.",
+          "Provide editable deck export link to sales team."
+        ],
+        "smoke_test_verification": "Rebuild one of the client's recent proposals live to verify brand fidelity and editability."
+      },
+      {
+        "id": "fleet_gps_customer_alerts",
+        "name": "Fleet GPS Tracking & On Our Way Customer Alerts",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Standard Concierge add-on for field-service fleets.",
+        "checkbox_label": "Add Fleet GPS Tracking & Customer Arrival Alerts",
+        "customer_outcome": "Tracks every vehicle in your fleet, automatically texts customers when their technician is 10 minutes away, and sends an end-of-day AI recap of late arrivals, detours, and long idle stops.",
+        "intake_fields": [
+          {
+            "key": "vehicle_count",
+            "label": "Number of fleet vehicles/technicians",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "tracking_method",
+            "label": "Tracking device type",
+            "type": "select",
+            "options": [
+              "Driver Mobile App",
+              "In-Vehicle GPS Hardware"
+            ],
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision client GPS tracking server and register vehicles/driver devices.",
+          "Configure 10-minute proximity SMS alerts for customers and end-of-day AI fleet recap.",
+          "Roll out driver app or hardware links to technicians."
+        ],
+        "smoke_test_verification": "Run a 24-hour live test on one vehicle confirming real-time GPS pin, customer arrival SMS, and end-of-day summary."
+      },
+      {
+        "id": "ai_applicant_scoring_desk",
+        "name": "AI Applicant Scoring & Hiring Shortlist Desk",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add AI Applicant Scoring & Hiring Shortlist Desk",
+        "customer_outcome": "Automatically scores incoming job applicants against your checklist and delivers a shortlist of the top 10%—each with a candidate summary and custom interview screening questions.",
+        "intake_fields": [
+          {
+            "key": "open_roles",
+            "label": "Active job roles and must-have hiring criteria",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "hiring_manager_email",
+            "label": "Email to receive top-10% shortlists",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision client hiring desk portal and connect applicant inbox/job-board feed.",
+          "Load role-specific scoring rubrics and tailored question generation rules.",
+          "Configure automated top-10% shortlist alerts."
+        ],
+        "smoke_test_verification": "Score a sample batch of 5 to 10 applicants and validate shortlist ranking with the hiring manager."
+      },
+      {
+        "id": "staff_time_leak_audit",
+        "name": "Staff Time-Leak & Workflow Efficiency Audit",
+        "category": "Back-Office, Paperwork & Cash Flow",
+        "availability_note": "One-time diagnostic assessment add-on.",
+        "checkbox_label": "Add Staff Time-Leak & Workflow Efficiency Audit",
+        "customer_outcome": "Privately analyzes where your owner and up to two key staff lose hours each week and delivers a ranked roadmap of the top 5 time sinks plus exact automation fixes.",
+        "intake_fields": [
+          {
+            "key": "participant_emails",
+            "label": "Emails of owner and up to 2 staff participating",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Install lightweight privacy-first local activity recorder on agreed devices.",
+          "Collect 5 to 7 working days of baseline workflow telemetry.",
+          "Analyze top time sinks and compile the prioritized AI Automation Roadmap."
+        ],
+        "smoke_test_verification": "Verify local logging is capturing categories cleanly on Day 1 and present the completed roadmap at Day 7."
+      },
+      {
+        "id": "barcode_inventory_alerts",
+        "name": "Barcode Inventory & Low-Stock Reorder Alerts",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Standard Concierge add-on.",
+        "checkbox_label": "Add Barcode Inventory & Low-Stock Reorder Alerts",
+        "customer_outcome": "Replaces stock spreadsheets with one live view of what is in stock, low, and on order—complete with barcode labels, supplier records, and automated reorder alerts before best-sellers run out.",
+        "intake_fields": [
+          {
+            "key": "sku_count",
+            "label": "Approximate number of SKUs/parts to track",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "reorder_alert_contact",
+            "label": "Email/mobile for low-stock alerts",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision client inventory portal and import SKUs, suppliers, and stock levels.",
+          "Configure barcode label templates and minimum stock thresholds.",
+          "Activate automated low-stock reorder alerts."
+        ],
+        "smoke_test_verification": "Scan one test barcode, decrement stock below threshold, and confirm automated reorder alert fires."
+      },
+      {
+        "id": "after_hours_camera_alerts",
+        "name": "After-Hours AI Security Camera Intrusion Alerts",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Requires existing IP/RTSP cameras and a dedicated local PC.",
+        "checkbox_label": "Add After-Hours AI Security Camera Intrusion Alerts",
+        "customer_outcome": "Connects your existing yard, lot, or job-site cameras to AI person/vehicle detection that texts the owner immediately if anyone enters after hours.",
+        "intake_fields": [
+          {
+            "key": "camera_count",
+            "label": "Number of cameras to monitor",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "after_hours_schedule",
+            "label": "Active alert hours (e.g., 6pm–6am + weekends)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "alert_mobile",
+            "label": "Owner mobile number for intrusion alerts",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Configure local AI vision recorder on client's dedicated on-site PC.",
+          "Connect camera feeds, draw detection zones, and apply after-hours schedule.",
+          "Wire instant SMS/push alerts with snapshot clips to owner's phone."
+        ],
+        "smoke_test_verification": "Conduct a live walk-test across one camera zone and verify instant SMS alert with snapshot."
+      },
+      {
+        "id": "private_exam_course_tutor",
+        "name": "Private 24/7 Course & Licensing Exam Tutor",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Specialist add-on for training schools and licensing providers.",
+        "checkbox_label": "Add Private 24/7 AI Exam & Course Tutor",
+        "customer_outcome": "Turns your textbooks and study guides into a private 24/7 AI student tutor with practice quizzes and question banks—improving student preparedness and cutting repeat instructor questions.",
+        "intake_fields": [
+          {
+            "key": "course_subject",
+            "label": "Course / licensing exam subject",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "student_volume",
+            "label": "Estimated monthly active students",
+            "type": "number",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Provision private student tutor portal.",
+          "Ingest curriculum documents and generate structured quiz and question banks.",
+          "Review sample quiz accuracy with course director and issue student access."
+        ],
+        "smoke_test_verification": "Run a 20-question practice session with the course director to verify curriculum accuracy."
+      },
+      {
+        "id": "business_sale_listing_packs",
+        "name": "Business Sale & M&A Listing Pack Generator",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Specialist add-on for business brokers and M&A advisors.",
+        "checkbox_label": "Add Business Sale & M&A Listing Pack Generator",
+        "customer_outcome": "Gets new business listings to market in days instead of weeks by automatically drafting complete marketing packages, blind teasers, and target buyer lists ready for final broker review.",
+        "intake_fields": [
+          {
+            "key": "annual_listing_volume",
+            "label": "Average business listings per year",
+            "type": "number",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Configure brokerage-branded teaser, prospectus, and buyer-list templates.",
+          "Set up secure deal-intake form for financials and highlights.",
+          "Connect automated pack generation workflow."
+        ],
+        "smoke_test_verification": "Generate one complete blind teaser and marketing pack from a live or recent listing for broker sign-off."
+      },
+      {
+        "id": "photo_to_3d_part_modeling",
+        "name": "Photo-to-3D Printable Replacement Part Modeling",
+        "category": "Field Ops, Yard & Specialist Modules",
+        "availability_note": "Specialist add-on for non-load-bearing replacement parts only.",
+        "checkbox_label": "Add On-Demand 3D Replacement Part Modeling",
+        "customer_outcome": "Gets downed machinery back in service in days instead of waiting weeks for backordered parts by turning a photo and dimensions of a broken non-load-bearing part into a ready-to-print 3D CAD file.",
+        "intake_fields": [
+          {
+            "key": "non_load_bearing_consent",
+            "label": "Confirm modeled parts are non-load-bearing and require client fitment verification",
+            "type": "checkbox",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Activate client part-submission intake form (photo + caliper measurements + tolerance notes).",
+          "Generate and inspect 3D CAD output ready for local 3D printing or fabrication."
+        ],
+        "smoke_test_verification": "Model one sample replacement part and deliver a verified printable CAD file."
+      }
+    ]
+  },
+  {
+    "catalog_id": "seo_addons",
+    "product_line": "SEO & AI Visibility",
+    "version": "1.0.0",
+    "storage_key": "trendi_selected_seo_addons",
+    "ui_behavior": {
+      "selection_mode": "multi_select_checkbox",
+      "group_by_business_type": true,
+      "allow_additional_catalog_addons": true,
+      "additional_catalog_drawer_label": "Need something else? Browse all SEO & Visibility add-ons",
+      "reveal_intake_fields_on_check": true,
+      "carry_selections_from_public_menu_to_install": true
+    },
+    "featured_global_checkboxes": [
+      "monthly_search_visibility_scorecard",
+      "live_ai_visibility_tracker"
+    ],
+    "business_types": {
+      "builders_construction": {
+        "label": "Builders & Construction",
+        "recommended_addons": [
+          "monthly_search_visibility_scorecard",
+          "live_ai_visibility_tracker",
+          "post_job_review_booster",
+          "offline_qr_link_attribution",
+          "website_visual_polish_48h",
+          "uptime_booking_ssl_guard"
+        ],
+        "optional_relevant_addons": [
+          "social_media_autopilot",
+          "weekly_competitor_digest"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "plumbers_electricians": {
+        "label": "Plumbers & Electricians",
+        "recommended_addons": [
+          "post_job_review_booster",
+          "monthly_search_visibility_scorecard",
+          "live_ai_visibility_tracker",
+          "offline_qr_link_attribution",
+          "uptime_booking_ssl_guard",
+          "website_visual_polish_48h"
+        ],
+        "optional_relevant_addons": [
+          "social_media_autopilot",
+          "weekly_competitor_digest"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "dentists_medical": {
+        "label": "Dentists & Medical Clinics",
+        "recommended_addons": [
+          "live_ai_visibility_tracker",
+          "monthly_search_visibility_scorecard",
+          "post_job_review_booster",
+          "social_media_autopilot",
+          "weekly_competitor_digest",
+          "uptime_booking_ssl_guard"
+        ],
+        "optional_relevant_addons": [
+          "website_visual_polish_48h",
+          "longform_to_social_clips"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "mechanics_auto_repair": {
+        "label": "Mechanics & Auto Repair",
+        "recommended_addons": [
+          "post_job_review_booster",
+          "monthly_search_visibility_scorecard",
+          "live_ai_visibility_tracker",
+          "uptime_booking_ssl_guard",
+          "website_visual_polish_48h"
+        ],
+        "optional_relevant_addons": [
+          "offline_qr_link_attribution",
+          "social_media_autopilot"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "accountants_legal_advisors": {
+        "label": "Accountants, Law Firms & Advisors",
+        "recommended_addons": [
+          "live_ai_visibility_tracker",
+          "monthly_search_visibility_scorecard",
+          "weekly_branded_audio_briefing",
+          "longform_to_social_clips",
+          "weekly_competitor_digest"
+        ],
+        "optional_relevant_addons": [
+          "uptime_booking_ssl_guard",
+          "website_visual_polish_48h",
+          "social_media_autopilot"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "real_estate_property": {
+        "label": "Real Estate & Property Management",
+        "recommended_addons": [
+          "automated_listing_video_reels",
+          "social_media_autopilot",
+          "longform_to_social_clips",
+          "offline_qr_link_attribution",
+          "live_ai_visibility_tracker",
+          "post_job_review_booster"
+        ],
+        "optional_relevant_addons": [
+          "monthly_search_visibility_scorecard",
+          "weekly_competitor_digest",
+          "uptime_booking_ssl_guard"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "b2b_saas_agencies": {
+        "label": "B2B, SaaS & Agencies",
+        "recommended_addons": [
+          "daily_buying_intent_monitor",
+          "weekly_competitor_digest",
+          "web_app_security_audit",
+          "live_ai_visibility_tracker",
+          "weekly_branded_audio_briefing",
+          "uptime_booking_ssl_guard"
+        ],
+        "optional_relevant_addons": [
+          "monthly_search_visibility_scorecard",
+          "longform_to_social_clips",
+          "social_media_autopilot"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "ecommerce_online_brands": {
+        "label": "E-Commerce & Online Brands",
+        "recommended_addons": [
+          "ecommerce_product_image_sets",
+          "uptime_booking_ssl_guard",
+          "daily_buying_intent_monitor",
+          "weekly_competitor_digest",
+          "social_media_autopilot"
+        ],
+        "optional_relevant_addons": [
+          "live_ai_visibility_tracker",
+          "monthly_search_visibility_scorecard",
+          "automated_listing_video_reels"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "creators_coaches_educators": {
+        "label": "Coaches, Creators & Course Providers",
+        "recommended_addons": [
+          "multilingual_video_dubbing",
+          "longform_to_social_clips",
+          "social_media_autopilot",
+          "weekly_branded_audio_briefing"
+        ],
+        "optional_relevant_addons": [
+          "live_ai_visibility_tracker",
+          "daily_buying_intent_monitor"
+        ],
+        "allow_additional_catalog_addons": true
+      },
+      "other_custom": {
+        "label": "Other Business (Custom Selection)",
+        "recommended_addons": [
+          "monthly_search_visibility_scorecard",
+          "live_ai_visibility_tracker",
+          "post_job_review_booster",
+          "uptime_booking_ssl_guard"
+        ],
+        "optional_relevant_addons": [
+          "weekly_competitor_digest",
+          "social_media_autopilot",
+          "website_visual_polish_48h"
+        ],
+        "allow_additional_catalog_addons": true
+      }
+    },
+    "addons": [
+      {
+        "id": "monthly_search_visibility_scorecard",
+        "name": "Monthly Search & Local Visibility Scorecard",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Enable Monthly Search & Local Visibility Scorecard",
+        "customer_outcome": "Know whether you are winning or losing in local search every month via a clear 2-page scorecard covering 30 keyword rankings, Google clicks, backlinks, top 3 competitors, Google Business Profile health, and 3 prioritized fixes.",
+        "intake_fields": [
+          {
+            "key": "website_url",
+            "label": "Primary website URL",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "gbp_url",
+            "label": "Google Business Profile link",
+            "type": "url",
+            "required": false
+          },
+          {
+            "key": "top_competitors",
+            "label": "Top 3 local competitor URLs",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Register client domain, 30 target keywords, and top 3 competitors in the search tracking engine.",
+          "Connect Google Business Profile and technical site audit checks.",
+          "Run baseline report and schedule automated monthly 2-page scorecard delivery."
+        ],
+        "smoke_test_verification": "Generate and visually verify the baseline 2-page scorecard before activating monthly recurrence."
+      },
+      {
+        "id": "live_ai_visibility_tracker",
+        "name": "Live AI Search Visibility & Citation Tracker",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Enable Live AI Search Visibility & Citation Tracking",
+        "customer_outcome": "Proof of whether ChatGPT, Claude, Perplexity, and Gemini recommend you or your competitors—plus exact monthly steps to close citation gaps and win AI search recommendations.",
+        "intake_fields": [
+          {
+            "key": "brand_name_variants",
+            "label": "Brand name and common variations",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "buyer_intent_prompts",
+            "label": "5 to 10 questions buyers ask AI when looking for your service",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "competitor_brands",
+            "label": "Top 3 competitor names to benchmark against",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Configure brand entity, competitor entities, and buyer-intent prompt sets across major AI search engines.",
+          "Execute baseline multi-model citation scan.",
+          "Deliver initial AI Share of Voice benchmark and schedule monthly tracking."
+        ],
+        "smoke_test_verification": "Verify baseline prompt citations across all major AI models and confirm competitor comparison table renders cleanly."
+      },
+      {
+        "id": "weekly_competitor_digest",
+        "name": "Weekly Competitor Intelligence Digest",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Enable Weekly Competitor Intelligence Digest",
+        "customer_outcome": "Stay one step ahead of your market with a 5-minute weekly digest flagging every competitor price change, new offer, service launch, and key hire across 20 to 30 tracked rival pages.",
+        "intake_fields": [
+          {
+            "key": "competitor_urls",
+            "label": "5 to 10 competitor website URLs to watch",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "digest_recipient_email",
+            "label": "Email for weekly competitor digest",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Map each competitor's pricing, offers, services, and careers pages into the daily watcher.",
+          "Configure AI diff filtering to strip layout noise and highlight commercial changes.",
+          "Schedule automated weekly digest email."
+        ],
+        "smoke_test_verification": "Run a 7-day baseline crawl and deliver the first verified competitor digest."
+      },
+      {
+        "id": "post_job_review_booster",
+        "name": "Post-Job Review Booster & Negative Feedback Shield",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Enable 5-Star Review Booster & Negative Feedback Shield",
+        "customer_outcome": "Generates more 5-star Google reviews and prevents public 1-star reviews via a 1-question post-job text that routes happy customers straight to Google while privately alerting the owner to unhappy responses, plus a monthly sentiment summary.",
+        "intake_fields": [
+          {
+            "key": "google_review_link",
+            "label": "Direct Google Business Profile review link",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "owner_escalation_contact",
+            "label": "Owner mobile/email for immediate negative feedback alerts",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Build 1-question post-job SMS survey with conditional routing logic.",
+          "Connect job-completion trigger or quick-send dispatch link.",
+          "Schedule monthly customer sentiment report."
+        ],
+        "smoke_test_verification": "Test both a positive reply (confirming Google Review redirect) and a negative reply (confirming instant private owner alert)."
+      },
+      {
+        "id": "uptime_booking_ssl_guard",
+        "name": "24/7 Website, Booking & SSL Uptime Guard",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Enable 24/7 Website, Booking & SSL Uptime Guard",
+        "customer_outcome": "Learn your site, checkout, or booking form is down before a single customer or ad dollar is lost—with 24/7 monitoring of uptime, SSL certificates, and domain expiry plus instant SMS alerts and monthly reports.",
+        "intake_fields": [
+          {
+            "key": "monitored_urls",
+            "label": "Website, booking form, and checkout URLs to monitor",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "outage_alert_mobile",
+            "label": "Mobile/email for instant outage alerts",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Add HTTP, booking/checkout form keyword, SSL expiry, and domain expiry checks.",
+          "Connect instant SMS/email alert routing.",
+          "Schedule monthly uptime reliability report."
+        ],
+        "smoke_test_verification": "Trigger a simulated outage alert to verify instant SMS delivery and confirm SSL/domain expiry dates are detected."
+      },
+      {
+        "id": "website_visual_polish_48h",
+        "name": "48-Hour Website Visual Polish & Modernization",
+        "category": "Search, AI Visibility & Reputation",
+        "checkbox_label": "Add 48-Hour Website Visual Polish & Modernization",
+        "customer_outcome": "Turns a dated or generic website into a high-trust, modern storefront in 48 hours without sacrificing existing SEO structure.",
+        "intake_fields": [
+          {
+            "key": "current_site_url",
+            "label": "Current website URL",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "brand_style_notes",
+            "label": "Brand colors, logo, or reference sites you like",
+            "type": "textarea",
+            "required": false
+          }
+        ],
+        "setup_steps": [
+          "Audit visual hierarchy, typography, mobile layout, and conversion friction.",
+          "Rebuild and stage modernized pages on a private preview link within 48 hours.",
+          "Verify SEO metadata and structured data preservation, then deploy live."
+        ],
+        "smoke_test_verification": "Client approves staged preview across desktop and mobile before live cutover."
+      },
+      {
+        "id": "social_media_autopilot",
+        "name": "Voice-Matched Social Media Autopilot",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Enable Voice-Matched Social Media Autopilot",
+        "customer_outcome": "Keeps Instagram, Facebook, and LinkedIn active every week without hiring a social media manager—12 to 16 voice-matched posts scheduled monthly from one calendar plus a monthly performance report.",
+        "intake_fields": [
+          {
+            "key": "social_channels",
+            "label": "Social platforms to manage (Instagram, Facebook, LinkedIn, X)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "brand_voice_samples",
+            "label": "Links to past posts or notes on your brand tone",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Authenticate client social profiles inside the unified scheduling calendar.",
+          "Build brand-voice prompt profile and draft Month 1 batch of 12 to 16 posts.",
+          "Obtain client sign-off and lock in automated posting + monthly performance report."
+        ],
+        "smoke_test_verification": "Confirm the first scheduled post publishes cleanly across all connected channels."
+      },
+      {
+        "id": "automated_listing_video_reels",
+        "name": "Automated Property & Catalog Vertical Video Reels",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add Automated Vertical Listing Video Reels",
+        "customer_outcome": "Generates ready-to-post 30-second vertical Instagram/TikTok reels with captions and music the day each new property or product listing goes live—zero editor delays.",
+        "intake_fields": [
+          {
+            "key": "listing_feed_source",
+            "label": "Listing spreadsheet, CRM feed, or portal URL",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "brand_kit_notes",
+            "label": "Brand colors, logo URL, and music/style preference",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Create locked branded vertical reel template.",
+          "Connect listing feed/spreadsheet for automated batch rendering.",
+          "Deliver ready-to-post MP4 reels on each new listing."
+        ],
+        "smoke_test_verification": "Render 3 sample reels from active listings and confirm visual/brand approval with the client."
+      },
+      {
+        "id": "longform_to_social_clips",
+        "name": "Long-Form Video to Captioned Social Clips Engine",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add Long-Form Video to Short-Form Clips Engine",
+        "customer_outcome": "Turns videos or podcasts you already record into 8 to 10 curated, captioned vertical clips per episode (30 to 40 shorts/month) scheduled across Reels, TikTok, and YouTube Shorts with zero extra recording.",
+        "intake_fields": [
+          {
+            "key": "longform_channel_url",
+            "label": "YouTube channel or podcast RSS link",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "caption_style_preference",
+            "label": "Preferred caption style/colors",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "setup_steps": [
+          "Connect long-form video/podcast source feed.",
+          "Extract, curate, reframe vertically, and add branded hooks/captions to top 8 to 10 moments.",
+          "Load approved clips into the client's short-form publishing schedule."
+        ],
+        "smoke_test_verification": "Deliver 3 sample clips from the most recent episode for quality and hook sign-off."
+      },
+      {
+        "id": "offline_qr_link_attribution",
+        "name": "Offline Marketing QR & Link Attribution Tracker",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add Offline Marketing QR & Link Attribution",
+        "customer_outcome": "Stop wasting budget on offline channels that do not convert—places unique tracked QR codes and short links on every truck wrap, yard sign, flyer, and mailer with a monthly ROI attribution report.",
+        "intake_fields": [
+          {
+            "key": "offline_assets",
+            "label": "List active offline channels (e.g., Truck Wraps, Yard Signs, Mailers)",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "destination_url",
+            "label": "Target landing page URL for scans/clicks",
+            "type": "url",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Configure custom branded short-link domain.",
+          "Generate unique labeled QR codes and links per offline asset.",
+          "Deliver print-ready vector QR files and schedule monthly attribution report."
+        ],
+        "smoke_test_verification": "Scan each generated QR code live and verify click attribution registers under the correct channel."
+      },
+      {
+        "id": "daily_buying_intent_monitor",
+        "name": "Daily Buying-Intent Social Thread Monitor",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Enable Daily Buying-Intent Social Thread Monitor",
+        "customer_outcome": "Receive 5 warm leads raising their hand in public every day across Reddit, X, YouTube, and LinkedIn—each with a helpful, voice-matched reply drafted for you plus insights on what buyers dislike about competitors.",
+        "intake_fields": [
+          {
+            "key": "target_keywords",
+            "label": "Buyer-intent keywords and competitor names to monitor",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "daily_digest_email",
+            "label": "Email for daily 5-thread digest",
+            "type": "email",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Configure cross-platform keyword and competitor monitors.",
+          "Set up brand-voice reply drafting templates.",
+          "Schedule automated daily 5-thread digest delivery."
+        ],
+        "smoke_test_verification": "Deliver the first 5 live threads from the past 7 days with drafted replies and tune keyword filters after Day 3."
+      },
+      {
+        "id": "weekly_branded_audio_briefing",
+        "name": "Automated Weekly Branded Audio Briefing / Podcast",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add Weekly Branded Audio Briefing / Podcast",
+        "customer_outcome": "Turns your newsletters, articles, or industry updates into a polished 10-minute weekly branded podcast you can share with clients or teams without ever recording a word.",
+        "intake_fields": [
+          {
+            "key": "source_feed_url",
+            "label": "Newsletter archive, blog RSS, or source URLs",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "key": "distribution_goal",
+            "label": "Intended audience",
+            "type": "select",
+            "options": [
+              "Client Newsletter Add-On",
+              "Internal Team Briefing",
+              "Public Podcast"
+            ],
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Connect newsletter/article ingestion sources.",
+          "Configure branded intro/outro and natural conversational audio format.",
+          "Schedule automated weekly episode generation and delivery."
+        ],
+        "smoke_test_verification": "Produce one 5-minute pilot episode from the client's most recent newsletter for voice and tone sign-off."
+      },
+      {
+        "id": "web_app_security_audit",
+        "name": "6-Phase Web App & Site Security Audit",
+        "category": "Privacy, Security & Executive Control",
+        "checkbox_label": "Add 6-Phase Web App & Site Security Audit",
+        "customer_outcome": "Finds exposed API keys, open databases, and auth flaws before hackers or customers do—delivered as a plain-English report with exact fixes and optional ongoing release re-checks.",
+        "intake_fields": [
+          {
+            "key": "app_or_repo_target",
+            "label": "Staging URL or repository details",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "written_testing_authorization",
+            "label": "I am the authorized owner and grant written permission to run a structured security audit",
+            "type": "checkbox",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Log signed written testing authorization.",
+          "Execute structured 6-phase security audit across auth, API keys, endpoints, and data exposure.",
+          "Deliver plain-English vulnerability report and remediation checklist."
+        ],
+        "smoke_test_verification": "Review confirmed findings with the client and verify remediation on re-scan."
+      },
+      {
+        "id": "ecommerce_product_image_sets",
+        "name": "E-Commerce Lifestyle & Infographic Product Image Sets",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add 7-Image Product Listing Sets",
+        "customer_outcome": "Turns plain product photos into a 7-image high-converting lifestyle and infographic listing set in 48 hours while preserving your exact product details.",
+        "intake_fields": [
+          {
+            "key": "product_photo_folder",
+            "label": "Link to high-resolution source product photos",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "key_product_features",
+            "label": "Top 3 to 5 features/dimensions to call out on infographics",
+            "type": "textarea",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Ingest clean product photos and brand style references.",
+          "Generate 7-image set (hero, lifestyle scenes, feature infographics) via repeatable studio workflow.",
+          "QA every asset for exact product fidelity and deliver upload-ready files."
+        ],
+        "smoke_test_verification": "Deliver 1 hero lifestyle image first for visual approval before rendering the remaining 6 images."
+      },
+      {
+        "id": "multilingual_video_dubbing",
+        "name": "Multilingual Creator-Voice Video Dubbing",
+        "category": "Content, Social & Omni-Channel Marketing",
+        "checkbox_label": "Add Multilingual Creator-Voice Video Dubbing",
+        "customer_outcome": "Unlocks a brand-new international audience from videos you have already made by dubbing them into secondary languages (e.g., Spanish) in your own voice with translated captions.",
+        "intake_fields": [
+          {
+            "key": "target_languages",
+            "label": "Target dubbing language(s) (e.g., Spanish, French, German)",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "video_source_url",
+            "label": "YouTube channel or video folder link",
+            "type": "url",
+            "required": true
+          },
+          {
+            "key": "voice_cloning_consent",
+            "label": "I grant explicit written consent to clone my voice solely for dubbing my own videos",
+            "type": "checkbox",
+            "required": true
+          }
+        ],
+        "setup_steps": [
+          "Log signed written voice-cloning consent and ingest clean voice reference audio.",
+          "Translate script, generate voice-matched dub, and burn/attach localized captions.",
+          "Deliver ready-to-publish localized video files."
+        ],
+        "smoke_test_verification": "Deliver a 60-second dubbed sample from the client's top video for accent and voice-match sign-off before batch processing."
+      }
+    ]
+  }
+]

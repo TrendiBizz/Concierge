@@ -56,7 +56,7 @@ def _website(value: str) -> str:
     return text
 
 
-async def submit(*, kind: str, email: str, name: str = "", website: str = "", message: str = "",
+async def submit(*, addons=None, kind: str, email: str, name: str = "", website: str = "", message: str = "",
                  plan: str = "", channels: list[str] | None = None, referral: str = "",
                  trap: str = "", ip: str = "", user_agent: str = "") -> dict:
     if kind not in KINDS:
@@ -71,10 +71,19 @@ async def submit(*, kind: str, email: str, name: str = "", website: str = "", me
     if not flood_guard.memory_allow("site-enquiry:ip", ip or "unknown", PER_IP_PER_HOUR, 3600) \
             or not flood_guard.memory_allow("site-enquiry:all", "all", ALL_PER_HOUR, 3600):
         raise Refused("Too many enquiries just now. Email admin@trendibizz.com instead.", 429)
+    stored = _clean(message, 4000, multiline=True)
+    if addons is not None:
+        import json
+        from .addon_intake import build
+        manifest = build(addons, kind, name or website, address)
+        summary = "Requested add-ons for review: " + ", ".join(
+            item["addon_name"] for item in manifest["provisioning_queue"])
+        message = summary + "\n" + manifest["manifest_id"] + "\n" + stored
+        stored = message + "\n\n" + json.dumps(manifest, ensure_ascii=False)
     row = await db.pool().fetchrow(
         "INSERT INTO site_enquiries(kind,name,email,website,message,plan,channels,referral,ip,user_agent) "
         "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",
-        kind, _clean(name, 120), address, _website(website), _clean(message, 4000, multiline=True),
+        kind, _clean(name, 120), address, _website(website), stored,
         _clean(plan, 20), _clean(", ".join(channels or []), 300), _REF.sub("", referral or "")[:32].upper(),
         _clean(ip, 64), _clean(user_agent, 300),
     )
