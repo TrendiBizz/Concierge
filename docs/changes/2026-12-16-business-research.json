@@ -1,0 +1,7 @@
+{
+ "change":"Add aggregate journey milestones, a read-only Analytics report, budgeted market and AI research and a private monitoring queue. Update the privacy notice.",
+ "customer_effect":"The site measures selected navigation actions without including form answers, add-on names or report amounts in these events.",
+ "verification":"Test duplicate selections in both browser widths and check account, budget, provider and report states separately.",
+ "offer_decision":"Internal research and measurement. Managed extensions remain candidates until verified for each client.",
+ "addon_ids":[]
+}

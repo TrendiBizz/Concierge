@@ -29,3 +29,27 @@ window.trendiEntry = function () {
 window.trendiLead = function (service) {
   try { gtag('event','generate_lead',{service,first_channel:window.trendiEntry().entry_source || 'unknown'}); } catch {}
 };
+
+// Fixed milestones only. Count intent separately from verified activations and sales.
+(() => {
+  const observed = new Set();
+  function milestone(name) {
+    if (observed.has(name)) return;
+    observed.add(name);
+    gtag('event', name);
+  }
+  if (location.pathname === '/pricing') milestone('pricing_view');
+  document.addEventListener('change', event => {
+    if (event.target.matches?.('input[type="checkbox"][data-addon-id]:checked')) milestone('addon_selected');
+  });
+  document.addEventListener('click', event => {
+    const a = event.target.closest?.('a[href]');
+    if (!a || a.origin !== location.origin) return;
+    if (a.pathname === '/owner/trial') milestone('trial_link_click');
+    if (a.pathname === '/concierge-start') milestone('setup_link_click');
+    if (a.pathname === '/pricing') milestone('pricing_link_click');
+  });
+  document.addEventListener('click', event => {
+    if (event.target.id === 'report-export' && !event.target.disabled) milestone('report_export_click');
+  });
+})();

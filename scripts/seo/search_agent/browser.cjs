@@ -65,6 +65,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await box.check();
  assert.equal(await p.locator('.kpi-grid article').count(),5);
  await box.uncheck();
+ await box.check();
+ await box.uncheck();
+ assert.equal(await p.evaluate(()=>window.dataLayer.filter(x=>x[1]==='addon_selected').length),1);
  await p.goto(base+'/concierge-start');
  assert.equal(await p.evaluate(()=>window.trendiEntry().entry_landing),'/ai-office-cost');
  console.log(base,width,'comparison, dashboard, attribution passed');
