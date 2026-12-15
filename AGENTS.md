@@ -34,3 +34,7 @@ box-only changes are lost or silently diverge. "It works" and "it is what we com
 `scripts/dev/test-db.sh` first, then
 `cd api && PYTHONPATH="$(cd .. && pwd)/QA/verification/shims" TEST_DATABASE_URL=postgresql://postgres:pw@127.0.0.1:55433/postgres /Users/jo/work-staging/venv-concierge/bin/python -m pytest -q`
 Re-run `verify-deploy.sh` after pushing. If every git command fails with `missing config key GIT_CONFIG_KEY_0`, prefix git with `env -u GIT_CONFIG_COUNT` (harness fault, not the repo; see `docs/AGENTS_DETAIL.md`).
+
+## Change records and customer offers
+For every distinct change, including fixes and internal work, add a dated JSON file in docs/changes/ following 2026-12-16-offer-guide.json. Explain what changed, customer effect, test evidence and whether this is included, internal, a candidate, a changed option or a retirement. Link affected current addon_ids or use [] for internal work and pending ideas. Keep records private. Review each change against the diff.
+For approved options update api/app/data/addons.json, docs/offer-guide.json and the catalogue tests/counts together. Run python3 scripts/offer-guide.py --write then python3 scripts/offer-guide.py and node scripts/verify-addons.mjs. Never infer availability from code alone.

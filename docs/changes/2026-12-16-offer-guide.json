@@ -1,0 +1,7 @@
+{
+  "change": "Added inline category guides to both product pages, a summary register keyed by catalogue ID, a generator, contributor instructions and a CI check for change records.",
+  "customer_effect": "Visitors can compare 22 Concierge and 15 SEO options before choosing any on the existing selection pages.",
+  "verification": "Generated both pages and checked all 37 summaries. SEO check passed for 81 pages. Five add-on tests passed.",
+  "offer_decision": "Improves discovery of existing options. No new service or activation.",
+  "addon_ids": []
+}

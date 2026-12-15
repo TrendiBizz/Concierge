@@ -1,0 +1,150 @@
+{
+  "private_local_edition": [
+    "Local processing",
+    "Discuss which business records can stay on your own equipment."
+  ],
+  "b2b_crm_sales_ops": [
+    "Sales call preparation",
+    "Review a customer’s history and open deals before a call."
+  ],
+  "executive_kpi_dashboard": [
+    "Management dashboard",
+    "See sales and operating figures together. Available on request."
+  ],
+  "omnichannel_shared_inbox": [
+    "Shared team inbox",
+    "Let colleagues pick up enquiries across connected channels."
+  ],
+  "interactive_quote_qualifier": [
+    "Quote questions",
+    "Collect job details before preparing an estimate."
+  ],
+  "speed_to_lead_automation": [
+    "Lead follow-up",
+    "Acknowledge new enquiries and assign the next step."
+  ],
+  "automated_ap_invoice_parsing": [
+    "Supplier invoices",
+    "Extract bill details for your accounts team to review."
+  ],
+  "digital_document_archive": [
+    "Document search",
+    "Find answers in scanned files and business records."
+  ],
+  "private_sop_handbook_bot": [
+    "Staff handbook",
+    "Answer new starters’ questions using your procedures."
+  ],
+  "automated_esignatures": [
+    "Electronic signatures",
+    "Collect signed quotes, leases or work orders."
+  ],
+  "automated_invoicing_ar_chasing": [
+    "Invoice reminders",
+    "Follow up on overdue customer invoices."
+  ],
+  "inbound_call_scorecards": [
+    "Call reviews",
+    "Use authorised calls to identify coaching opportunities."
+  ],
+  "past_customer_winback": [
+    "Past customers",
+    "Prepare follow-ups for customers due for another service."
+  ],
+  "same_day_proposal_generator": [
+    "Sales proposals",
+    "Turn enquiry details into a branded proposal draft."
+  ],
+  "fleet_gps_customer_alerts": [
+    "Arrival updates",
+    "Use vehicle location to tell customers when to expect your team."
+  ],
+  "ai_applicant_scoring_desk": [
+    "Recruitment support",
+    "Organise applications against job criteria for human review."
+  ],
+  "staff_time_leak_audit": [
+    "Workflow review",
+    "Identify repetitive tasks that take up staff time."
+  ],
+  "barcode_inventory_alerts": [
+    "Stock alerts",
+    "Track items by barcode and flag low stock."
+  ],
+  "after_hours_camera_alerts": [
+    "After-hours alerts",
+    "Flag activity from connected site cameras for review."
+  ],
+  "private_exam_course_tutor": [
+    "Course tutor",
+    "Help learners practise using your course materials."
+  ],
+  "business_sale_listing_packs": [
+    "Business sale packs",
+    "Prepare listing drafts from approved business information."
+  ],
+  "photo_to_3d_part_modeling": [
+    "Replacement part modelling",
+    "Create a 3D model from part photos for technical review."
+  ],
+  "monthly_search_visibility_scorecard": [
+    "Monthly search report",
+    "Compare keyword positions and Google clicks month by month."
+  ],
+  "live_ai_visibility_tracker": [
+    "AI search mentions",
+    "Track when AI answers mention or link to your business."
+  ],
+  "weekly_competitor_digest": [
+    "Competitor updates",
+    "Review changes to competitors’ websites and offers each week."
+  ],
+  "post_job_review_booster": [
+    "Review requests",
+    "Invite customers to share honest feedback after a job."
+  ],
+  "uptime_booking_ssl_guard": [
+    "Website monitoring",
+    "Get alerts when booking pages fail or certificates need attention."
+  ],
+  "website_visual_polish_48h": [
+    "Website refresh",
+    "Improve the layout and presentation of existing pages."
+  ],
+  "social_media_autopilot": [
+    "Social posts",
+    "Prepare posts in your brand voice for connected accounts."
+  ],
+  "automated_listing_video_reels": [
+    "Listing videos",
+    "Turn property or product listings into vertical videos."
+  ],
+  "longform_to_social_clips": [
+    "Captioned clips",
+    "Cut longer recordings into short clips for social channels."
+  ],
+  "offline_qr_link_attribution": [
+    "QR campaign tracking",
+    "See which flyers or signs bring people to your website."
+  ],
+  "daily_buying_intent_monitor": [
+    "Enquiry monitoring",
+    "Find public conversations where people ask about services you offer."
+  ],
+  "weekly_branded_audio_briefing": [
+    "Audio briefings",
+    "Turn newsletters into a branded weekly audio update."
+  ],
+  "web_app_security_audit": [
+    "Website security review",
+    "Get a prioritised list of website security issues to address."
+  ],
+  "ecommerce_product_image_sets": [
+    "Product images",
+    "Show products in use and explain key features visually."
+  ],
+  "multilingual_video_dubbing": [
+    "Video translation",
+    "Adapt existing videos for audiences in other languages."
+  ]
+}
