@@ -6,6 +6,10 @@ from urllib.parse import urlsplit
 from business import D,R,plan,prompts
 from analyse import table,save,read,host
 
+def buying_question(title):
+    topic=re.search(r'receptionist|missed calls?|answering service|ai visibility|ai search|call answering',title,re.I)
+    intent=re.search(r'looking for|recommend|alternative|which|worth|switching|anyone use|how are you|what handoff|main line|comparing',title,re.I)
+    return bool(topic and intent and not re.search(r'linkedin network|reselling|i.m building|for an .* ad',title,re.I))
 def ai_result(data):
     answer=data.get('result',data)
     text=answer.get('text') or answer.get('markdown') or answer.get('answer')
@@ -63,7 +67,7 @@ def build():
                     if v['url'] in people:continue
                     people.add(v['url']);title=v.get('title') or ''
                     intent='Question' if '?' in title else 'Discussion'
-                    if re.search('looking for|recommend|alternative|which|worth|switching|anyone use',title,re.I):intent='Potential buying question'
+                    if buying_question(title):intent='Potential buying question'
                     rows[k].append([intent,title[:210],v.get('subreddit'),v['url']])
             elif k=='map':
                 urls={v['url'] for v in x['rows'] if v.get('url')};pages[label]=sorted(urls)

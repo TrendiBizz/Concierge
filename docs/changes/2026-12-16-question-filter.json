@@ -1,0 +1,7 @@
+{
+ "change":"Require both a relevant topic and intent when sorting discussion titles. Exclude networking and self-promotion from draft opportunities.",
+ "customer_effect":"Internal report quality only. A generic career question had been classified from a single word.",
+ "verification":"Negative career and networking fixtures plus a positive missed-call question.",
+ "offer_decision":"Internal analysis only.",
+ "addon_ids":[]
+}

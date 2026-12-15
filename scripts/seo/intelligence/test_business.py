@@ -3,6 +3,10 @@ from unittest.mock import patch,Mock
 from pathlib import Path
 import business as b, business_report as report, journey
 class Tests(unittest.TestCase):
+    def test_intent(self):
+        self.assertFalse(report.buying_question('Which direction after passing Salesforce admin?'))
+        self.assertTrue(report.buying_question('How are you handling missed calls on a job site?'))
+        self.assertFalse(report.buying_question('Looking for a LinkedIn network of AI receptionists'))
     def test_month(self):
         jobs={}
         for d in range(1,32):
