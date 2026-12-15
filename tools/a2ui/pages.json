@@ -322,5 +322,21 @@
   {
     "file": "tools/structured-data-check.html",
     "added": false
+  },
+  {
+    "file": "accessible-business-concierge.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-vs-answering-service.html",
+    "added": false
+  },
+  {
+    "file": "news/f5-big-ip-apm-ai-guardrails-exploited.html",
+    "added": false
+  },
+  {
+    "file": "news/hashicorp-signing-keys-and-lock-files.html",
+    "added": false
   }
 ]

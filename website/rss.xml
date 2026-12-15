@@ -6,7 +6,23 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>HashiCorp: a signature is not a clean build</title>
+      <link>https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>HashiCorp says its releases are authentic. If the credentials behind that check were among the stolen secrets, a valid signature proves less than it looks.</description>
+    </item>
+    <item>
+      <title>F5 patches two flaws attackers already used</title>
+      <link>https://trendibizz.com/news/f5-big-ip-apm-ai-guardrails-exploited</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/f5-big-ip-apm-ai-guardrails-exploited</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>F5 has confirmed two flaws were exploited in the wild. One needs no login and runs code on the BIG-IP data plane; the other sits behind an admin login.</description>
+    </item>
     <item>
       <title>Australia Post Breach: Why Former Staff Are Exposed</title>
       <link>https://trendibizz.com/news/australia-post-breach-former-staff-exposed-2026-12-13</link>

@@ -45,6 +45,26 @@
    ]
   },
   {
+   "label": "Accessible AI Receptionist for Deaf Business Owners",
+   "href": "/accessible-business-concierge",
+   "group": "Page",
+   "keywords": [
+    "answers",
+    "bookings",
+    "business",
+    "calls",
+    "chat",
+    "concierge",
+    "deaf",
+    "enquiries",
+    "owner",
+    "phone",
+    "started",
+    "trendi",
+    "without"
+   ]
+  },
+  {
    "label": "After-Hours Call Answering & Appointment Booking",
    "href": "/after-hours-answering",
    "group": "Page",
@@ -384,6 +404,28 @@
    ]
   },
   {
+   "label": "AI Receptionist vs Answering Service: How to Choose",
+   "href": "/ai-receptionist-vs-answering-service",
+   "group": "Page",
+   "keywords": [
+    "access",
+    "answering",
+    "answers",
+    "bookings",
+    "businesses",
+    "compared",
+    "costs",
+    "does",
+    "each",
+    "pick",
+    "receptionist",
+    "service",
+    "should",
+    "what",
+    "written"
+   ]
+  },
+  {
    "label": "AI SEO services, done for you",
    "href": "/ai-seo-services",
    "group": "Page",
@@ -474,25 +516,25 @@
    ]
   },
   {
-   "label": "Concierge: AI receptionist and AI office",
+   "label": "AI Receptionist & AI Answering Service for Business",
    "href": "/concierge",
    "group": "Page",
    "keywords": [
-    "before",
+    "accessibility",
+    "answering",
     "bookings",
-    "built",
-    "channel",
+    "business",
+    "call",
+    "combines",
     "concierge",
-    "each",
+    "configured",
     "enquiries",
-    "follow",
-    "from",
-    "goes",
-    "live",
-    "month",
-    "office",
     "tested",
-    "with"
+    "trendi",
+    "with",
+    "workflows",
+    "written",
+    "your"
    ]
   },
   {
@@ -950,6 +992,53 @@
     "says",
     "viewed",
     "what"
+   ]
+  },
+  {
+   "label": "F5 patches two flaws attackers already used",
+   "href": "/news/f5-big-ip-apm-ai-guardrails-exploited",
+   "group": "News",
+   "keywords": [
+    "admin",
+    "behind",
+    "code",
+    "confirmed",
+    "data",
+    "exploited",
+    "flaws",
+    "login",
+    "needs",
+    "other",
+    "plane",
+    "runs",
+    "sits",
+    "were",
+    "wild"
+   ]
+  },
+  {
+   "label": "HashiCorp: a signature is not a clean build",
+   "href": "/news/hashicorp-signing-keys-and-lock-files",
+   "group": "News",
+   "keywords": [
+    "among",
+    "authentic",
+    "behind",
+    "check",
+    "credentials",
+    "hashicorp",
+    "less",
+    "looks",
+    "proves",
+    "releases",
+    "says",
+    "secrets",
+    "signature",
+    "stolen",
+    "than",
+    "that",
+    "valid",
+    "were"
    ]
   },
   {

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>HashiCorp: a signature is not a clean build | Trendi</title>
+<meta content="HashiCorp says its releases are authentic. If the credentials behind that check were among the stolen secrets, a valid signature proves less than it looks." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-15" property="article:published_time"/>
+<meta content="HashiCorp: a signature is not a clean build | Trendi" property="og:title"/>
+<meta content="HashiCorp says its releases are authentic. If the credentials behind that check were among the stolen secrets, a valid signature proves less than it looks." property="og:description"/>
+<meta content="https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="HashiCorp: a signature is not a clean build | Trendi" name="twitter:title"/>
+<meta content="HashiCorp says its releases are authentic. If the credentials behind that check were among the stolen secrets, a valid signature proves less than it looks." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files#article","headline":"HashiCorp: a signature is not a clean build","description":"HashiCorp says its releases are authentic. If the credentials behind that check were among the stolen secrets, a valid signature proves less than it looks.","url":"https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files","mainEntityOfPage":"https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files","datePublished":"2026-12-15","dateModified":"2026-12-15","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>HashiCorp: a signature is not a clean build</h1><p class="byline">By Trendi · Published <time datetime="2026-12-15">15 December 2026</time></p>
+<div class="answer"><p>Terraform checks a signature before it installs a provider. If the signing credentials were among the secrets that left the building, the tick proves the key, not the build.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#who-is-affected">Who is affected</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>On 5 December HashiCorp found malicious activity in the systems it uses to build, sign and distribute its software. It published bulletin HCSEC-2026-64 on 7 December; by 9 December it had found unauthorised access inside HCP Terraform and suspended it.<a class="cite-ref" href="#source-1">[1]</a> The status page still showed a full outage at the time of writing.<a class="cite-ref" href="#source-2">[2]</a></p>
+<p>Its 8 December update says it found no evidence the Signore1 signing key was compromised or exfiltrated, no unauthorised release signing between 4 and 8 December, and no evidence published releases were compromised. On 11 December it said a small subset of customers had been impacted and notified directly, and that HCP Terraform stays suspended for "security hardening activities in preparation for service restoration".<a class="cite-ref" href="#source-1">[1]</a></p>
+<p>Aikido Security, which disclosed the incident on 7 December, says two HashiCorp bot accounts pushed branches to 12 repositories with workflows and Go tests built to collect CI secrets. It traces credentials leaving at least six repositories, including Vault, Packer, the developer site and the AWS, Google and Azure Terraform providers, and very likely the HCP provider. Items listed include release keys, Signore signing service credentials, an Artifactory token, a Terraform Registry sync token, GitHub tokens and a Vercel token for the developer site.<a class="cite-ref" href="#source-3">[3]</a></p>
+<p>Aikido says some attacker steps failed and that it found no malicious code on a default branch, release branch, release or production deploy. StepSecurity, working from GitHub's public records, counted 30 attacker files across 34 commits and more than 100 workflow runs.<a class="cite-ref" href="#source-5">[5]</a></p>
+<h2 id="who-is-affected">Who is affected</h2>
+<p>Anyone who installs Vault, Consul, Packer or the AWS, Google, Azure or HCP Terraform providers depends on HashiCorp's pipeline, as does anyone who follows install instructions on developer.hashicorp.com.<a class="cite-ref" href="#source-3">[3]</a> HashiCorp says self-managed Vault, Terraform, Packer, Boundary, Consul and Nomad are not impacted by the HCP Terraform access, and that third-party providers are out of scope.<a class="cite-ref" href="#source-1">[1]</a> HCP Terraform customers are affected by the suspension.</p>
+<h2 id="what-to-do">What to do</h2>
+<p>HashiCorp's guidance is to pin Terraform dependencies with a lock file, use official distribution channels such as the Terraform Registry, review logs against the published indicators of compromise, and temporarily avoid automated upgrades of Terraform, providers and other HashiCorp software while it rotates potentially affected signing credentials.<a class="cite-ref" href="#source-1">[1]</a></p>
+<p>The lock file is the part worth understanding. Terraform records provider checksums on first install and refuses a later package that does not match, which protects the versions already in use. It is trust on first use: a version the lock file has never seen has nothing to be checked against.<a class="cite-ref" href="#source-4">[4]</a> Aikido's advice goes further: check a new release against its tag, changelog and normal release channels and not only its signature, hold automatic upgrades, and treat an unusual release time or account as suspect.<a class="cite-ref" href="#source-3">[3]</a></p>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>It does not mean a compromised release has been found. HashiCorp says no evidence, and Aikido found no malicious code on the branches and releases it checked.</p>
+<p>It does not mean the signature check is broken. A signature answers one question, which key signed this. It does not answer the one people hear when they see a tick: whether the pipeline that held the key was clean.</p>
+<p>It does not settle the disagreement. HashiCorp says it found no evidence the signing key was compromised or exfiltrated. Aikido says signing service credentials appear to have left.<a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-3">[3]</a></p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>The lesson is about where credentials live. A branch can become a release path when repository secrets are attached to whatever runs on it. The bot accounts were ordinary accounts with write access, and what they went after was the material behind the green tick.</p>
+<p>So ask the people who run your supply chain two questions: which secrets can a workflow on a new branch reach, and where do you keep signing material that a compromised account could copy. A signature tells you who signed. It does not tell you how safe the signer was.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">HashiCorp, HCSEC-2026-64 security update regarding HashiCorp CI systems: <a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844" rel="noopener">https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844</a></li><li id="source-2">HashiCorp status page, incident 01M9DS6RZCX399J3JDHHHVJ65W: <a href="https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W" rel="noopener">https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W</a></li><li id="source-3">Aikido Security, "Stolen HashiCorp release keys put Terraform and Vault users at risk": <a href="https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk" rel="noopener">https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk</a></li><li id="source-4">HashiCorp Developer, Terraform dependency lock file: <a href="https://developer.hashicorp.com/terraform/language/files/dependency-lock" rel="noopener">https://developer.hashicorp.com/terraform/language/files/dependency-lock</a></li><li id="source-5">StepSecurity, "Seven Payloads in 80 Minutes": <a href="https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline" rel="noopener">https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=20261127a"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
