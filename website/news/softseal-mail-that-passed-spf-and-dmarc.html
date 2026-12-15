@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>SoftSeal: forged mail that passed SPF and DMARC | Trendi</title>
+<meta content="A Microsoft 365 connector flaw let attackers forge mail from 101 brands and still pass SPF, DMARC and ARC checks. Microsoft fixed it on 6 December." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-16" property="article:published_time"/>
+<meta content="SoftSeal: forged mail that passed SPF and DMARC | Trendi" property="og:title"/>
+<meta content="A Microsoft 365 connector flaw let attackers forge mail from 101 brands and still pass SPF, DMARC and ARC checks. Microsoft fixed it on 6 December." property="og:description"/>
+<meta content="https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="SoftSeal: forged mail that passed SPF and DMARC | Trendi" name="twitter:title"/>
+<meta content="A Microsoft 365 connector flaw let attackers forge mail from 101 brands and still pass SPF, DMARC and ARC checks. Microsoft fixed it on 6 December." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc#article","headline":"SoftSeal: forged mail that passed SPF and DMARC","description":"A Microsoft 365 connector flaw let attackers forge mail from 101 brands and still pass SPF, DMARC and ARC checks. Microsoft fixed it on 6 December.","url":"https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc","mainEntityOfPage":"https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>SoftSeal: forged mail that passed SPF and DMARC</h1><p class="byline">By Trendi · Published <time datetime="2026-12-16">16 December 2026</time></p>
+<div class="answer"><p>A forged header and a Microsoft 365 inbound connector made mail from 101 brands pass SPF, DMARC and ARC at the receiver.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#who-is-affected">Who is affected</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>Guardio Labs published research on 14 December 2026 on a technique it calls SoftSeal. Someone with a Microsoft 365 tenant could send mail that looked like it came from another organisation's domain, and have the receiving gateway record SPF pass, DMARC pass and ARC pass.<a class="cite-ref" href="#source-1">[1]</a></p>
+<p>None of it needed a flaw in the impersonated brand's mail systems. The attacker added an inbound connector of the on-premises type to their own tenant, pointing at a server they controlled, and used Enhanced Filtering for Connectors, a Microsoft setting that tells Exchange to check SPF against an earlier hop rather than the connecting address.<a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-3">[3]</a> Then a line in the message header, carrying an address copied from the target brand's own SPF record, did the rest: Exchange recorded SPF as passed, and because the sender domain aligned, DMARC passed on the same result.<a class="cite-ref" href="#source-1">[1]</a></p>
+<p>The mail then left through Microsoft's shared outbound servers, which sit under spf.protection.outlook.com and are listed in the SPF records of most organisations that use Microsoft 365.<a class="cite-ref" href="#source-1">[1]</a></p>
+<p>Guardio says the activity had been running since October 2026 and had used more than 101 brands, among them GitHub, Cisco, Hilton and UBS. In the 30 days it measured it logged more than 40,000 messages across 76 brands.<a class="cite-ref" href="#source-1">[1]</a> It reported the technique to Microsoft's Security Response Center on 9 November 2026, case 179287. Microsoft confirmed the issue on 5 December and deployed a fix on 6 December.<a class="cite-ref" href="#source-1">[1]</a><a class="cite-ref" href="#source-2">[2]</a></p>
+<p>Microsoft's advisory ADV260002, published on 10 December, says a containment rule in Defender for Office 365 now makes mail matching this pattern fail authentication at the receiving system, and that Microsoft has taken action against the tenants used. It also says admins do not need to change their Enhanced Filtering settings.<a class="cite-ref" href="#source-2">[2]</a></p>
+<p>One number from Guardio deserves attention: the researchers say about one in six of the world's top 10,000 domains publish an SPF record that lists Microsoft as an authorised sender. They have not published how they counted that.<a class="cite-ref" href="#source-1">[1]</a></p>
+<h2 id="who-is-affected">Who is affected</h2>
+<p>Anyone who receives email. The technique worked only on the sender's tenant and Microsoft's service, so nothing had to be compromised at the organisation being impersonated. Microsoft says it found no evidence of unauthorised access to customer tenants, mailboxes or data.<a class="cite-ref" href="#source-2">[2]</a></p>
+<p>The organisations at risk from impersonation are those whose SPF record lists Microsoft as an authorised sender, which is most of those using Microsoft 365 for email.</p>
+<h2 id="what-to-do">What to do</h2>
+<ul><li>Do not treat a passing SPF or DMARC result as proof that a message is genuine. It is a statement about the domain's settings.</li><li>Use a passkey or security key to sign in where you can. Guardio points to phishing-resistant sign-in as the control that still holds when an email looks perfect.<a class="cite-ref" href="#source-1">[1]</a></li><li>Move DMARC to enforcement (quarantine or reject) and read the aggregate reports. They are how you find out that somebody is sending as your domain.</li><li>If you run your own mail, sign all outbound mail with DKIM, including mail you send through third parties. That is Microsoft's first recommendation too.<a class="cite-ref" href="#source-2">[2]</a></li><li>If you want to hunt for this, look for the header combination Guardio describes: the Enhanced Filtering H: address differs from the connecting IP in CIP:, the tag SFP:1501, FromEntityHeader: HybridOnPrem, a Return-Path that matches the From domain, and X-OriginatorOrg naming a tenant unrelated to the brand.<a class="cite-ref" href="#source-1">[1]</a></li></ul>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>It does not mean any of the 101 brands was breached. Microsoft says it found no evidence of unauthorised access to customer tenants, mailboxes or data, and the impersonated organisation's own sending logs would not show the mail, because that organisation never sent it.<a class="cite-ref" href="#source-2">[2]</a></p>
+<p>It does not mean DMARC failed. DMARC passed. The check was satisfied by the sending tenant's connector configuration.</p>
+<p>It does not mean SPF and DMARC are useless. The flaw was in how Microsoft evaluated a connector setting, and the fix is service-side. Enforcing DMARC remains the advice.<a class="cite-ref" href="#source-2">[2]</a></p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>For a business the lesson is not about Microsoft 365 internals. It is that "the email passed every check" is a weaker sentence than it sounds. A check is answered by the sender's own configuration, so an attacker who can borrow a well-configured sender can borrow the good name of a check.</p>
+<p>Two habits help here. Switch on passkeys or security keys for the accounts that matter, and train the people who pay invoices to type the address they know rather than follow a link in a message. If your business sends email, know what your SPF record authorises and read your DMARC reports. Find out which of your software vendors is sending mail on your behalf, and check that each one is signed.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Guardio Labs, "SoftSeal: Microsoft 365 flaw let attackers forge emails from major brands", 14 December 2026: <a href="https://guard.io/labs/softseal---microsoft-365-flaw-let-attackers-forge-emails-from-major-brands" rel="noopener">https://guard.io/labs/softseal---microsoft-365-flaw-let-attackers-forge-emails-from-major-brands</a></li><li id="source-2">Microsoft Security Response Center, ADV260002: "Microsoft guidance on email spoofing through Exchange Online inbound connector configurations", 10 December 2026: <a href="https://msrc.microsoft.com/update-guide/vulnerability/ADV260002" rel="noopener">https://msrc.microsoft.com/update-guide/vulnerability/ADV260002</a></li><li id="source-3">Microsoft Learn, "Enhanced filtering for connectors in Exchange Online": <a href="https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/enhanced-filtering-for-connectors" rel="noopener">https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/enhanced-filtering-for-connectors</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=20261127a"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>

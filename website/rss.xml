@@ -6,7 +6,23 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Yotpo breach: reading a vendor breach notice</title>
+      <link>https://trendibizz.com/news/yotpo-breach-barnes-and-noble-vendor-notice</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/yotpo-breach-barnes-and-noble-vendor-notice</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Barnes &amp; Noble told customers a review platform, Yotpo, held their name, email and order details. Neither notice says how many people or how it happened.</description>
+    </item>
+    <item>
+      <title>SoftSeal: forged mail that passed SPF and DMARC</title>
+      <link>https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/softseal-mail-that-passed-spf-and-dmarc</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>A Microsoft 365 connector flaw let attackers forge mail from 101 brands and still pass SPF, DMARC and ARC checks. Microsoft fixed it on 6 December.</description>
+    </item>
     <item>
       <title>HashiCorp: a signature is not a clean build</title>
       <link>https://trendibizz.com/news/hashicorp-signing-keys-and-lock-files</link>
