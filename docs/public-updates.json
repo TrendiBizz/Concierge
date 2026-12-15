@@ -1,15 +1,38 @@
 {
   "concierge": {
     "2026-12": [
-      ["Check your numbers immediately", "Tick Executive KPI Visual Dashboard to compare five figures with your targets. No account connection is needed for manual entry."],
-      ["Find add-ons for your trade", "Choose your business type to see suggested options. A builder can start with quote questions and add invoice reminders from the full list."],
-      ["Keep your shortlist", "Your selections carry over to the setup form in the same browser tab. You can review them before sending your enquiry."]
+      [
+        "Compare a call plan",
+        "Use your own minutes and rates on the cost page to compare a per-minute quote with Concierge."
+      ],
+      [
+        "Check your numbers immediately",
+        "Tick Executive KPI Visual Dashboard to compare five figures with your targets. No account connection is needed for manual entry."
+      ],
+      [
+        "Find add-ons for your trade",
+        "Choose your business type to see suggested options. A builder can start with quote questions and add invoice reminders from the full list."
+      ],
+      [
+        "Keep your shortlist",
+        "Your selections carry over to the setup form in the same browser tab. You can review them before sending your enquiry."
+      ]
     ]
   },
   "seo": {
     "2026-12": [
-      ["Compare Google and AI visibility", "Explore the monthly search report for keyword rankings and clicks, or the AI visibility tracker for mentions and links in AI answers."],
-      ["Track printed campaigns", "See how QR tracking can help you compare visits from flyers and signs. You can include it in the same enquiry as your search report."]
+      [
+        "Repeat our public checks",
+        "Our review guide explains how to test the site and which results need authorised data."
+      ],
+      [
+        "Compare Google and AI visibility",
+        "Explore the monthly search report for keyword rankings and clicks, or the AI visibility tracker for mentions and links in AI answers."
+      ],
+      [
+        "Track printed campaigns",
+        "See how QR tracking can help you compare visits from flyers and signs. You can include it in the same enquiry as your search report."
+      ]
     ]
   }
 }

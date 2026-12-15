@@ -1,0 +1,7 @@
+{
+  "change": "Store allowlisted source and first page with accepted enquiries. Add aggregate SQL and analytics event after successful storage.",
+  "customer_effect": "Measure which pages produce enquiries with no personal form data in the event.",
+  "verification": "API suite 2262 passed, 19 skipped. Tested valid and rejected paths.",
+  "offer_decision": "Internal",
+  "addon_ids": []
+}

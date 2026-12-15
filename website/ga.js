@@ -16,3 +16,16 @@ try {
     sessionStorage.setItem(key,JSON.stringify({source,landing:location.pathname}));
   }
 } catch { /* Storage is optional. */ }
+
+// First touch is an estimate. API independently allowlists source and public paths.
+window.trendiEntry = function () {
+  try {
+    const v = JSON.parse(sessionStorage.getItem('trendi.entry.v1'));
+    if (v && /^(campaign|direct|search|referral|internal)$/.test(v.source) &&
+        /^\/[a-z0-9/-]{0,150}$/.test(v.landing)) return {entry_source:v.source,entry_landing:v.landing};
+  } catch {}
+  return {};
+};
+window.trendiLead = function (service) {
+  try { gtag('event','generate_lead',{service,first_channel:window.trendiEntry().entry_source || 'unknown'}); } catch {}
+};

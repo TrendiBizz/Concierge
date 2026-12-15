@@ -730,6 +730,8 @@ async def onboarding_page():
 
 
 class SiteEnquiry(BaseModel):
+    entry_source: str = Field(default="", max_length=24)
+    entry_landing: str = Field(default="", max_length=160)
     addons: addon_api.Selection | None = None
     model_config = ConfigDict(extra="forbid")
     kind: Literal["seo", "concierge", "security"]

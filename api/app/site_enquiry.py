@@ -56,7 +56,7 @@ def _website(value: str) -> str:
     return text
 
 
-async def submit(*, addons=None, kind: str, email: str, name: str = "", website: str = "", message: str = "",
+async def submit(*, entry_source="", entry_landing="", addons=None, kind: str, email: str, name: str = "", website: str = "", message: str = "",
                  plan: str = "", channels: list[str] | None = None, referral: str = "",
                  trap: str = "", ip: str = "", user_agent: str = "") -> dict:
     if kind not in KINDS:
@@ -71,6 +71,9 @@ async def submit(*, addons=None, kind: str, email: str, name: str = "", website:
     if not flood_guard.memory_allow("site-enquiry:ip", ip or "unknown", PER_IP_PER_HOUR, 3600) \
             or not flood_guard.memory_allow("site-enquiry:all", "all", ALL_PER_HOUR, 3600):
         raise Refused("Too many enquiries just now. Email admin@trendibizz.com instead.", 429)
+    from .trial_offers import LANDINGS
+    source = entry_source if entry_source in {"campaign","direct","search","referral","internal"} else "unknown"
+    landing = entry_landing if entry_landing in LANDINGS else "unknown"
     stored = _clean(message, 4000, multiline=True)
     if addons is not None:
         import json
@@ -81,11 +84,11 @@ async def submit(*, addons=None, kind: str, email: str, name: str = "", website:
         message = summary + "\n" + manifest["manifest_id"] + "\n" + stored
         stored = message + "\n\n" + json.dumps(manifest, ensure_ascii=False)
     row = await db.pool().fetchrow(
-        "INSERT INTO site_enquiries(kind,name,email,website,message,plan,channels,referral,ip,user_agent) "
-        "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",
+        "INSERT INTO site_enquiries(kind,name,email,website,message,plan,channels,referral,ip,user_agent,entry_source,entry_landing) "
+        "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id",
         kind, _clean(name, 120), address, _website(website), stored,
         _clean(plan, 20), _clean(", ".join(channels or []), 300), _REF.sub("", referral or "")[:32].upper(),
-        _clean(ip, 64), _clean(user_agent, 300),
+        _clean(ip, 64), _clean(user_agent, 300), source, landing,
     )
     await _tell_the_operator(str(row["id"]), kind, address, name, website, message, plan, channels, referral)
     return {"ok": True, "id": str(row["id"])}

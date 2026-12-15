@@ -1,0 +1,7 @@
+{
+  "change": "Use final Google data, upsert scorecard dates and produce private inspection, country, device, priority and review reports.",
+  "customer_effect": "Internal evidence for choosing improvements.",
+  "verification": "10 inspections and 90 query/page pairs. Duplicate write and panel tests passed.",
+  "offer_decision": "Internal",
+  "addon_ids": []
+}

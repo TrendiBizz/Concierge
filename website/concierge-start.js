@@ -55,7 +55,7 @@
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        addons: form.addonSelection, kind: "concierge", email: values.get("email").trim(), name: values.get("business").trim(),
+        ...window.trendiEntry?.(), addons: form.addonSelection, kind: "concierge", email: values.get("email").trim(), name: values.get("business").trim(),
         website: url.href, message: values.get("details").trim(), plan: String(values.get("plan") || ""),
         channels: channels, trap: String(values.get("trap") || "")
       })
@@ -63,6 +63,7 @@
       return r.json().catch(function () { return {}; }).then(function (data) { return {ok: r.ok, data: data}; });
     }).then(function (res) {
       if (res.ok) {
+        if (res.data && res.data.id) window.trendiLead?.("concierge");
         if (button) button.disabled = false;
         status.textContent = "Thanks — we have your request. We will reply to " + values.get("email").trim() + " within one business day to confirm scope, pricing and next steps. Your request is awaiting review.";
         form.reset();

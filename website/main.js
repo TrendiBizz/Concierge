@@ -251,7 +251,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          addons: form.addonSelection, kind: "seo", email: field("email"), name: field("name"), website: field("site"),
+          ...window.trendiEntry?.(), addons: form.addonSelection, kind: "seo", email: field("email"), name: field("name"), website: field("site"),
           message: draft.body, referral: cleanRef(field("ref")), trap: field("trap")
         })
       }).then(function (r) {
@@ -259,6 +259,7 @@
       }).then(function (res) {
         if (button) { button.disabled = false; }
         if (res.ok) {
+          if (res.data && res.data.id) window.trendiLead?.("seo");
           var okMsg = "Thanks — we have it. We will reply to " + field("email") + " within one business day.";
           say(okMsg);
           if (window.TrendiUI && typeof window.TrendiUI.toast === "function") {
@@ -326,12 +327,12 @@
         "\nDeadline or compliance driver: " + (f("driver") || "(not given)") + "\n";
       fetch("/api/enquiry", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "security", email: f("email"), website: f("site"), message: msg, trap: f("trap") })
+        body: JSON.stringify({ ...window.trendiEntry?.(), kind: "security", email: f("email"), website: f("site"), message: msg, trap: f("trap") })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
       }).then(function (res) {
         if (btn) { btn.disabled = false; }
-        if (res.ok) { scopeSay("Thanks — we have it. We will reply to " + f("email") + " within one business day."); scopeForm.reset(); return; }
+        if (res.ok) { if (res.data && res.data.id) window.trendiLead?.("security"); scopeSay("Thanks — we have it. We will reply to " + f("email") + " within one business day."); scopeForm.reset(); return; }
         var fix = res.data && typeof res.data.detail === "string" && res.data.detail;
         scopeSay(fix || "We could not send that from here. Email admin@trendibizz.com instead.");
       }).catch(function () {

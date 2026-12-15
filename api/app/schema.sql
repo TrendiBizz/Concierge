@@ -1257,6 +1257,8 @@ CREATE TABLE IF NOT EXISTS site_enquiries (
     user_agent  text NOT NULL DEFAULT '',
     status      text NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','done','spam'))
 );
+ALTER TABLE site_enquiries ADD COLUMN IF NOT EXISTS entry_source text NOT NULL DEFAULT 'unknown';
+ALTER TABLE site_enquiries ADD COLUMN IF NOT EXISTS entry_landing text NOT NULL DEFAULT 'unknown';
 CREATE INDEX IF NOT EXISTS site_enquiries_created ON site_enquiries(created_at DESC);
 -- Security-review scoping enquiries (/penetration-testing) are a third kind; older databases only allowed two.
 ALTER TABLE site_enquiries DROP CONSTRAINT IF EXISTS site_enquiries_kind_check;

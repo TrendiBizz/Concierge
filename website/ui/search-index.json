@@ -65,7 +65,7 @@
    ]
   },
   {
-   "label": "After-Hours Call Answering & Appointment Booking",
+   "label": "After-Hours Answering Service for Businesses",
    "href": "/after-hours-answering",
    "group": "Page",
    "keywords": [
@@ -214,7 +214,7 @@
    ]
   },
   {
-   "label": "AI Receptionist Pricing",
+   "label": "AI Receptionist Cost & Pricing",
    "href": "/ai-office-cost",
    "group": "Page",
    "keywords": [
@@ -1781,7 +1781,7 @@
    ]
   },
   {
-   "label": "Why isn't my business showing up on Google?",
+   "label": "Why is my business not showing up on Google?",
    "href": "/why-business-not-showing-on-google",
    "group": "Page",
    "keywords": [
@@ -1801,6 +1801,53 @@
     "weak",
     "work",
     "your"
+   ]
+  },
+  {
+   "label": "SoftSeal: forged mail that passed SPF and DMARC",
+   "href": "/news/softseal-mail-that-passed-spf-and-dmarc",
+   "group": "News",
+   "keywords": [
+    "attackers",
+    "brands",
+    "checks",
+    "connector",
+    "december",
+    "dmarc",
+    "fixed",
+    "flaw",
+    "forge",
+    "from",
+    "mail",
+    "microsoft",
+    "pass",
+    "still"
+   ]
+  },
+  {
+   "label": "Yotpo breach: reading a vendor breach notice",
+   "href": "/news/yotpo-breach-barnes-and-noble-vendor-notice",
+   "group": "News",
+   "keywords": [
+    "barnes",
+    "customers",
+    "details",
+    "email",
+    "happened",
+    "held",
+    "many",
+    "name",
+    "neither",
+    "noble",
+    "notice",
+    "order",
+    "people",
+    "platform",
+    "review",
+    "says",
+    "their",
+    "told",
+    "yotpo"
    ]
   }
  ]

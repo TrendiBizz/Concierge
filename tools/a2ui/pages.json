@@ -8,6 +8,10 @@
     "added": false
   },
   {
+    "file": "accessible-business-concierge.html",
+    "added": false
+  },
+  {
     "file": "after-hours-answering.html",
     "added": false
   },
@@ -69,6 +73,10 @@
   },
   {
     "file": "ai-receptionist-for-property-managers.html",
+    "added": false
+  },
+  {
+    "file": "ai-receptionist-vs-answering-service.html",
     "added": false
   },
   {
@@ -184,6 +192,14 @@
     "added": false
   },
   {
+    "file": "news/f5-big-ip-apm-ai-guardrails-exploited.html",
+    "added": false
+  },
+  {
+    "file": "news/hashicorp-signing-keys-and-lock-files.html",
+    "added": false
+  },
+  {
     "file": "news/index.html",
     "added": false
   },
@@ -204,6 +220,10 @@
     "added": false
   },
   {
+    "file": "news/softseal-mail-that-passed-spf-and-dmarc.html",
+    "added": false
+  },
+  {
     "file": "news/telegraph-c2-publishing-platform-2026-12-10.html",
     "added": false
   },
@@ -217,6 +237,10 @@
   },
   {
     "file": "news/woolworths-cyberattack-lessons-2026-12-11.html",
+    "added": false
+  },
+  {
+    "file": "news/yotpo-breach-barnes-and-noble-vendor-notice.html",
     "added": false
   },
   {
@@ -280,6 +304,14 @@
     "added": true
   },
   {
+    "file": "tools/ai-receptionist-roi-calculator.html",
+    "added": false
+  },
+  {
+    "file": "tools/competitor-comparison.html",
+    "added": false
+  },
+  {
     "file": "tools/missed-call-cost-calculator.html",
     "added": false
   },
@@ -289,6 +321,10 @@
   },
   {
     "file": "tools/site-check.html",
+    "added": false
+  },
+  {
+    "file": "tools/structured-data-check.html",
     "added": false
   },
   {
@@ -309,34 +345,6 @@
   },
   {
     "file": "why-business-not-showing-on-google.html",
-    "added": false
-  },
-  {
-    "file": "tools/ai-receptionist-roi-calculator.html",
-    "added": false
-  },
-  {
-    "file": "tools/competitor-comparison.html",
-    "added": false
-  },
-  {
-    "file": "tools/structured-data-check.html",
-    "added": false
-  },
-  {
-    "file": "accessible-business-concierge.html",
-    "added": false
-  },
-  {
-    "file": "ai-receptionist-vs-answering-service.html",
-    "added": false
-  },
-  {
-    "file": "news/f5-big-ip-apm-ai-guardrails-exploited.html",
-    "added": false
-  },
-  {
-    "file": "news/hashicorp-signing-keys-and-lock-files.html",
     "added": false
   }
 ]

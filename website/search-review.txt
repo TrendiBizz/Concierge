@@ -1,0 +1,45 @@
+Trendi | Search quality and evidence register
+Release 2026-12-16 · Review window 14, 28, 56 and 84 days from release
+https://trendibizz.com/search-review.json
+
+Purpose
+This is a reproducible review of public website behaviour. It is separate from
+customer analytics. A working page does not establish indexing, rank, traffic,
+AI citations or commercial success. Use evidence dated at the time of review.
+
+Review method
+1. Read the JSON checks. Retrieve each URL from https://trendibizz.com and
+   record UTC time, status, final URL and the exact observed evidence.
+2. For HTML checks look for the stated text or attribute in the response.
+   For interactive checks use a browser. Disable form submission and avoid
+   sharing personal data. Report inaccessible or untested checks as unknown.
+3. Count one pass per successful check. Publish passed / attempted and
+   attempted / total separately. Never award a pass for a missing observation.
+4. Revisit failed pages. Compare equivalent devices and markets. Retain
+   the old result when a page redirects and track the destination separately.
+
+What visitors can verify
+Cost and usage assumptions are on /ai-office-cost. The calculators take
+user estimates. Illustrations do not predict revenue. Compare /concierge,
+ /ai-answering-service and /after-hours-answering for product scope,
+phone setup and out-of-hours handover. Optional services require setup.
+Explore /concierge/add-ons and /seo/add-ons. Selection does not charge a card.
+The robots checker tests rules. It cannot confirm Google indexing or AI use.
+
+What requires authorised evidence
+Search Console property totals use complete 28-day windows with a four-day
+reporting buffer. Compare the preceding 28 days. Report query, page, device
+and country separately. Do not sum query rows to estimate property traffic.
+Use Google URL Inspection for indexing. Record canonical and last crawl.
+Rank panels require engine, location, language, device if available, date,
+query, depth and returned URL. A failed lookup is unknown, not a lost rank.
+For AI search, keep web-grounded and offline answers separate. Report how
+many prompts succeeded, brand mentions, source links and factual errors.
+Use confirmed enquiries and verified trials separately. Revenue requires
+billing evidence. No customer records or account credentials belong here.
+
+Review decisions
+Day 14 checks discovery and technical regressions. Day 28 reviews visibility,
+clicks and enquiries. Days 56 and 84 assess revisions and consolidation.
+When evidence is sparse, extend observation. Do not infer causation from
+a before-and-after comparison. No page is removed based on rank alone.

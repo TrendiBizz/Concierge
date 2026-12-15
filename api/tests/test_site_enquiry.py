@@ -230,3 +230,10 @@ def test_addon_manifest_survives_long_message(fake):
     saved = json.loads(fake.inserts[0][4].splitlines()[-1])
     assert saved["privacy_local_mode"]
     assert saved["provisioning_queue"][0]["intake_submitted"]["remote_install_slot"] == "NZ mornings"
+
+
+def test_entry_attribution_only_known_public_values(fake):
+    run(site_enquiry.submit(**good(entry_source='search', entry_landing='/concierge/add-ons')))
+    assert fake.inserts[-1][-2:] == ('search', '/concierge/add-ons')
+    run(site_enquiry.submit(**good(entry_source='malformed', entry_landing='/private?email=user')))
+    assert fake.inserts[-1][-2:] == ('unknown', 'unknown')

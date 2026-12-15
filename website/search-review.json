@@ -1,0 +1,29 @@
+{
+  "version":"2026-12-16",
+  "base":"https://trendibizz.com",
+  "method":"/search-review.txt",
+  "review_days":[14,28,56,84],
+  "checks":[
+    {"path":"/","contains":"/concierge#whats-new"},
+    {"path":"/seo","contains":"/search-review.txt"},
+    {"path":"/llms.txt","contains":"/search-review.json"},
+    {"path":"/sitemap.xml","contains":"https://trendibizz.com/after-hours-answering"},
+    {"path":"/sitemap.xml","contains":"https://trendibizz.com/ai-answering-service"},
+    {"path":"/concierge","contains":"id=\"whats-new\""},
+    {"path":"/ai-receptionist-cost","redirect_to":"/ai-office-cost"},
+    {"path":"/ai-office-cost","contains":"AI Receptionist Cost"},
+    {"path":"/after-hours-answering","contains":"After-hours answering service"},
+    {"path":"/ai-answering-service","contains":"handover-example"},
+    {"path":"/tools/robots-ai-check","contains":"Googlebot"},
+    {"path":"/tools/ai-receptionist-roi-calculator","contains":"ROI"},
+    {"path":"/tools/missed-call-cost-calculator","contains":"missed"},
+    {"path":"/concierge/add-ons","contains":"data-addons=\"concierge\""},
+    {"path":"/seo/add-ons","contains":"data-addons=\"seo\""},
+    {"path":"/api/onboarding/catalog/concierge","items":22},
+    {"path":"/api/onboarding/catalog/seo","items":15},
+    {"path":"/ai-office-cost","browser":"Set 100 minutes, USD 30 base, 20 included minutes and USD 0.50 per extra minute. Expect USD 70.00 for the alternative."},
+    {"path":"/concierge/add-ons","browser":"Select executive_kpi_dashboard and confirm five manual measures appear. Clear the selection afterwards."}
+  ],
+  "private_metrics":["property_impressions","property_clicks","ctr","position","indexed_canonical","qualified_enquiries","verified_trials","paid_conversions","revenue","citation_rate","panel_completion"],
+  "missing":"unknown"
+}

@@ -1,0 +1,7 @@
+{
+  "change": "Restore global language metadata, missing article test inventory and generated search index.",
+  "customer_effect": "Recent articles are discoverable in site search.",
+  "verification": "Three originally failing suite checks now pass.",
+  "offer_decision": "Internal",
+  "addon_ids": []
+}

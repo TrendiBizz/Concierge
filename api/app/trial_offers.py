@@ -45,6 +45,8 @@ LANDINGS = frozenset("""
 /allo-alternative
 /best-ai-office
 /concierge
+/concierge/add-ons
+/seo/add-ons
 /contact
 /dialpad-ai-receptionist-alternative
 /generative-engine-optimization
