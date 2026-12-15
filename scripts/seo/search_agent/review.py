@@ -54,8 +54,8 @@ def run():
     # Use the stored pilot as a dated signal, never as an evergreen ranking.
     if (OUT/'market.json').exists() and 0 <= (TODAY-dt.date(2026,12,16)).days <= 28:
         market=json.loads((OUT/'market.json').read_text())
-        for m,q,kind,rows,missing,place,rivals in market['ranks']:
-            domains=[x for x in rivals.split(', ') if x]
+        for m,q,kind,rows,missing,place,hosts in market['ranks']:
+            domains=[x for x in hosts.split(', ') if x]
             if kind=='first' and len(domains)>=3:
                 weak[q].append(100*sum(any(z in h for z in op.UGC) for h in domains)/len(domains))
     candidates=[]
