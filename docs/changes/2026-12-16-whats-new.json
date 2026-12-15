@@ -1,0 +1,7 @@
+{
+  "change": "Added What’s new navigation and product-specific monthly updates above both guides. Added archive rendering, maintenance instructions and regression tests.",
+  "customer_effect": "Customers can read the latest changes, expand earlier months and compare related options.",
+  "verification": "81-page SEO check, 37 summaries, five add-on tests and public update regression tests.",
+  "offer_decision": "Included website improvement. December highlights existing options for enquiry.",
+  "addon_ids": ["interactive_quote_qualifier", "automated_invoicing_ar_chasing", "monthly_search_visibility_scorecard", "live_ai_visibility_tracker", "offline_qr_link_attribution"]
+}

@@ -10,6 +10,31 @@ args = parser.parse_args()
 guide = json.loads(Path('docs/offer-guide.json').read_text())
 cats = json.loads(Path('api/app/data/addons.json').read_text())
 seen = set()
+from datetime import date
+
+def whats_new(product, months):
+    if not months:
+        raise ValueError('Missing public updates for '+product)
+    html = ['<section class="design-section section--surface" id="whats-new"><div class="wrap">',
+            '<h2>What’s new</h2>']
+    for index, month in enumerate(sorted(months, reverse=True)):
+        label = date.fromisoformat(month+'-01').strftime('%B %Y')
+        if not months[month]:
+            raise ValueError('Empty public update for '+month)
+        heading = f'<time datetime="{month}">{label}</time>'
+        html.append(f'<details><summary>{heading}</summary>' if index else f'<h3>{heading}</h3>')
+        html.append('<ul>')
+        for title, body in months[month]:
+            if not title.strip() or not body.strip():
+                raise ValueError('Missing public copy for '+month)
+            html.append(f'<li><strong>{escape(title)}</strong><p>{escape(body)}</p></li>')
+        html.append('</ul></details>' if index else '</ul>')
+    html.append('<a class="refresh-text-link" href="#add-ons">Compare add-ons ↓</a></div></section>')
+    return html
+
+news = json.loads(Path('docs/public-updates.json').read_text())
+if set(news) != {'concierge','seo'}:
+    raise ValueError('Expected Concierge and SEO public updates')
 updates = {}
 for product in ('concierge','seo'):
     cat = next(c for c in cats if c['catalog_id']==product+'_addons')
@@ -18,6 +43,8 @@ for product in ('concierge','seo'):
     start, end = '<!-- offer-guide -->', '<!-- /offer-guide -->'
     if start in page:
         page = page[:page.index(start)] + page[page.index(end)+len(end):]
+    if page.count('href="#whats-new"') != 1:
+        raise SystemExit('Check the What’s new navigation link in '+str(path))
     anchor = '<p class="wrap"><a class="btn" href="/'+product+'/add-ons">'
     if page.count(anchor)!=1:
         raise SystemExit('Missing or duplicate selector link in '+str(path))
@@ -32,7 +59,7 @@ for product in ('concierge','seo'):
             raise SystemExit('Empty summary for '+key)
         groups.setdefault(item['category'],[]).append(
             f'<li><strong>{escape(title)}</strong> — {escape(use)}</li>')
-    block = [start,'<section class="design-section" id="add-ons"><div class="wrap">',
+    block = [start, *whats_new(product, news[product]),'<section class="design-section" id="add-ons"><div class="wrap">',
              f'<h2>{escape(cat["product_line"])} add-ons</h2>',
              f'<p>Explore {len(cat["addons"])} options by category. Choose the ones you want to discuss on the next page. Availability depends on your setup.</p>']
     for group, rows in groups.items():
