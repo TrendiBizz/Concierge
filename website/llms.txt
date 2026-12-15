@@ -101,3 +101,5 @@ Contact: admin@trendibizz.com
 ## Concierge customer access
 - [Set up Concierge](https://trendibizz.com/concierge-start): review a setup request; channels are tested before activation.
 - [Customer sign-in](https://trendibizz.com/concierge/sign-in): existing customer access to the private Concierge portal.
+
+- [Search research and performance reports](https://trendibizz.com/seo#research-centre)

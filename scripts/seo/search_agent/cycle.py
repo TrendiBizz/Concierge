@@ -8,7 +8,7 @@ os.umask(0o077)
 today=dt.date.today()
 def run():
     actions=[('evidence.py',[]),('review.py',[]),('public_review.py',[]),('outcomes.py',[])]
-    if today.weekday()==0:actions.append(('opportunities.py',['--no-gsc']))
+    if today.weekday()==0:actions.append(('opportunities.py',['--no-gsc','--no-probe']))
     status={}
     for script,args in actions:
         try:
@@ -49,6 +49,11 @@ def run():
     s+=build(DIR)
     report.write_text(s)
     (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
+    if not any(status.values()):
+        report_run=subprocess.run([sys.executable,str(HERE.parent/'intelligence/analyse.py')],capture_output=True,text=True,timeout=90)
+        (DIR/'analyse.log').write_text(report_run.stdout+report_run.stderr)
+        status['intelligence']=report_run.returncode
+        (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
     print(audit)
     if any(status.values()): raise SystemExit(1)
 if __name__=='__main__':

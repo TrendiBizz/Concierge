@@ -1,0 +1,7 @@
+{
+ "change":"Add an hourly balance check, a US$1 refill request and reserve, serialized monthly and weekly research, competitor price and link checks, recovery checks and an editorial queue. Keep original pilot ledger separate.",
+ "customer_effect":"Internal evidence for review. No automatic outreach, publication or billing.",
+ "verification":"Simulated threshold crossing, reset, duplicate reservations and insufficient credit. Confirmed regional responses and dated evidence. Weekly browser and search tests remain independent from paid research.",
+ "offer_decision":"Internal. Existing monitoring options stay unchanged. Additional managed offerings are candidates only.",
+ "addon_ids":[]
+}

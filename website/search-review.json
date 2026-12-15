@@ -87,7 +87,11 @@
     },
     {
       "path": "/seo",
-      "browser": "Open all eight tools at #search-workbench. Confirm 2.5 potential bookings and 15 extra clicks in the default examples. Test brand text separately from domain links."
+      "browser": "Open all eight tools at #search-workbench. Confirm 2.5 potential bookings and 15 extra clicks in the default examples. Test brand text separately from domain links. At #visibility-report load the example, verify current CTR 3% and position improvement of 6, save the report, reject excess clicks and clear all values."
+    },
+    {
+      "path": "/seo",
+      "contains": "id=\"research-centre\""
     }
   ],
   "private_metrics": [

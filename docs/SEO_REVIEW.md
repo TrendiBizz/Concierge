@@ -43,7 +43,15 @@ Provisional 30/90-day targets are 2,000/5,000 property impressions, 10/50 clicks
 
 ## Cost and approval
 
-Automatic top-ups were disabled before the approved US$3.50 pilot. Research uses the shared locked reservations.jsonl ledger. Each name is reserved before a request, including errors. The ledger records pessimistic ceilings. Reconcile against the Treg wallet and per-call receipts. No automated replenishment. Do not reset the ledger, schedule paid calls, duplicate provider runs or expand beyond the pilot. Future weekly ranking, supplier refresh and multi-engine checks require a new explicit allowance.
+Automatic top-ups were disabled before the approved US$3.50 pilot. Research uses the shared locked reservations.jsonl ledger. Each name is reserved before a request, including errors. The ledger records pessimistic ceilings. Reconcile against the Treg wallet and per-call receipts. No automated replenishment. Do not reset or reschedule that pilot. The separate 16 December expansion uses existing credit only. The new independent ledger is panels/reservations.jsonl. Weekly research targets six queries in two countries and four cities. From January it also repeats the 25 US AI Mode questions and eleven referring-domain samples monthly. Maximum reserved cost is USD 0.80 per calendar month across this new schedule. Do not replenish automatically. The pre-existing December 15 AI repeat study is separate.
+
+## Intelligence and review
+
+Hermes runs the price-checked panel on Mondays at 05:15 Auckland time. The wallet job checks hourly at minute 07 and requests a top-up on the Mac at or below USD 1. The research job defers a batch if the ceiling would take it below this floor. Free reports run independently. Compare actual wallet movements with per-call receipts. Missing responses stay unknown and are never silently retried.
+
+Read intelligence.html and editorial-queue.md alongside the main dashboard. Use intelligence.json and dated archives for machine review. Review declines and overlapping pages, confirm intent and canonical destinations, choose one change, record the release and compare like periods. Priority multiplies current impressions by three for buyer terms. It is a sorting rule, not forecast revenue. Use the Google results for sampled ads, video, discussion topics and reputation leads. Do not present snippets as verified customer feedback or inferred prices as public quotes. Referring domains missing from a sample require manual validation. Compare actual outcomes by currency and acquisition path. Keep research private. No outreach, automatic publishing or tenant access from this job.
+
+Current offerings include manual reporting and the research centre. Existing scorecard, AI monitoring and competitor digest options are unchanged. Ranking recovery, local tracking, backlink intelligence, question research, content planning, reputation analysis, attribution and managed optimisation are candidate service extensions pending client-specific isolation and delivery tests.
 
 ## Independent verification
 

@@ -24,6 +24,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.locator('#plan-compare input').first().fill('-1');
  assert.match(await result.innerText(),/valid/);
  await p.goto(base+'/seo#search-workbench');
+ const report=p.locator('#report-totals');
+ await p.locator('#report-example').click();
+ assert.match(await report.innerText(),/Position improved by 6/);
+ assert.match(await report.innerText(),/CTR 3%/);
+ const download=p.waitForEvent('download',{timeout:5000});
+ await p.locator('#report-export').click();
+ assert.match((await download).suggestedFilename(),/search-performance/);
+ await p.locator('#report-fields input').nth(11).fill('1001');
+ assert(await p.locator('#report-export').isDisabled());
+ await p.locator('#report-clear').click();
+ assert.match(await report.innerText(),/unknown/);
+ assert.equal(await p.locator('#research-centre details').count(),19);
  const tools=p.locator('#search-workbench details');
  assert.equal(await tools.count(),8);
  for(let i=0;i<8;i++){

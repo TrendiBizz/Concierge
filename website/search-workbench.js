@@ -84,3 +84,47 @@
       'We’re sorry to hear about the issue with '+t+'. Please contact our team privately so we can look into it with you.'][tone.selectedIndex];
   });
 })();
+;(()=>{
+ const root=document.querySelector('#report-fields');
+ if(!root)return;
+ const out=document.querySelector('#report-totals');
+ const labels=['Impressions','Clicks','Average position','Organic enquiries','Verified trials','Paid orders','Organic revenue','Completed AI answers','Brand mentions (answers)','Links to you (answers)'];
+ const groups=['Previous period','Current period'].map(title=>{
+   const panel=document.createElement('fieldset'),legend=document.createElement('legend');
+   root.append(panel);panel.append(legend);legend.textContent=title;
+   return labels.map((name,i)=>{
+     const label=document.createElement('label'),input=document.createElement('input');
+     label.textContent=name;input.type='number';input.min=i===2?'1':'0';input.step=[2,6].includes(i)?'any':'1';
+     label.append(input);panel.append(label);return input;
+   });
+ });
+ const fmt=n=>n==null?'unknown':n.toLocaleString('en-NZ',{maximumFractionDigits:2});
+ const rate=(n,d)=>n==null||!d?'unknown':fmt(100*n/d)+'%';
+ const save=document.querySelector('#report-export');
+ let sample=false;
+ function render(){
+   const rows=groups.map(g=>g.map(i=>i.value===''?null:i.valueAsNumber));
+   save.disabled=true;
+   if(groups.flat().some(i=>!i.validity.valid)||rows.some(v=>[[1,0],[8,7],[9,7]].some(([i,j])=>v[j]!=null&&v[i]>v[j]))){
+     out.textContent='Check the totals. Clicks cannot exceed impressions and cited or mentioning answers cannot exceed completed answers.';return;
+   }
+   const [a,b]=rows;
+   const lines=rows.map(([im,c,p,e,t,o,r,n,m,l],i)=>(i?'Current':'Previous')+' · CTR '+rate(c,im)+' · position '+fmt(p)+' · enquiries per click '+rate(e,c)+' · trials '+fmt(t)+' · orders '+fmt(o)+' · revenue '+fmt(r)+' · AI mention rate '+rate(m,n)+' · link rate '+rate(l,n));
+   if(a[2]!=null&&b[2]!=null)lines.push('Position '+(a[2]===b[2]?'unchanged':(b[2]<a[2]?'improved by ':'worsened by ')+fmt(Math.abs(a[2]-b[2]))));
+   if(a[1]!=null&&b[1]!=null&&a[1]>b[1])lines.push('Check lost queries by page and country. Verify indexing before editing copy.');
+   if(b[7]&&b[8]===0)lines.push('Review the sources cited in the answers and check for missing evidence on your pages.');
+   if(b[0]&&b[1]===0)lines.push('Check that your result title answers the search question.');
+   out.textContent=(sample?'Illustrative example\n':'')+lines.join('\n');
+   save.disabled=rows.flat().every(x=>x==null);
+ }
+ root.addEventListener('input',render);
+ function load(values){sample=values.length>0;groups.flat().forEach((el,i)=>el.value=values[i]??'');render()}
+ document.querySelector('#report-example').onclick=()=>load([800,16,18,3,2,1,199,10,1,0,1000,30,12,5,3,2,398,10,3,2]);
+ document.querySelector('#report-clear').onclick=()=>load([]);
+ save.onclick=()=>{
+   const data=groups.map(g=>g.map(i=>i.value||'unknown'));
+   const text=out.textContent+'\n\nMetric | Previous | Current\n'+labels.map((k,i)=>[k,data[0][i],data[1][i]].join(' | ')).join('\n');
+   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));link.download='search-performance.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
+ render();
+})();

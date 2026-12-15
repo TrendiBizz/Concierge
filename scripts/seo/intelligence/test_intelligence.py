@@ -1,0 +1,36 @@
+import unittest, tempfile, json, datetime as dt
+from unittest.mock import patch
+from pathlib import Path
+import wallet,refresh,analyse
+class Tests(unittest.TestCase):
+    def test_floor(self):
+        self.assertEqual(wallet.state(1000000),'low')
+        self.assertEqual(wallet.state(999999),'low')
+        self.assertEqual(wallet.state(1000001,2),'hold')
+        self.assertEqual(wallet.state(1000001,1),'ok')
+    def test_notification(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(wallet,'R',Path(d)),patch.object(wallet,'balance',side_effect=[999999,999999,2000000,1000000]),patch.object(wallet.subprocess,'run') as notify,patch('builtins.print'):
+            notify.return_value.returncode=0
+            for i in range(4):wallet.watch()
+            self.assertEqual(notify.call_count,2)
+            self.assertIn('top up',notify.call_args.args[0][-1])
+    def test_cap(self):
+        jobs=list(refresh.plan(dt.date(2027,1,4)))
+        self.assertEqual(len(set(j[0] for j in jobs)),72)
+        self.assertLessEqual(sum(cap*(5 if '-local-' in n else 1) for n,provider,cap,b in jobs),800000)
+    def test_no_retry(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(refresh,'R',Path(d)),patch.object(refresh,'watch',return_value='ok'),patch.object(refresh.sp,'check_output',return_value='price: $0.002/success'),patch.object(refresh.sp,'run') as call:
+            call.return_value.returncode=0
+            call.return_value.stdout='{"_treg":{"charged_micro":2000}}'
+            for i in range(2):refresh.run(dt.date(2026,12,16))
+            self.assertEqual(call.call_count,36)
+    def test_no_spend(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(refresh,'R',Path(d)),patch.object(refresh,'watch',return_value='hold'),patch.object(refresh.sp,'run') as call:
+            with self.assertRaises(RuntimeError):refresh.run(dt.date(2027,1,4))
+            call.assert_not_called()
+    def test_overlap(self):
+        row=analyse.trend({'segments':{'1query':[['a',90,5,10]],'0query':[['a',30,0,22]],'0query page':[['a','/1',15,0,22],['a','/2',15,0,22]]}})[0]
+        self.assertEqual(len(row[-1]),2)
+    def test_miss(self):
+        self.assertIsNone(analyse.citations({'tasks':[{'result':None}]}))
+if __name__=='__main__':unittest.main()

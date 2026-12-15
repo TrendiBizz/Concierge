@@ -6,3 +6,14 @@
 #search-workbench textarea{min-height:9rem}
 #search-workbench input[type=checkbox]{float:left;margin:.35rem .65rem .3rem 0;width:1.1rem;height:1.1rem}
 #search-workbench output{display:block;padding:1rem;font-weight:600;line-height:1.6;background:rgba(80,150,170,.12);border-radius:.5rem;overflow-wrap:anywhere}
+#research-centre{max-width:54rem;margin:2rem auto}
+#research-centre details{padding:.8rem 0;border-bottom:1px solid #8896a566}
+#research-centre summary{cursor:pointer;font-weight:650}
+#research-centre table{width:100%;text-align:left;border-collapse:collapse}
+#research-centre :is(th,td){padding:.5rem .28rem;border-bottom:1px solid #8896a566}
+#report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+#report-fields fieldset{min-width:0;border:1px solid #8896a599;border-radius:.7rem;padding:1rem}
+#report-fields label,#report-fields input{display:block;width:100%;margin:.5rem 0;box-sizing:border-box}
+#report-fields input,#visibility-report button{font:inherit;padding:.6rem;border:1px solid #768592;border-radius:.4rem;color:CanvasText;background:Canvas}
+#visibility-report button{cursor:pointer;margin:.65rem .2rem .65rem 0}
+#report-totals{display:block;white-space:pre-line;line-height:1.7;padding:1rem;background:#508fa628;border-radius:.6rem}
