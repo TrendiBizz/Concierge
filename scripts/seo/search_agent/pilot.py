@@ -32,7 +32,7 @@ def call(job):
         with ledger.open('a') as log:
             log.write(json.dumps(dict(name=name,cap=cap,provider=provider,body=body))+'\n')
             log.flush();os.fsync(log.fileno())
-    args=['--method','POST','--data',json.dumps(body)] if isinstance(body,list) or provider.startswith('serpstat.') else [arg for k,v in body.items() for arg in ('--query',f'{k}={v}')]
+    args=['--method','POST','--data',json.dumps(body)] if isinstance(body,list) or provider.startswith(('serpstat.','cloro.')) else [arg for k,v in body.items() for arg in ('--query',f'{k}={v}')]
     result=subprocess.run(['treg','--json','call',provider,*args,'--await','--timeout','450','-H','X-Treg-Route-Max-Cost: '+format(cap/1e6,'.6f')],capture_output=True,timeout=490)
     if result.returncode:
         print(name,'failed',result.returncode,result.stdout.decode()[:180],flush=True)

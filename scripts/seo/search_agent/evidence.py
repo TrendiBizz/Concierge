@@ -38,6 +38,9 @@ def build():
                 links={host(x.get('url')) for x in (answer.get('references') or [])}
                 modes.append([buyer_questions[int(tail)],bool(re.search(r'\btrendi(?:bizz)?\b',answer['markdown'],re.I)),'trendibizz.com' in links,', '.join(sorted(links)[:5])])
             if tag=='ref':refs[tail]={x['domain_from'] for x in r['result']['data'] if x['domain_from']!=tail}
+            if tag in ('backup','extended'):
+                r={'organic_results':[{**x,'link':x.get('link') or (x.get('displayedLink') or '').split(' >')[0].split(' ›')[0]} for x in r['result']['organicResults']]}
+                tag='depth' if tag=='extended' else 'first'
             if tag in ('depth','first','retry'):
                 tag='first' if tag=='retry' else tag
                 i,m=tail.split('-')
@@ -64,18 +67,26 @@ def build():
             providers[tag]+=1
         except (KeyError,ValueError,TypeError,IndexError,AttributeError):bad.append(p.stem)
     bad=[x for x in bad if not ((root/('repair_'+x+'.json')).exists() and 'repair_'+x not in bad)]
+    assert len({(r[1],r[0]) for r in ranks if r[2].startswith('depth')})==providers['depth']
+    cells={(r[1],r[0]) for r in ranks if r[2]=='first'}
+    missing=[[q,m] for q in terms for m in markets if (q,m) not in cells]
+    assert len(cells)==providers['first'],'Duplicate result in first-page panel'
     shared=collections.Counter(h for d,values in refs.items() if d!='trendibizz.com' for h in values if h not in refs.get('trendibizz.com',set()))
     demand=sorted([[m,q,v,kd.get((m,q)),terms.get(q)] for (m,q),v in vols.items()],key=lambda x:-(x[2] or 0))
-    results=dict(modes=modes,updated=datetime.datetime.now().astimezone().isoformat(),received=dict(providers),cost_usd=cost/1e6,unparsed=bad,ranks=ranks,demand=demand,competition=domain,referrals=shared.most_common(50),questions=questions.most_common(50),overviews=ai,citations=cites.most_common(50))
+    results=dict(missing=missing,modes=modes,updated=datetime.datetime.now().astimezone().isoformat(),received=dict(providers),cost_usd=cost/1e6,unparsed=bad,ranks=ranks,demand=demand,competition=domain,referrals=shared.most_common(50),questions=questions.most_common(50),overviews=ai,citations=cites.most_common(50))
     esc=lambda v:html.escape(str(v if v is not None else 'Unknown'))
     def table(name,heads,rows):
         return '<h2>'+esc(name)+'</h2><table><tr>'+''.join('<th>'+esc(h)+'</th>' for h in heads.split('|'))+'</tr>'+''.join('<tr>'+''.join('<td>'+esc(v)+'</td>' for v in row)+'</tr>' for row in rows)+'</table>'
     doc='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Trendi | Market evidence</title><style>body{font:15px/1.5 system-ui;margin:4%;color:#17364c}th{background:#124c55;color:white;text-align:left;position:sticky;top:0}td,th{padding:8px;border-bottom:1px solid #ddd}table{border-collapse:collapse;width:100%}h2{margin-top:2em}</style><a href="index.html">Search dashboard</a><h1>Market evidence · December pilot</h1>'''
     doc+=esc(results['updated'])+' · receipts in USD '+esc(cost/1e6)+' · budget 3.50'
+    doc+='<p>First-page coverage '+str(len(cells))+'/400. US AI Mode '+str(len(modes))+'/25 responses, '+str(sum(x[1] for x in modes))+' with brand text, '+str(sum(x[2] for x in modes))+' with links.</p>'
+    doc+='<p>Unresolved destinations appear in '+str(sum(bool(r[4]) for r in ranks))+' samples. Use the returned row count and provider-specific position. An unverified destination is never treated as an identified competitor.</p>'
     doc+=table('Usable responses','Report|Received|Planned',[[k,providers[k],n] for k,n in [('volume',4),('difficulty',4),('domain',10),('ref',11),('first',400),('depth',64),('aimode',25)]])
     doc+='<p>First page and extended results are separate desktop samples. Depth is requested up to 100. Missing rows do not prove a lost ranking. AI Overviews are Google samples only. Keyword volumes are estimates. Shared links are candidates for editorial review, never automatic outreach.</p>'
+    doc+='<p>Demand and competitors were sampled on 16 December 2026. A blank or unknown volume is not zero. Google AI Mode answers are separate from first-page Overviews. Each row records observed results, not all possible results.</p>'
     doc+=table('Estimated monthly searches','Market|Keyword|Volume|Difficulty|Proposed page',demand)
     doc+=table('Results returned','Market|Term|Panel|Organic rows|Unresolved|Trendi position|First resolved domains',ranks)
+    doc+=table('Missing first-page results','Query|Market',missing)
     doc+=table('Competitor terms in US sample','Domain|Keyword|Rank|Volume',domain)
     doc+=table('Shared referring domains outside our sample','Domain|Competitors',results['referrals'])
     doc+=table('Related questions','Question|Frequency',results['questions'])

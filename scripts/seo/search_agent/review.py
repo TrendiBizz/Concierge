@@ -1,5 +1,5 @@
 """Free daily collection. Private local evidence only. No posting, billing or release access."""
-import csv, datetime as dt, json, os, html, collections, subprocess, sys, fcntl
+import csv, datetime as dt, json, os, html, collections, subprocess, fcntl
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -51,6 +51,13 @@ def run():
             names=[x for x in r['competitors'].split(';') if x and 'trendibizz.com' not in x]
             rivals.update(set(names))
             if names: weak[r['term']].append(100*sum(any(z in n for z in op.UGC) for n in names)/len(names))
+    # Use the stored pilot as a dated signal, never as an evergreen ranking.
+    if (OUT/'market.json').exists() and 0 <= (TODAY-dt.date(2026,12,16)).days <= 28:
+        market=json.loads((OUT/'market.json').read_text())
+        for m,q,kind,rows,missing,place,rivals in market['ranks']:
+            domains=[x for x in rivals.split(', ') if x]
+            if kind=='first' and len(domains)>=3:
+                weak[q].append(100*sum(any(z in h for z in op.UGC) for h in domains)/len(domains))
     candidates=[]
     for q,url,im,click,pos in simplify(data['0query page']):
         old=urlsplit(url).path

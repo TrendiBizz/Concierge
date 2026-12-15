@@ -1,0 +1,7 @@
+{
+ "change":"Document Hermes as the sole scheduler, retire duplicate scheduler setup and add public test and market counts to the review heartbeat.",
+ "customer_effect":"One repeatable review with public tests separate from restricted data.",
+ "verification":"Confirmed active Hermes schedules and reviewed all four report statuses and browser results. Daily monitoring and twice-weekly evidence runs are separate.",
+ "offer_decision":"Internal",
+ "addon_ids":[]
+}

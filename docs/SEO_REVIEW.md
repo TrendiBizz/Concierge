@@ -4,9 +4,9 @@ Effective 16 December 2026. Product owner Jo. The public protocol is at https://
 
 ## Operating evidence
 
-The daily Mac job com.trendi.search-evidence runs at 08:20 local time while the user session is available. Retain the existing discovery and alert jobs. The entry point is scripts/seo/search_agent/cycle.py. Install with scripts/seo/search_agent/install.py from this dedicated worktree. It uses the existing SEO Python environment, Rust compiler, local Chrome, existing Playwright installation, Search Console read access and the existing server connection for fixed, read-only aggregate reports. A failed job is visible in heartbeat.json and launchctl. If the heartbeat is old, label evidence stale and examine job-error.log. A sleeping or offline Mac may delay collection. Do not point a scheduled job at unreviewed code.
+Hermes SEO Engine runs seo-daily-monitor at 07:30 local time. The seo-review-cycle job runs at 08:20 on Mondays and Wednesdays. Retain the existing discovery and alert jobs. The entry point is scripts/seo/search_agent/cycle.py in a dedicated mirror of origin/main, invoked by the Hermes seo_review_cycle.sh script. Build the Rust comparison binary with scripts/seo/search_agent/install.py. Do not install a second scheduler. It uses the existing SEO Python environment, Rust compiler, local Chrome, existing Playwright installation, Search Console read access and the existing server connection for fixed, read-only aggregate reports. Check heartbeat.json and Hermes job history for failures. If the heartbeat is old, label evidence stale and examine the latest Hermes run. A sleeping or offline Mac may delay collection. Do not point a scheduled job at unreviewed code.
 
-Private evidence on Jo's Mac lives under ~/OpenBot/Shared/trendi-seo/review. Open index.html for page, keyword and market performance, actions, index verdicts, paid invoices and job results. Open market.html for the December Treg sample. latest.json, dated JSON snapshots, market.json, aggregates.json, decisions.json, decisions.md and period review drafts support authorised AI review. Daily runs do not make paid calls. Keep the private files outside the public site.
+Private evidence on Jo's Mac lives under ~/OpenBot/Shared/trendi-seo/review. Open index.html for page, keyword and market performance, actions, index verdicts, paid invoices and job results. Open market.html for the December Treg sample. latest.json, dated JSON snapshots, market.json, aggregates.json, decisions.json, decisions.md and period review drafts support authorised AI review. The review cycle does not make paid calls. Keep the private files outside the public site.
 
 ## Measurement contract
 
@@ -35,7 +35,7 @@ Private evidence on Jo's Mac lives under ~/OpenBot/Shared/trendi-seo/review. Ope
 
 ## Cadence and decision rules
 
-Daily runs read public checks, authorised aggregates and the current market snapshot. Each Monday review the existing opportunity report and two candidate improvements. Monthly review referral opportunities, highest-value gaps, cost per usable result, account authorisation and the incomplete cells. Quarterly reconcile service revenue and study which industries support additional investment. The first run of each period records a draft for human review.
+Full review runs read public checks, authorised aggregates and the current market snapshot. Each Monday review the existing opportunity report and two candidate improvements. Monthly review referral opportunities, highest-value gaps, cost per usable result, account authorisation and the incomplete cells. Quarterly reconcile service revenue and study which industries support additional investment. The first run of each period records a draft for human review.
 
 At day 14 inspect crawl and rendering. At days 28, 56 and 84 compare like periods. If impressions are sparse extend observation. Investigate regressions before rolling back. Keep stable top-three pages under observation. Positions 4–10 warrant snippet review, 11–20 stronger evidence and internal links, 21–40 intent comparison, deeper positions discovery and differentiation. Never infer a ranking gain from passing release checks.
 

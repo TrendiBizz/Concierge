@@ -1,0 +1,7 @@
+{
+ "change":"Recover failed first-page and extended queries using a bounded alternative provider under the original shared ledger. Deduplicate by keyword, panel and country. Separate partial results and unresolved destinations. Refresh market evidence inputs only for 28 days.",
+ "customer_effect":"Internal research distinguishes unconfirmed results from lost rankings.",
+ "verification":"400 first-page keyword and country combinations parsed. All 25 AI Mode responses were analysed. Earlier failures remain in raw history.",
+ "offer_decision":"Internal research only",
+ "addon_ids":[]
+}

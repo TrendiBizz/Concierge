@@ -32,7 +32,13 @@ def run():
         date=dt.date(2026,12,16)+dt.timedelta(days=day)
         schedule.append([day,str(date),'review due' if today>=date else 'observing'])
     audit={'date':str(today),'results':status,'release_review':schedule,'data_date':current['end']}
-    (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
+    if status.get('public_review.py')==0:
+        tests=json.loads((DIR/'public_review.py.log').read_text())
+        browser=3 if status.get('browser')==0 else 0
+        audit['public']={'passed':tests['passed']+browser,'total':tests['total'],'utc':tests['utc']}
+    if status.get('evidence.py')==0:
+        market=json.loads((DIR/'market.json').read_text())
+        audit['pilot']={'observed_date':'2026-12-16','coverage':market['received'],'receipt_usd':market['cost_usd'],'first_page_gaps':len(market['missing'])}
     report=DIR/'index.html'
     s=report.read_text().split('<!-- audit -->')[0]
     s=s.replace('<h1>Organic search review</h1>','<h1>Organic search review</h1><p><a href="market.html">Treg market research</a> · <a href="#outcomes">Outcomes and job status</a> · <a href="https://trendibizz.com/search-review.txt">Public method</a></p>') if 'href="market.html"' not in s else s
@@ -42,6 +48,7 @@ def run():
     from decisions import build
     s+=build(DIR)
     report.write_text(s)
+    (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
     print(audit)
     if any(status.values()): raise SystemExit(1)
 if __name__=='__main__':
