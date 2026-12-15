@@ -23,7 +23,8 @@ def footer_pages() -> list[pathlib.Path]:
 
 def test_every_page_carries_the_icon_footer():
     pages = footer_pages()
-    assert len(pages) == 57, f"{len(pages)} pages carry a footer social block"
+    assert set(pages) == set(SITE.glob("*.html")), "A top-level page lost its social footer"
+    pages.extend([SITE / "concierge/add-ons.html", SITE / "seo/add-ons.html"])
     for page in pages:
         html = page.read_text(encoding="utf-8")
         block = html[html.index('class="fine footer-social"'):]
