@@ -10,13 +10,17 @@
 <header><span>TRENDI / SEARCH WORKSHOP</span><span>Studio · Licensed</span></header>
 <h1>What do customers ask?</h1>
 <p>Use Google searches to choose an edit. Prepare a local page and a matching content brief. Only numerical search metrics go to Trendi for ranking. Search phrases, page files and notes stay in this browser.</p>
+<section><h2>Business results</h2>
+<p id=ownerPeriod aria-live=polite></p><div id=ownerRows style="overflow:auto"></div>
+<div class=row><button id=refreshOwner>Refresh results</button><button id=exportOwner disabled>Save report</button></div>
+<small>Payments cover all channels. Organic tags identify a subset of enquiries. Search clicks below are separate and do not prove a sale.</small></section>
 <section><h2>01 &nbsp; Find missed clicks</h2>
-<p>In <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>, select trendibizz.com → Performance → Search results → last 28 days. Enable clicks, impressions and average position. For a specific URL, add an exact Page filter first. Export CSV, unzip and open <b>Queries.csv</b> below.</p>
+<p>In <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>, select your verified website → Performance → Search results → last 28 days. Enable clicks, impressions and average position. For a specific URL, add an exact Page filter first. Export CSV, unzip and open <b>Queries.csv</b> below.</p>
 <div class="row"><input type=file id=csv accept=".csv,text/csv" aria-label="Queries CSV"><button id=demo>Try example data</button></div>
 <label for=min>Minimum impressions</label><input type=number min=1 id=min value=10>
 <output id=status1 aria-live=polite>No data loaded. You can edit pages below without a CSV.</output><div id=results></div>
 <small>Zero clicks first, then positions 4–20, then higher impressions within each group. These are review priorities. A query alone does not identify its ranking URL. Click a phrase to draft a brief, then confirm its page in Search Console.</small></section>
-<section><h2>02 &nbsp; Prepare a page edit</h2>
+<section><h2>02 &nbsp; Prepare a page edit · Trendi example</h2>
 <label for=path>Live page</label><select id=path></select>
 <p id=why></p><a id=live target="_blank" rel="noopener">Compare with current page ↗</a>
 <label for=title>Proposed title</label><input type=text id=title>
@@ -126,6 +130,34 @@ $('source').onchange=async()=>{
  try{const s=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer());if(id!==version)return;edit(s);src=s;file=f.name;$('check').textContent='Current title • '+doc(s).title+' — Current description • '+doc(s).head.querySelector(meta).content;$('save').disabled=false}
  catch(e){$('check').textContent=e.message}
 };
+async function ownerReport(save=false){
+ const rows=$('ownerRows'),note=$('ownerPeriod');
+ rows.replaceChildren();note.textContent='Checking your account…';
+ $('exportOwner').disabled=$('refreshOwner').disabled=true;
+ try{
+  const r=await fetch('/owner/seo/performance',{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  if(!d.available){note.textContent='Business results require CRM and reporting access.';return}
+  note.textContent=d.business+' · 28 days through '+d.through+' compared with the preceding 28 days. '+d.basis;
+  const t=document.createElement('table'),a=d.current,b=d.previous;
+  function line(values,tag='td'){
+   const tr=t.insertRow();
+   for(const value of values){const cell=document.createElement(tag);cell.textContent=value;tr.append(cell)}
+  }
+  line(['Measure','Latest','Previous'],'th');
+  for(const [key,title] of [['leads','Enquiries'],['tagged','Tagged organic'],['wins','Wins']])line([title,a[key],b[key]]);
+  const currencies=new Set([...Object.keys(a.paid_cents),...Object.keys(b.paid_cents)]);
+  if(!currencies.size)line(['Payments',0,0]);
+  for(const c of currencies)line(['Paid · '+c,...[a,b].map(v=>((v.paid_cents[c]||0)/100).toFixed(2))]);
+  rows.append(t);$('exportOwner').disabled=false;
+  if(save)await download(JSON.stringify(d,null,2),'business-results.json','application/json');
+ }catch{note.textContent='Results unavailable. Check owner sign-in and SEO access, then refresh.'}
+ finally{$('refreshOwner').disabled=false}
+}
+$('refreshOwner').onclick=()=>ownerReport();
+$('exportOwner').onclick=()=>ownerReport(true);
+ownerReport();
 async function download(s,name,type){
  const response=await fetch('/owner/seo/access',{cache:'no-store'});
  if(!response.ok){alert('Please sign in and check your licence.');return false}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}

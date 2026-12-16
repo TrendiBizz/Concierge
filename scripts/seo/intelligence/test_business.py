@@ -12,6 +12,8 @@ class Tests(unittest.TestCase):
         for d in range(1,32):
             for date,k,label,data in b.plan(dt.date(2027,3,d),dict(place_id='ChIJexample',lat=-36,lng=174,domain='trendibizz.com')):
                 jobs[date,k,label]=b.quotes[k][1]
+        for channel in ('linkedinads','tiktokads'):
+            self.assertEqual(sum(k==channel for t,k,l in jobs),3)
         self.assertLess(sum(jobs.values()),b.CAP)
         self.assertEqual(sum(k=='grid' for t,k,l in jobs),1)
     def test_unverified(self):

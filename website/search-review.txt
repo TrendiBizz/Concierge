@@ -46,3 +46,7 @@ When evidence is sparse, extend observation. Do not infer causation from
 a before-and-after comparison. No page is removed based on rank alone.
 
 The research centre at https://trendibizz.com/seo#research-centre includes dated market estimates and industry workflows. Test the manual report at https://trendibizz.com/seo#visibility-report with example data only. Count missing measurements as unknown.
+
+Review protocol updated 16 December 2026
+Check weekly impressions, clicks, average position and indexing by page and market. Compare equivalent periods at 14 and 28 days after release. Record deployments separately from proposed edits. Review trial starts, accepted leads and confirmed payments separately from clicks. A working analytics connection alone does not validate conversion tracking.
+Owners with SEO, CRM and reporting access can review two complete 28-day UTC windows in Studio. Enquiries and current wins use lead creation time. Gross payments use payment date and separate currencies. Organic tags are partial evidence. Customer and competitor records remain private.

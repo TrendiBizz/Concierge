@@ -48,7 +48,7 @@ def build():
         if k=='map' and p.stem[:7]<month and rec.get('data'):prior[label]={x['url'] for x in rec['data']['rows']}
         if not p.stem.startswith((month+'-',week+'-')):continue
         seen.add(p.stem);x=rec.get('data')
-        if rec.get('status')==204 and k in ('metaads','googleads'):
+        if rec.get('status')==204 and k in ('googleads','metaads','linkedinads','tiktokads'):
             rows['ads'].append([label,k,None,None,0,'No matching response'])
             continue
         if not x:
@@ -72,9 +72,9 @@ def build():
             elif k=='map':
                 urls={v['url'] for v in x['rows'] if v.get('url')};pages[label]=sorted(urls)
                 rows[k].append([label,len(urls),sorted(urls-prior[label])[:15] if label in prior else 'First observation',sorted(v for v in urls if re.search('pric|compar|industr|alternative|integrat',v))[:8]])
-            elif k in ('googleads','metaads'):
-                ads=x.get('ads') or x.get('results') or []
-                rows['ads'].append([label,k,x.get('country_code'),x.get('total_ad_count',x.get('number_of_ads')),len(ads),x.get('unique_landing_pages') or [a.get('original_url') for a in ads[:3]]])
+            elif k in ('googleads','metaads','linkedinads','tiktokads'):
+                ads=x.get('ads') or x.get('results') or x.get('brand_ads') or []
+                rows['ads'].append([label,k,x.get('country_code'),x.get('total_ad_count',x.get('number_of_ads',x.get('total_ads'))),len(ads),x.get('unique_landing_pages') or [a.get('original_url') or a.get('landing_page_url') for a in ads[:3] if isinstance(a,dict)]])
             elif k in ('gemini','chatgpt'):
                 mention,link,sources,answer=ai_result(x)
                 group='brand accuracy' if label[-1]=='4' else 'unprompted'

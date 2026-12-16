@@ -283,3 +283,7 @@ async def rank(body: Report, user=Depends(owner_auth.current_user)):
         pair[1].c != 0, not 4 <= pair[1].p <= 20, -pair[1].m))
     return [{"index": i, "review": "Relevance and depth" if r.p>20 else
              "Coverage and links" if r.p>10 else "Title and intent"} for i,r in ordered]
+
+
+from . import seo_report
+router.add_api_route('/owner/seo/performance', seo_report.summary, methods=['GET'])

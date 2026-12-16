@@ -11,6 +11,8 @@ quotes={
  'reddit':('crawl4ai.reddit.search.posts',900,'$0.0009/success'),
  'map':('crawl4ai.web.map',950,'$0.00095/success'),
  'googleads':('adyntel.google.ads.transparency',11000,'$0.011/success'),
+ 'linkedinads':('adyntel.linkedin.search.ads.company',11000,'$0.011/success'),
+ 'tiktokads':('adyntel.tiktok-ads.library.search.company',11000,'$0.011/success'),
  'metaads':('adyntel.meta-ads.library.advertiser',11000,'$0.011/success'),
  'gemini':('cloro.ai-search.gemini.scrape',2400,'$0.0024/success'),
  'chatgpt':('cloro.ai-search.chatgpt.scrape',2800,'$0.0028/success'),
@@ -31,6 +33,8 @@ def plan(day,place=None):
     for host in sites:
         yield month,'map',host,dict(domain=host,max_urls=100)
     for host in sites[:3]:
+        for channel in ('linkedinads','tiktokads'):
+            yield month,channel,host,dict(company_domain=host)
         yield month,'googleads',host,dict(company_domain=host)
         yield month,'metaads',host,dict(company_domain=host,country_code='AU')
     for m in ['NZ','AU']:

@@ -1,0 +1,5 @@
+# Review on 16 December 2026
+API suite 2264 passed, 19 skipped. Cross-business owner access, licence and role tests ran with PostgreSQL. Chrome mocked results, export and denial at 390 and 1440 pixels. Confirm private data with an authorised owner before certifying their account.
+Hermes review 0420b832e954 and health 1689c32dab5e. Check heartbeat.json, hermes-health.json, executive.md and business.html in the private review folder. GA4 property 565243998 stream 16378598511 returned HTTP 200 and 19 page views today. Intent events remain unconfirmed.
+Review the local seo/proposal-YYYY-Www branch before publication. One draft per week, minimum 30 impressions with zero clicks, approved title templates only. Compare equivalent periods at 14 and 28 days. Investigate pricing signals or five changed navigation links before drawing conclusions.
+Six additional company checks per month at most USD 0.066 inside existing limits. Never replay reservations. No automatic refills. Require verified Maps identity, approved evidence for customer stories and customer-specific authorisation for connected analytics.
