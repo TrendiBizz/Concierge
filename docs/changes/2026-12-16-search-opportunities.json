@@ -1,0 +1,7 @@
+{
+ "change": "Add eight capped research sources and private buyer, citation, competitor and experiment reports for Hermes.",
+ "customer_effect": "Internal validation only. No price, entitlement or public claim changes.",
+ "verification": "Live eight-source sample, audit receipt reconciliation, 20 unit tests including a simulated full month, and local HTML review.",
+ "offer_decision": "Internal",
+ "addon_ids": []
+}

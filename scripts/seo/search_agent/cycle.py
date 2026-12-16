@@ -42,7 +42,7 @@ def run():
     report=DIR/'index.html'
     s=report.read_text().split('<!-- audit -->')[0]
     s=s.replace('<h1>Organic search review</h1>','<h1>Organic search review</h1><p><a href="market.html">Treg market research</a> · <a href="#outcomes">Outcomes and job status</a> · <a href="https://trendibizz.com/search-review.txt">Public method</a></p>') if 'href="market.html"' not in s else s
-    s+='<!-- audit --><p><a href="executive.md">Weekly priorities and draft checks</a></p><h2 id="outcomes">Job status · zero means success</h2><pre>'+html.escape(json.dumps(audit,indent=2))+'</pre>'
+    s+='<!-- audit --><p><a href="opportunities.html">Buyer intent, competitor links and AI sources</a> · <a href="executive.md">Weekly priorities and draft checks</a></p><h2 id="outcomes">Job status · zero means success</h2><pre>'+html.escape(json.dumps(audit,indent=2))+'</pre>'
     if (DIR/'aggregates.json').exists():
         s+='<h2>Trailing 28 days · enquiries, trials and paid invoices</h2><p>Empty lists mean no matching records. Resolved enquiries do not establish sales. Revenue is gross cents by currency, attributed only for linked verified trials.</p><pre>'+html.escape((DIR/'aggregates.json').read_text())+'</pre>'
     from decisions import build
@@ -55,7 +55,7 @@ def run():
         status['intelligence']=report_run.returncode
         (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
     if status.get('intelligence')==0:
-        for task in ('journey','business_report','executive','property_reports'):
+        for task in ('journey','business_report','expansion_report','executive','property_reports'):
             proc=subprocess.run([sys.executable,str(HERE.parent/'intelligence'/(task+'.py'))],capture_output=True,text=True,timeout=180)
             (DIR/(task+'.log')).write_text(proc.stdout+proc.stderr)
             status[task]=proc.returncode

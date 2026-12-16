@@ -41,6 +41,9 @@ def rank(item, aggregates):
 def draft(actions, week):
     dest = Path.home()/'trendi-wt'/('seo-proposal-'+week)
     if dest.exists():
+        changed=sp.check_output(['git','diff','--name-only','--','website'],cwd=dest,text=True).splitlines()
+        if changed and all((ROOT/f).exists() and (dest/f).read_bytes()==(ROOT/f).read_bytes() for f in changed):
+            return None
         return str(dest)
     for item in actions:
         path = item['page']
@@ -74,6 +77,13 @@ def run():
     for label in ('property','previous'):
         row = latest[label]
         lines.append(f"{label} · {row['impr']} impressions · {row['clicks']} clicks · position {row['pos']:.1f}")
+    evidence=read('expansion')
+    research=evidence['results']
+    lines+=['## Buyer priorities and citation research', 'See opportunities.html for the source pages and the collection date. Review the current experiments before editing.']
+    for q,path,label,confidence,impressions,clicks,*_ in research['queue'][:5]:
+        lines.append(f'- {path} · {q} · {label} · impressions {impressions} · clicks {clicks}')
+    for key in ['overlap','decay','internal','prospects','sources','comments','video']:
+        lines.append(f"- {key} · {len(research[key])} observations")
     lines += ['## Review queue', 'Ordered by positive receipts, enquiry count, then search priority. Landing pages do not establish causality.']
     for a in actions[:12]:
         paid, count, score = rank(a,totals)
