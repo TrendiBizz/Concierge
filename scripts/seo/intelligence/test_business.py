@@ -10,15 +10,29 @@ class Tests(unittest.TestCase):
     def test_month(self):
         jobs={}
         for d in range(1,32):
-            for date,k,label,data in b.plan(dt.date(2027,3,d),dict(place_id='ChIJexample',lat=-36,lng=174,domain='trendibizz.com')):
+            for date,k,label,data in b.plan(dt.date(2027,3,d)):
                 jobs[date,k,label]=b.quotes[k][1]
         for channel in ('linkedinads','tiktokads'):
             self.assertEqual(sum(k==channel for t,k,l in jobs),3)
         self.assertLess(sum(jobs.values()),b.CAP)
-        self.assertEqual(sum(k=='grid' for t,k,l in jobs),1)
-    def test_unverified(self):
-        self.assertFalse(any(k=='grid' for _,k,_,_ in b.plan(dt.date.today())))
-        with self.assertRaises(ValueError):list(b.plan(dt.date.today(),dict(place_id='invalid')))
+        self.assertFalse(any(k in ('maps','grid') or label=='retellai.com' for t,k,label in jobs))
+    def test_sitemap(self):
+        self.assertEqual(report.retell_urls(b'<urlset><url><loc>https://www.retellai.com/pricing</loc></url><url><loc>https://example.com/</loc></url></urlset>'),['https://www.retellai.com/pricing'])
+        with self.assertRaises(ValueError):report.retell_urls(b'<urlset/>')
+    def test_properties(self):
+        import property_reports as pr
+        with tempfile.TemporaryDirectory() as tmp:
+            client=Mock()
+            client.get.return_value.json.return_value={'siteEntry':[dict(siteUrl='sc-domain:a.test',permissionLevel='siteRestrictedUser')]}
+            client.post.return_value.json.return_value={'rows':[]}
+            with self.assertRaises(RuntimeError):
+                pr.collect(client,['sc-domain:a.test','sc-domain:b.test'],dt.date.today(),Path(tmp))
+            self.assertEqual(client.post.call_count,2)
+            self.assertTrue((Path(tmp)/'a.test/latest.json').exists())
+            self.assertFalse((Path(tmp)/'b.test/latest.json').exists())
+            client.get.return_value.json.return_value={}
+            with self.assertRaises(RuntimeError):pr.collect(client,['sc-domain:a.test'],dt.date.today(),Path(tmp))
+            self.assertFalse((Path(tmp)/'a.test/latest.json').exists())
     def test_hold(self):
         with tempfile.TemporaryDirectory() as d,patch.object(b,'D',Path(d)),patch.object(b,'watch',return_value='low'),patch.object(b.sp,'run') as call:
             with self.assertRaises(RuntimeError):b.run(dt.date.today())

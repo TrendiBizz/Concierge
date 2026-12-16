@@ -26,16 +26,36 @@ def trend_rows(item,day):
         series=[x['values'][i] for x in rows[-8:]]
         if len(series)==8 and all(isinstance(x,(int,float)) for x in series):
             yield [k,rows[-1]['date_to'],round(mean(series[:4]),2),round(mean(series[4:]),2)]
-def grid_cells(payload):
-    points=[]
-    def walk(v):
-        if isinstance(v,list):
-            for x in v:walk(x)
-        elif isinstance(v,dict):
-            if 'lat' in v and 'lng' in v and ('rank' in v or 'position' in v):points.append([v['lat'],v['lng'],v.get('rank',v.get('position'))])
-            else:
-                for x in v.values():walk(x)
-    walk(payload);return points[:9]
+def retell_urls(xml):
+    import xml.etree.ElementTree as ET
+    if len(xml)>5000000 or b'<!DOCTYPE' in xml.upper():
+        raise ValueError('Unexpected sitemap')
+    urls=list(dict.fromkeys(v.text for v in ET.fromstring(xml).iterfind('./{*}url/{*}loc')
+                            if v.text and v.text.startswith('https://www.retellai.com/')))
+    if not urls:raise ValueError('Empty sitemap')
+    return urls[:100]
+
+def retell(day):
+    import requests
+    source='https://www.retellai.com/sitemap.xml'
+    path=R/'retellai-sitemap.json'
+    old=read(path) if path.exists() else {}
+    if old.get('verified')==str(day) and old.get('source')==source:
+        return old
+    with requests.get(source,timeout=15,allow_redirects=False,stream=True) as res:
+        res.raise_for_status()
+        sample=bytearray()
+        for chunk in res.iter_content(65536):
+            sample.extend(chunk)
+            if sample.count(b'</url>')>=100:
+                sample=sample[:sample.rindex(b'</url>')+6]+b'</urlset>'
+                break
+            if len(sample)>5000000:raise ValueError('Oversize sample')
+        urls=retell_urls(bytes(sample))
+    record=dict(source=source,date=str(day),verified=str(day),urls=urls,previous=old.get('urls',[]))
+    save(path,json.dumps(record,indent=2))
+    return record
+
 def build():
     os.umask(0o077)
     day=dt.date.today();month=day.strftime('%Y-%m');week=day.strftime('%G-W%V')
@@ -46,7 +66,7 @@ def build():
         rec=read(p);k=rec['kind'];label=p.stem.split('-',3)[-1]
         if rec.get('month')==month:cost+=rec.get('charge',0)
         if k=='map' and p.stem[:7]<month and rec.get('data'):prior[label]={x['url'] for x in rec['data']['rows']}
-        if not p.stem.startswith((month+'-',week+'-')):continue
+        if p.stem not in planned:continue
         seen.add(p.stem);x=rec.get('data')
         if rec.get('status')==204 and k in ('googleads','metaads','linkedinads','tiktokads'):
             rows['ads'].append([label,k,None,None,0,'No matching response'])
@@ -88,15 +108,18 @@ def build():
             elif k=='citations':
                 result=x['tasks'][0]['result'][0]
                 for a in result.get('items') or []:rows[k].append([label,a.get('url') or a.get('page_url') or a.get('page'),str(a)[:400]])
-            elif k=='maps':
-                for a in x.get('rows',[]):rows[k].append([a.get('name'),a.get('website')])
-            elif k=='grid':
-                rows[k]=grid_cells(x)
-                if len(rows[k])!=9:issues.append('Grid requires layout verification')
         except (KeyError,ValueError,IndexError,TypeError,AttributeError):issues.append(p.stem+' unknown response')
     issues.extend('No receipt '+n for n in sorted(set(planned)-seen))
+    direct='Unavailable'
+    try:
+        inventory=retell(day)
+        urls=inventory['urls']
+        direct=inventory['source']+' · '+str(len(urls))+' URLs · '+inventory['verified']
+        rows['map'].append(['retellai.com',len(urls),sorted(set(urls)-set(inventory['previous']))[:15] if inventory['previous'] else 'First observation',[u for u in urls if re.search('pric|compar|industr|alternative|integrat',u)][:8]])
+    except Exception as error:
+        issues.append('Direct Retell sitemap '+type(error).__name__)
     journey=read(R/'journey.json');sales=read(R/'aggregates.json')
-    status=dict(date=str(day),week=week,month=month,received=len(seen),planned=len(planned),exceptions=issues,monthly_micro=cost,ga4=journey['status'],grid='Checked' if len(rows['grid'])==9 else 'Waiting for verified place ID and coordinates')
+    status=dict(date=str(day),week=week,month=month,received=len(seen),planned=len(planned),exceptions=issues,monthly_micro=cost,ga4=journey['status'],retell_sitemap=direct)
     rates=[]
     for engine in ('chatgpt','gemini'):
         for region in ('AU','NZ'):
@@ -117,14 +140,13 @@ def build():
     html='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Trendi · Business review</title><style>body{font:16px/1.6 system-ui;color:#12324a;max-width:1100px;margin:3% auto;padding:1rem}div{overflow:auto;max-height:24rem}table{border-collapse:collapse;width:100%}th{background:#133a56;color:white;position:sticky;top:0}td,th{padding:.7rem;text-align:left;vertical-align:top;min-width:7rem;overflow-wrap:anywhere}tr:nth-child(even){background:#edf6fa}</style><a href="intelligence.html">Search intelligence</a><h1>Business review</h1><p>Sampled results only. Missing observations are unknown. Use aggregate events as activity counts, never as proof that one person completed a sequence.</p>'''
     html+=table('Collection and exceptions','Measure|Result',list(status.items()))
     html+=table('Unprompted answers · four planned per market and engine','Engine|Market|Completed|Mentions|Links|Link status unknown',rates)
+    html+=table('GA4 recent activity · last four days including today, provisional','Event|Channel|Device|Events|Users',journey.get('recent',[]))
     html+=table('GA4 events · 28 days ending four days ago','Period|Event|Channel|Device|Events|Users',[[period,*a] for period in ('current','previous') for a in journey.get(period,[])])
     html+=table('Outcomes · separate API records','Group|Totals',list(sales.items()))
     html+=table('Comparison · links and extracted dollar amounts are clues, not verified offerings','Domain|Observed|Pricing source|Amounts|Topics in links',rows['comparison'])
     html+=table('Draft opportunities · verify demand','Question or term|Source|Next step',rows['briefs'])
-    for k,title,headers in [('trends','DataForSEO Trends · four complete weeks vs previous four','Market|Term|Through|Prior index|Recent index'),('autocomplete','Suggestions','Seed|Suggestions'),('reddit','Public discussions · verify before using','Signal|Topic|Community|Source'),('ads','Advertising observations · no spend inferred','Site|Library|Market|Reported|Sample|Examples'),('map','Competitor pages · up to 100 per site','Domain|Sample|New to sample|Pricing and product pages'),('citations','US citation research','Engine|Page|Metrics'),('claims','Accuracy checks · unverified answer excerpts','Engine|Market and prompt|Excerpt|Action'),('answers','Individual answers','Engine|Market|Group|Prompt|Mention|Link|Sources'),('maps','Maps candidates','Name|Website'),('grid','Local rank grid','Lat|Lng|Rank')]:
+    for k,title,headers in [('trends','DataForSEO Trends · four complete weeks vs previous four','Market|Term|Through|Prior index|Recent index'),('autocomplete','Suggestions','Seed|Suggestions'),('reddit','Public discussions · verify before using','Signal|Topic|Community|Source'),('ads','Advertising observations · no spend inferred','Site|Library|Market|Reported|Sample|Examples'),('map','Competitor pages · up to 100 per site','Domain|Sample|New to sample|Pricing and product pages'),('citations','US citation research','Engine|Page|Metrics'),('claims','Accuracy checks · unverified answer excerpts','Engine|Market and prompt|Excerpt|Action'),('answers','Individual answers','Engine|Market|Group|Prompt|Mention|Link|Sources')]:
         html+=table(title,headers,rows[k])
-    if len(rows['grid'])==9:
-        html+=table('Rank by grid point · north first','West|Centre|East',[[v[2] for v in sorted(sorted(rows['grid'],key=lambda x:-float(x[0]))[i:i+3],key=lambda x:float(x[1]))] for i in (0,3,6)])
     result=dict(status=status,rates=rates,observations=rows,journey=journey,priority=content['actions'][:5],sales=sales)
     save(R/'business.html',html)
     for f in ['business.json',str(day)+'-business.json']:save(R/f,json.dumps(result,indent=1))

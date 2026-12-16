@@ -28,8 +28,8 @@ def fetch():
     prop,stream=match
     fields=['eventName','sessionDefaultChannelGroup','deviceCategory']
     out={}
-    for label,start,end in [('current',31,4),('previous',59,32)]:
-        payload=dict(dateRanges=[dict(startDate=f'{start}daysAgo',endDate=f'{end}daysAgo')],dimensions=[{'name':f} for f in fields],metrics=[{'name':'eventCount'},{'name':'totalUsers'}],dimensionFilter={'andGroup':{'expressions':[{'filter':{'fieldName':'eventName','inListFilter':{'values':EVENTS}}},{'filter':{'fieldName':'streamId','stringFilter':{'value':stream,'matchType':'EXACT'}}}]}})
+    for label,start,end in [('current',31,4),('previous',59,32),('recent',3,0)]:
+        payload=dict(dateRanges=[dict(startDate=f'{start}daysAgo',endDate=f'{end}daysAgo' if end else 'today')],dimensions=[{'name':f} for f in fields],metrics=[{'name':'eventCount'},{'name':'totalUsers'}],dimensionFilter={'andGroup':{'expressions':[{'filter':{'fieldName':'eventName','inListFilter':{'values':EVENTS}}},{'filter':{'fieldName':'streamId','stringFilter':{'value':stream,'matchType':'EXACT'}}}]}})
         resp=s.post('https://analyticsdata.googleapis.com/v1beta/'+prop+':runReport',json=payload,timeout=40)
         resp.raise_for_status()
         out[label]=[[v['value'] for v in x['dimensionValues']+x['metricValues']] for x in resp.json().get('rows',[])]

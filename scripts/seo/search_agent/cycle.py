@@ -55,7 +55,7 @@ def run():
         status['intelligence']=report_run.returncode
         (DIR/'heartbeat.json').write_text(json.dumps(audit,indent=2))
     if status.get('intelligence')==0:
-        for task in ('journey','business_report','executive'):
+        for task in ('journey','business_report','executive','property_reports'):
             proc=subprocess.run([sys.executable,str(HERE.parent/'intelligence'/(task+'.py'))],capture_output=True,text=True,timeout=180)
             (DIR/(task+'.log')).write_text(proc.stdout+proc.stderr)
             status[task]=proc.returncode
