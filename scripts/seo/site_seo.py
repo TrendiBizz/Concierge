@@ -78,7 +78,9 @@ def iter_pages(root: Path = SITE_ROOT) -> list[Path]:
 def _meta(html: str, name: str) -> str | None:
     match = re.search(rf'<meta content="([^"]*)" name="{re.escape(name)}"', html)
     if match:
-        return match.group(1)
+        # The attribute is HTML-escaped in source (&amp;, &#x27; for apostrophes); measure and
+        # compare the snippet a reader actually sees, not its escape sequences.
+        return html_mod.unescape(match.group(1))
     return None
 
 

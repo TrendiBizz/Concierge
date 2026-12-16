@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>Oracle24Shell: a 24-year-old flaw in XML DB | Trendi</title>
+<meta content="A 24-year-old flaw in Oracle Database&#x27;s XML DB, rated 9.8, was fixed on 16 December. Four checks for any business that runs Oracle databases in production." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-17" property="article:published_time"/>
+<meta content="Oracle24Shell: a 24-year-old flaw in XML DB | Trendi" property="og:title"/>
+<meta content="A 24-year-old flaw in Oracle Database&#x27;s XML DB, rated 9.8, was fixed on 16 December. Four checks for any business that runs Oracle databases in production." property="og:description"/>
+<meta content="https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Oracle24Shell: a 24-year-old flaw in XML DB | Trendi" name="twitter:title"/>
+<meta content="A 24-year-old flaw in Oracle Database&#x27;s XML DB, rated 9.8, was fixed on 16 December. Four checks for any business that runs Oracle databases in production." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw#article","headline":"Oracle24Shell: a 24-year-old flaw in XML DB","description":"A 24-year-old flaw in Oracle Database's XML DB, rated 9.8, was fixed on 16 December. Four checks for any business that runs Oracle databases in production.","url":"https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw","mainEntityOfPage":"https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>Oracle24Shell: a 24-year-old flaw in XML DB</h1><p class="byline">By Trendi · Published <time datetime="2026-12-17">17 December 2026</time></p>
+<div class="answer"><p>Oracle&#x27;s December 2026 patch update fixes CVE-2026-127507, a pre-authentication flaw in XML DB that researchers demonstrated against a default database install.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#who-is-affected">Who is affected</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>Oracle's December 2026 Critical Security Patch Update, published on 16 December, fixes a critical flaw in XML DB, the built-in Oracle Database component that handles HTTP and WebDAV requests. Xint, a vulnerability discovery firm, named it Oracle24Shell. The vulnerability is CVE-2026-127507, rated 9.8 under CVSS version 3.1.</p>
+<p>The flaw is in the code that reads the authorization details of an incoming request, before any login is checked. A remote attacker with network access sends a crafted request with a malformed HTTP Authorization header, and the parsing error becomes an out-of-bounds memory write. Oracle's advisory says an unauthenticated attacker with network access could achieve "takeover of XML Database".</p>
+<p>Xint demonstrated the flaw on Oracle Database 23.26.3 for Linux, running operating system commands as the oracle service account without database credentials. BleepingComputer reports that the vulnerable component is reachable in a default configuration over TCP ports 8080 or 1521, and that the code dates back to Oracle Database 9.2.0.1 in 2002. The flaw was reported to Oracle through the Zero Day Initiative on 28 October.</p>
+<h2 id="who-is-affected">Who is affected</h2>
+<p>Oracle says supported releases of Oracle Database Server are affected. Tenable lists the affected ranges as 19.3 through 19.32, 21.3 through 21.24, and 23.4.0 through 23.26.3.</p>
+<p>That is broader than it sounds. Most databases are not meant to be on the internet, and the flaw does not need them to be. Tenable's advice is to start with affected databases that untrusted clients can reach through the Oracle Net listener, including those on internal networks. A database that accepts connections only from one application server on a private network carries a different risk from a listener that answers a whole corporate network.</p>
+<h2 id="what-to-do">What to do</h2>
+<p>Patch first. Oracle's fixed releases are 19.33 or later and 23.26.4 or later, with a December 2026 security update covering the 21.x branch.</p>
+<p>If the update has to wait, Xint's interim options are to restrict listener access to trusted clients and to disable or block XML DB's HTTP path on the listener. Check what uses XML DB before switching it off, because it ships with the database and some applications rely on it. These are mitigations, not a replacement for the update.</p>
+<p>Then ask the plain question: which Oracle databases do we run, what versions are they, is XML DB in use, and can the listener be reached from anywhere that is not the application that owns it? A list with version numbers turns the patch into a schedule instead of a scramble.</p>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>There is no public evidence that Oracle24Shell has been exploited in real attacks. Xint says it does not know whether it has been, and the CVE is not in CISA's Known Exploited Vulnerabilities catalogue. A third-party GitHub repository claiming exploit code appeared after the patch and Tenable has not verified it. Previdian's write-up notes that no working proof of concept is in circulation and that Xint's demonstration was limited to one release branch, though a current one.</p>
+<p>The oracle account is not root. It can read and modify database files and configuration and run commands as the owner of the database software, which is serious and is not the same as full control of the host. Patching does not tell you whether someone was there before the patch, so a cautious owner may still look for odd HTTP requests to the listener in recent logs.</p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>A severe advisory is easier to act on when the work is small and clear. Here it is admin: list the databases, check the versions, ask whether XML DB is on, apply the update. The businesses that come through a week like this calmly are the ones that can name those four things before a vendor email arrives. That is the habit worth building, more than any single patch.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Oracle, Critical Patch Update Advisory, December 2026: <a href="https://www.oracle.com/security-alerts/cspudec2026.html" rel="noopener">https://www.oracle.com/security-alerts/cspudec2026.html</a></li><li id="source-2">Tenable, Oracle24Shell (CVE-2026-127507) FAQ, 16 December 2026: <a href="https://www.tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution" rel="noopener">https://www.tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution</a></li><li id="source-3">Zero Day Initiative advisory ZDI-26-1268: <a href="https://www.zerodayinitiative.com/advisories/ZDI-26-1268/" rel="noopener">https://www.zerodayinitiative.com/advisories/ZDI-26-1268/</a></li><li id="source-4">Xint, Oracle24Shell technical write-up: <a href="https://xint.io/blog/oracle24shell-remote-code-execution" rel="noopener">https://xint.io/blog/oracle24shell-remote-code-execution</a> and <a href="https://www.oracle24shell.com/" rel="noopener">https://www.oracle24shell.com/</a></li><li id="source-5">BleepingComputer, 24-year-old Oracle24Shell database flaw lets remote hackers run commands: <a href="https://www.bleepingcomputer.com/news/security/24-year-old-oracle24shell-database-flaw-lets-remote-hackers-run-commands/" rel="noopener">https://www.bleepingcomputer.com/news/security/24-year-old-oracle24shell-database-flaw-lets-remote-hackers-run-commands/</a></li><li id="source-6">Previdian, Oracle24Shell write-up: <a href="https://blog.previdian.com/oracle24shell-cve-2026-127507/" rel="noopener">https://blog.previdian.com/oracle24shell-cve-2026-127507/</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
