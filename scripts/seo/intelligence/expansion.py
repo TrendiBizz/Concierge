@@ -1,5 +1,6 @@
 """Online-only research. Ledger shared with business.py, separate private receipts."""
 import datetime as dt, fcntl, json, os, re, subprocess as sp, sys
+from decimal import Decimal
 from business import D, CAP, sites
 from wallet import R,TREG,watch
 from pathlib import Path
@@ -19,6 +20,12 @@ ROUTES={
 'brands':('dataforseo.x.ai-optimization-llm-mentions-top-mentioned-brands-lite-live',103000,'$0.103/call')}
 def read(p):
     return json.loads(p.read_text())
+def unit_price(s):
+    """Catalog price line -> Decimal dollars per unit. Accepts both treg formats: '$0.00015/success' and '$0.15/1K successes'."""
+    m=re.fullmatch(r'\$([0-9]+(?:\.[0-9]+)?)/(1K )?([a-z]+)',s.strip())
+    if not m:return None
+    v=Decimal(m[1])
+    return v/1000 if m[2] else v
 def jobs():
     yield 'intent','en',[dict(language_code='en',keywords=list(terms)[:100])]
     yield 'brands','us',[dict(language_code='en',location_code=2840,platform='chat_gpt',target=[dict(keyword='ai receptionist',search_scope=['question'],match_type='partial_match')],limit=10,internal_list_limit=3)]
@@ -93,7 +100,9 @@ def run(sample):
             provider,cap,price=ROUTES[kind]
             if kind not in verified:
                 desc=sp.check_output([TREG,'catalog','get',provider],timeout=35,text=True)
-                if 'price: '+price not in desc.splitlines():
+                want=unit_price(price)
+                prices=[unit_price(l[7:]) for l in desc.splitlines() if l.startswith('price: ')]
+                if want is None or not any(p==want for p in prices):
                     failed.add(kind)
                     continue
                 verified.add(kind)
