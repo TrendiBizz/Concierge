@@ -9,7 +9,7 @@ so opportunities.py cached_serps() reads it alongside the Serper files.
 
 Safety (all enforced in code AND unit-tested with a mocked caller):
   - first batch 40 calls; continue in batches of 40 only while the batch is healthy
-    (>= 80% ok, charges present) and the first batch had at least one success;
+    (>= 90% ok, charges present) and the first batch had at least one success;
   - HARD_CAP 250 calls per run; never exceeded;
   - stop if wallet balance would fall below WALLET_FLOOR_MICRO (1,000,000 = $1);
   - per-key log (serper_cache/treg-refresh-log.json): a key that already succeeded
@@ -30,7 +30,7 @@ CALL_COST_MICRO = 600            # ceiling per call (catalog 480; routed best-of
 FIRST_BATCH = 40
 BATCH = 40
 HARD_CAP = 250
-MAX_FAIL_RATE = 0.20             # stop when a batch fails more than 20% of its calls
+MAX_FAIL_RATE = 0.10             # stop when a batch fails more than 10% (spec: continue only at >= 90% ok)
 WALLET_FLOOR_MICRO = 1_000_000   # never spend below a $1.00 balance
 TIMEOUT_S = 90
 WORKERS = 4

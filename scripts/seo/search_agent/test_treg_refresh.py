@@ -62,7 +62,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(s["charged_micro"], 0)
         self.assertEqual(s["cache_file"], "")
 
-    def test_fail_rate_above_20pct_stops_next_batch(self):
+    def test_fail_rate_above_10pct_stops_next_batch(self):
         calls = {"n": 0}
 
         def flaky(req):
