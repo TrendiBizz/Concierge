@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>Redis replaced the key that signs its packages | Trendi</title>
+<meta content="Redis says stolen GitHub tokens planted workflows in its repos and backups from 26 customer databases were taken. Its package signing key is replaced." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/redis-breach-package-signing-key-replaced" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-19" property="article:published_time"/>
+<meta content="Redis replaced the key that signs its packages | Trendi" property="og:title"/>
+<meta content="Redis says stolen GitHub tokens planted workflows in its repos and backups from 26 customer databases were taken. Its package signing key is replaced." property="og:description"/>
+<meta content="https://trendibizz.com/news/redis-breach-package-signing-key-replaced" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Redis replaced the key that signs its packages | Trendi" name="twitter:title"/>
+<meta content="Redis says stolen GitHub tokens planted workflows in its repos and backups from 26 customer databases were taken. Its package signing key is replaced." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/redis-breach-package-signing-key-replaced#article","headline":"Redis replaced the key that signs its packages","description":"Redis says stolen GitHub tokens planted workflows in its repos and backups from 26 customer databases were taken. Its package signing key is replaced.","url":"https://trendibizz.com/news/redis-breach-package-signing-key-replaced","mainEntityOfPage":"https://trendibizz.com/news/redis-breach-package-signing-key-replaced","datePublished":"2026-12-19","dateModified":"2026-12-19","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>Redis replaced the key that signs its packages</h1><p class="byline">By Trendi · Published <time datetime="2026-12-19">19 December 2026</time></p>
+<div class="answer"><p>Redis has replaced the key that signs its Linux packages after an attacker used compromised GitHub tokens against its development systems and took backups from 26 entry-level databases.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#the-signing-key">The signing key</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>Redis published an incident post on 16 December 2026, updated 17 December <a class="cite-ref" href="#source-1">[1]</a>. On 13 December an attacker gained access to a service Redis uses to manage software test results, and later that day used a compromised access key to read stored credentials.</p>
+<p>On 14 December the attacker used compromised GitHub tokens to add malicious workflows to public and internal Redis repositories. The workflows ran in internal repositories, exposed a limited number of credentials in job output and, in some repositories, wrote them to files. Redis revoked the tokens, disabled GitHub Actions across the affected repositories, and used audit logs to identify credentials passed to those jobs. It disabled Actions in all nine public repositories where it found malicious workflow files and, by 15 December, across 208 repositories in its incident inventory <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<p>Separately, the attacker retrieved 8.4 MB of backup data from 26 entry-level Redis databases bought through third-party services, held in Redis-managed storage. It also replaced three GitHub App keys used for releases in RedisJSON, Redis Time Series and Redis Bloom, revoked the old keys, restricted automated deployments and disabled the access key used to reach backup storage <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<p>On 17 December at 23:26 UTC, Redis said its release review was complete and the attacker had not modified, replaced or published any Redis software. That covers Redis Open Source, Enterprise, Cloud, the modules, official container images, client libraries and the Terraform provider. No production database was affected. The crates.io publishing token for jsonpath_rs never reached the attacker's jobs; Redis revoked it on 16 December as a precaution. New releases are paused while build systems are restored with new credentials <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<h2 id="the-signing-key">The signing key</h2>
+<p>As a precaution Redis replaced the previous Open Source signing key and split it into separate keys for APT and RPM. It re-signed the APT repository metadata and the RPM packages at packages.redis.io, and moved signature generation into AWS Key Management Service so the private signing keys stay out of GitHub Actions <a class="cite-ref" href="#source-1">[1]</a>.</p>
+<p>Its install docs list the old key as compromised and revoked, fingerprint 5431 8FA4 052D 1E61 A6B6 F7BB 5F43 49D6 BF53 AA0C, and give the new key at packages.redis.io/keys/deb with fingerprint 7D18B3118601AE8E7164060C1DAFBC586C45B649 <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<h2 id="what-to-do">What to do</h2>
+<p>If a machine installs or updates Redis from packages.redis.io, remove the old key and configure the new one before the next install or update. The APT guide fetches the new key into /usr/share/keyrings/redis-archive-keyring.gpg, shows how to confirm the fingerprint, and includes a loop to find every file that still holds the old key. The RPM guide covers Rocky Linux and AlmaLinux <a class="cite-ref" href="#source-2">[2]</a><a class="cite-ref" href="#source-3">[3]</a>.</p>
+<p>Keep signature verification on. With only the old key, the next update fails; Redis says packages verify with the new key and are refused with the old one. That failure is the check doing its job.</p>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>Redis found no confirmed tampering with packages or container images in the distribution logs and Docker Hub records it reviewed, and says its software did not change, so there is nothing to roll back, pin or reinstall. The backups came from 26 entry-level third-party databases. Redis has not published what was in those backups, how the first service was breached, or whether the old signing key was copied.</p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>Two controls, one idea: who can make the build system do work.</p>
+<p>Repository secrets reach workflows on any branch unless a rule stops them, and a workflow can print those secrets to a log. Branch rules and required reviewers are the turnstile, and they only help when the reviewer is not the person making the request.</p>
+<p>Rotating a signing key has two ends. The publisher makes and signs with a new one. Every installer has to trust the new key and stop trusting the old one. If the private key may have left the building, treat it as gone and do both steps. Redis's timeline starts at a test-results service, a reminder that reporting tools hold credentials too.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Redis, Security Incident: Update on Redis development systems and software releases, 16 December 2026, updated 17 December 2026: <a href="https://redis.io/blog/security-incident-redis-development-systems-122026/" rel="noopener">https://redis.io/blog/security-incident-redis-development-systems-122026/</a></li><li id="source-2">Redis docs, Install Redis Open Source on Ubuntu or Debian Linux using APT: <a href="https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt/" rel="noopener">https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt/</a></li><li id="source-3">Redis docs, Install Redis Open Source on Linux using RPM: <a href="https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm/" rel="noopener">https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm/</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
