@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>Dirty Wrap: Linux kTLS flaw alters read-only files | Trendi</title>
+<meta content="CVE-2026-145930 is a Linux kernel kTLS flaw that lets a local user change the cached contents of read-only files. What to check on your hosts and how to patch." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-18" property="article:published_time"/>
+<meta content="Dirty Wrap: Linux kTLS flaw alters read-only files | Trendi" property="og:title"/>
+<meta content="CVE-2026-145930 is a Linux kernel kTLS flaw that lets a local user change the cached contents of read-only files. What to check on your hosts and how to patch." property="og:description"/>
+<meta content="https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Dirty Wrap: Linux kTLS flaw alters read-only files | Trendi" name="twitter:title"/>
+<meta content="CVE-2026-145930 is a Linux kernel kTLS flaw that lets a local user change the cached contents of read-only files. What to check on your hosts and how to patch." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw#article","headline":"Dirty Wrap: Linux kTLS flaw alters read-only files","description":"CVE-2026-145930 is a Linux kernel kTLS flaw that lets a local user change the cached contents of read-only files. What to check on your hosts and how to patch.","url":"https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw","mainEntityOfPage":"https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>Dirty Wrap: Linux kTLS flaw alters read-only files</h1><p class="byline">By Trendi · Published <time datetime="2026-12-18">18 December 2026</time></p>
+<div class="answer"><p>CVE-2026-145930 is a Linux kernel flaw in kTLS that lets an unprivileged local user alter the cached contents of files it cannot write.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#who-is-affected">Who is affected</a><a href="#what-to-do">What to do</a><a href="#what-it-does-not-mean">What it does not mean</a><a href="#the-trendi-view">The Trendi view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>On 16 December the fix for CVE-2026-145930, a flaw in the Linux kernel's TLS implementation known as kTLS, was published to the oss-security mailing list <a class="cite-ref" href="#source-1">[1]</a>. The upstream commit is titled "tls: set the copy cursor before cloning plaintext" <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>kTLS lets applications encrypt network traffic in the kernel instead of copying every byte through user space. When a program sends data with a zero-copy call such as splice, the kernel clones a message buffer, copies plaintext into it, and uses a cursor to track where the next copy belongs. Earlier changes to the splice path left that cursor pointing past the right spot. Cloning can extend the buffer's existing entry rather than adding a new one, so the next copy wraps around the ring and lands in the pages the program handed to splice.</p>
+<p>Those pages can be page cache pages of a file the process opened read-only. The write lands in the kernel's in-memory copy of a file it has no permission to change, and programs that read the file afterwards see the altered content.</p>
+<p>The commit message says the find came from an LLM-based audit, with two researchers reporting it independently <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<h2 id="who-is-affected">Who is affected</h2>
+<p>Debian's security tracker lists the flaw as fixed in upstream stable releases 7.3.9, 6.12.122 and 6.1.195, and in Debian packages bookworm 6.1.195-1 (DLA-4991-1), trixie 6.12.122-1 and sid 7.3.9-1 <a class="cite-ref" href="#source-4">[4]</a>.</p>
+<p>Ubuntu's tracker, checked on 17 December, lists the linux and linux-aws kernels as vulnerable on 20.04 LTS, 22.04 LTS, 24.04 LTS, 26.04 LTS and 26.10, and as not affected on 18.04 LTS and earlier <a class="cite-ref" href="#source-5">[5]</a>.</p>
+<p>The flaw needs two things: kTLS in use on the system, and an untrusted user who can run local code. Red Hat's statement notes that systems where untrusted local users lack a shell or execution rights face less risk <a class="cite-ref" href="#source-6">[6]</a>. That covers most managed desktops, shared build servers and multi-tenant hosts.</p>
+<h2 id="what-to-do">What to do</h2>
+<p>Install the kernel update and reboot. Debian and Ubuntu ship fixed kernels through their normal package updates, and the vendors that backport fixes use their own version numbers, so check the distribution's tracker rather than the upstream number alone <a class="cite-ref" href="#source-4">[4]</a><a class="cite-ref" href="#source-5">[5]</a>.</p>
+<p>Where the update cannot go in at once, Red Hat documents an interim mitigation: stop the tls module from loading by adding "install tls /bin/true" and "blacklist tls" to a file in /etc/modprobe.d, and reboot if the module is already loaded <a class="cite-ref" href="#source-6">[6]</a>. That turns off kernel TLS acceleration for the host. Applications that use user-space TLS libraries such as OpenSSL do not need the module and carry on working.</p>
+<p>After patching, reboot. The altered copies live in memory, so a fresh boot on the fixed kernel is the clean finish.</p>
+<h2 id="what-it-does-not-mean">What it does not mean</h2>
+<p>It is not remote. The attacker has to run code locally as an ordinary user, and the system has to be using kTLS sockets. The bug also does not read files: the attacker can already open the file read-only, and the flaw defeats the write permission, not the read permission <a class="cite-ref" href="#source-2">[2]</a>.</p>
+<p>There is no public report of this flaw being used in attacks, and it is not in CISA's Known Exploited Vulnerabilities catalogue, which was last released on 17 December 2026 <a class="cite-ref" href="#source-7">[7]</a>. Red Hat rates it as an Important issue with a CVSS version 3.1 base score of 7.8, with a local attack vector and low privileges <a class="cite-ref" href="#source-6">[6]</a>. The published write-up explains the mechanism in enough detail to reproduce <a class="cite-ref" href="#source-3">[3]</a>.</p>
+<h2 id="the-trendi-view">The Trendi view</h2>
+<p>A quiet detail in this one: the commit message credits an LLM-based audit for the find. Code review tools are now turning up real kernel bugs, and it does not change the job on the ground: update and reboot.</p>
+<p>The question worth asking this week: which hosts are mine, which kernel is each one on, and who reboots them. A business that can answer that in ten minutes is not exposed to this flaw for long.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">oss-security, "Dirty Wrap (CVE-2026-145930)", 16 December 2026: <a href="https://www.openwall.com/lists/oss-security/2026/12/16/3" rel="noopener">https://www.openwall.com/lists/oss-security/2026/12/16/3</a></li><li id="source-2">Linux kernel commit 80a141905909, "tls: set the copy cursor before cloning plaintext": <a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=80a141905909ae1f46938180e7fb8c7291363c9a" rel="noopener">https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=80a141905909ae1f46938180e7fb8c7291363c9a</a></li><li id="source-3">Dirty Wrap write-up: <a href="https://agus.red/DirtyWrap" rel="noopener">https://agus.red/DirtyWrap</a></li><li id="source-4">Debian security tracker, CVE-2026-145930: <a href="https://security-tracker.debian.org/tracker/CVE-2026-145930" rel="noopener">https://security-tracker.debian.org/tracker/CVE-2026-145930</a></li><li id="source-5">Ubuntu tracker, CVE-2026-145930: <a href="https://ubuntu.com/security/CVE-2026-145930" rel="noopener">https://ubuntu.com/security/CVE-2026-145930</a></li><li id="source-6">Red Hat, CVE-2026-145930: <a href="https://access.redhat.com/security/cve/CVE-2026-145930" rel="noopener">https://access.redhat.com/security/cve/CVE-2026-145930</a></li><li id="source-7">CISA, Known Exploited Vulnerabilities catalog: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">https://www.cisa.gov/known-exploited-vulnerabilities-catalog</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>

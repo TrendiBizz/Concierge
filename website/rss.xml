@@ -6,7 +6,39 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Redis replaced the key that signs its packages</title>
+      <link>https://trendibizz.com/news/redis-breach-package-signing-key-replaced</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/redis-breach-package-signing-key-replaced</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Redis says stolen GitHub tokens planted workflows in its repos and backups from 26 customer databases were taken. Its package signing key is replaced.</description>
+    </item>
+    <item>
+      <title>1Password: how a fake interview reached production</title>
+      <link>https://trendibizz.com/news/1password-breach-root-cause-fake-job-interview</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/1password-breach-root-cause-fake-job-interview</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>1Password&#x27;s 17 December root cause shows a fake coding challenge, a stolen GitHub token and a release tag that skipped review. Vault data was not taken.</description>
+    </item>
+    <item>
+      <title>MetLife says US benefits portal data was exposed</title>
+      <link>https://trendibizz.com/news/metlife-8k-group-benefits-portals-exposed</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/metlife-8k-group-benefits-portals-exposed</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>MetLife&#x27;s 15 December 8-K confirms certain data in its US Group Benefits portals was exposed, with no record count, data fields or method fully disclosed.</description>
+    </item>
+    <item>
+      <title>Dirty Wrap: Linux kTLS flaw alters read-only files</title>
+      <link>https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/dirty-wrap-linux-ktls-flaw</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>CVE-2026-145930 is a Linux kernel kTLS flaw that lets a local user change the cached contents of read-only files. What to check on your hosts and how to patch.</description>
+    </item>
     <item>
       <title>Oracle24Shell: a 24-year-old flaw in XML DB</title>
       <link>https://trendibizz.com/news/oracle24shell-oracle-xml-db-flaw</link>
