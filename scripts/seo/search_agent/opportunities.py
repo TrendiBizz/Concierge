@@ -84,6 +84,10 @@ def probe_terms():
     log_p.write_text(json.dumps(log, indent=1)); print(f"probed {done} new terms (balance was {bal})"); return log
 
 def main(use_gsc=True):
+    if "--treg-refresh" in sys.argv:   # capped, logged, wallet-floored; see treg_refresh.py
+        import treg_refresh
+        s = treg_refresh.run(); s.pop("results", None)
+        print("treg refresh:", json.dumps({k: s[k] for k in ("candidates", "calls", "ok", "failed", "charged_micro", "stopped")}))
     pg = pages(); acts = []
     if use_gsc:
         g = gsc_rows()
