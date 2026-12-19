@@ -3,6 +3,7 @@
 Run: <venv>/python scripts/seo/search_agent/test_treg_refresh.py
 """
 import gzip, json, pathlib, tempfile, unittest
+import csv as _csv
 
 import treg_refresh as tr
 
@@ -24,7 +25,7 @@ class Tests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.cache = pathlib.Path(self.tmp.name)
         self.log = self.cache / "treg-refresh-log.json"
-        self.keys = [K(i) for i in range(300)]
+        self.keys = [K(i) for i in range(1000)]
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -43,14 +44,15 @@ class Tests(unittest.TestCase):
 
     def test_hard_cap_and_batches(self):
         s = self.go(good)
-        self.assertEqual(s["calls"], tr.HARD_CAP)          # 250, never more
-        self.assertEqual(s["_calls"], 250)
-        self.assertEqual(len(s["batches"]), 7)             # 40*6 + 10
+        self.assertEqual(s["calls"], tr.HARD_CAP)          # 800, never more
+        self.assertEqual(s["_calls"], 800)
+        self.assertEqual(s["calls"], 800)
+        self.assertEqual(len(s["batches"]), 20)            # 40 + 19*40
         self.assertEqual(s["stopped"], "done")
-        self.assertEqual(s["charged_micro"], 250 * 480)
+        self.assertEqual(s["charged_micro"], 800 * 480)
         with gzip.open(s["cache_file"], "rt") as h:
             d = json.load(h)
-        self.assertEqual(len(d), 250)
+        self.assertEqual(len(d), 800)
         self.assertEqual(set(d[next(iter(d))]), {"organic"})
         self.assertEqual(d[K(0)]["organic"][0]["link"], "https://stackexchange.com/q/term-0")
 
@@ -99,7 +101,7 @@ class Tests(unittest.TestCase):
         s1 = self.go(good, cap=40)
         self.assertEqual(s1["calls"], 40)
         s2 = self.go(good, cap=40)
-        self.assertEqual(s2["candidates"], 260)             # 300 - 40 filled
+        self.assertEqual(s2["candidates"], 960)             # 1000 - 40 filled
         self.assertEqual(s2["calls"], 40)
         log = json.loads(self.log.read_text())
         self.assertEqual(len([k for k, v in log["keys"].items() if v["ok"]]), 80)
@@ -114,14 +116,14 @@ class Tests(unittest.TestCase):
         s = self.go(charged_empty, cap=40)
         self.assertEqual(s["stopped"], "first-batch-zero-success")
         log = json.loads(self.log.read_text())
-        self.assertEqual(len(tr.candidates(self.keys, log)), 260)
+        self.assertEqual(len(tr.candidates(self.keys, log)), 960)
 
     def test_dry_run_spends_nothing(self):
         s = tr.run(keys=self.keys, call_fn=good, balance_fn=lambda: 7_172_257, cache_dir=self.cache,
                    log_path=self.log, today="2026-12-19", dry=True)
         self.assertEqual(s["calls"], 0)
         self.assertEqual(s["stopped"], "dry-run")
-        self.assertEqual(s["projected_micro"], 250 * 600)
+        self.assertEqual(s["projected_micro"], 800 * 600)
         self.assertFalse(self.log.exists())
 
     def test_normalize_maps_treg_rows(self):
@@ -137,8 +139,29 @@ class Tests(unittest.TestCase):
 
     def test_market_map_and_request(self):
         self.assertEqual(tr.request_for("uk|en|10|seo"), {"q": "seo", "country": "GB", "language": "en", "limit": 10})
-        self.assertEqual(tr.request_for("global|en|10|seo")["country"], "US")
+        self.assertEqual(tr.request_for("au|en|10|seo")["country"], "AU")
+        self.assertEqual(tr.request_for("nz|en|10|seo")["country"], "NZ")
+        self.assertEqual(tr.request_for("us|en|10|seo")["country"], "US")
+        self.assertEqual(tr.request_for("de|en|10|seo")["country"], "DE")
+        # global rows were cached under 'nogl' by freekeys._ck() and omit country (route default 'us')
+        self.assertEqual(tr.request_for("nogl|en|10|seo"), {"q": "seo", "language": "en", "limit": 10})
+        self.assertNotIn("country", tr.request_for("nogl|en|10|seo"))
         self.assertIsNone(tr.request_for("bad-key"))
+
+    def test_terms_keys_cover_every_market_worldwide(self):
+        rows = [("seo agency", "global"), ("seo agency", "nz"), ("seo agency", "us"),
+                ("seo agency", "au"), ("seo agency", "uk"), ("seo agency", "de"),
+                ("SEO Agency", "uk"), ("after hours answering service", "de")]
+        f = self.cache / "terms.csv"
+        with open(f, "w", newline="") as h:
+            w = _csv.writer(h); w.writerow(["term", "market"]); w.writerows(rows)
+        keys = tr.terms_keys(f)
+        self.assertEqual(keys, sorted([
+            "nogl|en|10|seo agency", "nz|en|10|seo agency", "us|en|10|seo agency",
+            "au|en|10|seo agency", "gb|en|10|seo agency", "de|en|10|seo agency",
+            "de|en|10|after hours answering service"]))
+        self.assertEqual(tr.terms_keys(self.cache / "missing.csv"), [])
+        self.assertEqual(tr.HARD_CAP, 800)
 
     def test_treg_call_reads_routing_meta_from_result_block(self):
         """Regression: outcome/served_by/charged live in result._treg, http_status in top _treg."""

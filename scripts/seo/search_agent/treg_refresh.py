@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Capped treg SERP refresh for the ranking-threads build (opportunities.py).
 
-Fills missing `market|lang|depth|term` keys in the shared serper_cache with fresh
-Google organic SERPs bought per-call through treg (route: treg.google.serp.organic,
+Worldwide: candidates are every term x market row in trendi-seo/terms.csv (global, nz,
+us, au, uk, de), keyed `market|lang|depth|term` exactly like the shared Serper cache
+(lib/freekeys.py: uk -> gb, global -> no country -> 'nogl'). Fills keys not yet in the
+shared serper_cache with fresh Google organic SERPs bought per-call through treg
+(route: treg.google.serp.organic,
 max-cost header 0.000600 USD/call). Output goes to serper_cache/<date>-treg.json.gz
 in the same key shape {"organic":[{title,link,displayedLink,snippet,position,...}]}
 so opportunities.py cached_serps() reads it alongside the Serper files.
@@ -10,7 +13,7 @@ so opportunities.py cached_serps() reads it alongside the Serper files.
 Safety (all enforced in code AND unit-tested with a mocked caller):
   - first batch 40 calls; continue in batches of 40 only while the batch is healthy
     (>= 90% ok, charges present) and the first batch had at least one success;
-  - HARD_CAP 250 calls per run; never exceeded;
+  - HARD_CAP 800 calls per run; never exceeded;
   - stop if wallet balance would fall below WALLET_FLOOR_MICRO (1,000,000 = $1);
   - per-key log (serper_cache/treg-refresh-log.json): a key that already succeeded
     is never requested again, and a key attempted today is not retried in the same run;
@@ -18,23 +21,29 @@ Safety (all enforced in code AND unit-tested with a mocked caller):
 
 Run:  <venv>/python scripts/seo/search_agent/treg_refresh.py [--dry-run] [--max-calls N]
 """
-import argparse, datetime as dt, gzip, json, os, pathlib, re, subprocess, sys, time
+import argparse, csv, datetime as dt, gzip, json, os, pathlib, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 SEO = pathlib.Path(os.environ.get("TRENDI_SEO_DIR", "/Users/jo/OpenBot/Shared/trendi-seo"))
 CACHE = SEO / "serper_cache"
+TERMS = SEO / "terms.csv"
 LOG = CACHE / "treg-refresh-log.json"
 ROUTE = "treg.google.serp.organic"
 MAX_COST_HEADER = "X-Treg-Route-Max-Cost: 0.000600"
 CALL_COST_MICRO = 600            # ceiling per call (catalog 480; routed best-of-7, header cap 600)
 FIRST_BATCH = 40
 BATCH = 40
-HARD_CAP = 250
+HARD_CAP = 800
 MAX_FAIL_RATE = 0.10             # stop when a batch fails more than 10% (spec: continue only at >= 90% ok)
 WALLET_FLOOR_MICRO = 1_000_000   # never spend below a $1.00 balance
 TIMEOUT_S = 90
 WORKERS = 4
-MARKET_COUNTRY = {"nz": "NZ", "au": "AU", "us": "US", "uk": "GB", "gb": "GB", "global": "US"}
+# terms.csv market label -> key prefix (Google gl; 'global' sends no country and is cached
+# under 'nogl', exactly like lib/freekeys.py _ck(), so the two caches never double-buy a market)
+KEY_MARKET = {"us": "us", "uk": "gb", "au": "au", "nz": "nz", "de": "de", "global": "nogl"}
+# key prefix -> treg country; None = omit country (route default is 'us')
+MARKET_COUNTRY = {"nz": "NZ", "au": "AU", "us": "US", "gb": "GB", "uk": "GB", "de": "DE",
+                  "global": None, "nogl": None}
 KEY_RE = re.compile(r"^([a-z]{2,6})\|([a-z]{2})\|(\d+)\|(.+)$")
 
 
@@ -51,7 +60,10 @@ def request_for(key):
     p = parse_key(key)
     if not p:
         return None
-    return {"q": p["term"], "country": p["country"], "language": p["lang"], "limit": min(p["depth"], 100)}
+    req = {"q": p["term"], "language": p["lang"], "limit": min(p["depth"], 100)}
+    if p["country"]:
+        req["country"] = p["country"]
+    return req
 
 
 def normalize(rows):
@@ -137,6 +149,21 @@ def cache_keys(cache=CACHE):
     return sorted(keys)
 
 
+def terms_keys(terms=TERMS):
+    """Every term x market row in terms.csv -> cache keys (worldwide, all markets)."""
+    keys = set()
+    try:
+        with open(terms, newline="", encoding="utf-8") as h:
+            for r in csv.DictReader(h):
+                mk = KEY_MARKET.get((r.get("market") or "").strip().lower())
+                term = (r.get("term") or "").strip().lower()
+                if mk and term:
+                    keys.add(f"{mk}|en|10|{term}")
+    except FileNotFoundError:
+        return []
+    return sorted(keys)
+
+
 def candidates(keys, log):
     # a key that succeeded, or that already cost money, is never requested again;
     # only entries explicitly marked discarded (result lost, no data stored) may be re-requested
@@ -152,7 +179,7 @@ def run(keys=None, call_fn=treg_call, balance_fn=treg_balance_micro, cache_dir=C
     today = today or dt.date.today().isoformat()
     cache_dir = pathlib.Path(cache_dir); log_path = pathlib.Path(log_path)
     log = load_log(log_path)
-    allkeys = list(keys) if keys is not None else cache_keys(cache_dir)
+    allkeys = list(keys) if keys is not None else terms_keys()
     todo = candidates(allkeys, log)
     summary = dict(date=today, candidates=len(todo), calls=0, ok=0, failed=0, charged_micro=0,
                    batches=[], stopped="", results={}, log_path=str(log_path), cache_file="")
