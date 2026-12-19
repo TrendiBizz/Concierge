@@ -29,6 +29,14 @@ class ExpansionTests(unittest.TestCase):
             call.assert_not_called()
     def test_themes(self):
         self.assertEqual(rep.themes('After-hours pricing and human backup'),['After hours','Human handoff','Pricing'])
+    def test_dropped(self):
+        with tempfile.TemporaryDirectory() as t:
+            p=e.Path(t)/'dropped.json'
+            p.write_text('{"2026-12-extra-links-aircall.io": "429, no replay"}')
+            with patch.object(e,'DROPS',p):
+                names=[n for _,n,_ in e.pending('2026-12',[])]
+                self.assertNotIn('2026-12-extra-links-aircall.io',names)
+                self.assertTrue(any(n.startswith('2026-12-extra-links-') for n in names))
     def test_price_drift(self):
         with tempfile.TemporaryDirectory() as t,patch.object(e,'D',e.Path(t)),patch.object(e,'OUT',e.Path(t)),patch.object(e,'pending',return_value=[('video','a',{})]),patch.object(e.sp,'check_output',return_value='price: $1/call'),patch.object(e.sp,'run') as call:
             with self.assertRaises(RuntimeError):e.run(True)

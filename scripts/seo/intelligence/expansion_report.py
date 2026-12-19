@@ -2,7 +2,7 @@
 import csv, fcntl
 from collections import Counter,defaultdict
 from urllib.parse import urlsplit
-from expansion import OUT,R,D,ROUTES,terms,read,os,dt,re,json,Path
+from expansion import OUT,R,D,ROUTES,terms,read,os,dt,re,json,Path,dropped
 from analyse import table,save,host
 ROOT=Path(__file__).resolve().parents[3]
 THEMES={'After hours':r'after.hours|overnight','Human handoff':r'transfer|handoff|real person|human','Pricing':r'price|pricing|cost|expensive|per minute','Booking':r'book|schedule','Accuracy':r'hallucinat|wrong|mistake|accuracy','Privacy':r'privacy|consent|recording','Setup':r'setup|set up|onboard','Voice':r'robotic|natural voice|latency'}
@@ -12,7 +12,8 @@ def collect(month):
     out=defaultdict(list)
     with (D/'ledger.jsonl').open() as f:
         fcntl.flock(f,fcntl.LOCK_SH)
-        ledger=[x for x in map(json.loads,f) if x['month']==month and x.get('programme')=='expansion']
+        drops=dropped()
+        ledger=[x for x in map(json.loads,f) if x['month']==month and x.get('programme')=='expansion' and x['name'] not in drops]
     billed=0
     intents={}
     issues=[]
