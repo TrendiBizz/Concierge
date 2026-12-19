@@ -13,6 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]; OUT = ROOT / "outputs/growth
 SITE = ROOT / "website"; TODAY = dt.date.today().isoformat()
 UGC = ("reddit.com", "quora.com", "stackexchange.com", "stackoverflow.com", "linkedin.com", "facebook.com", "medium.com", "youtube.com", "forum", "community.", "answers.", "whirlpool", "geekzone", "dev.to")
 BIG = ("ringcentral", "nextiva", "zoom.", "hubspot", "semrush", "ahrefs", "wikipedia", "forbes", "gartner", "g2.com", "capterra", "zapier", "salesforce", "microsoft", "google.", "amazon", "yelp", "nerdwallet", "pcmag", "techradar", "shopify", "wix.", "godaddy", "aircall", "vonage", "twilio", "smith.ai", "ruby.com", "moz.com", "searchengineland", "backlinko", "neilpatel", "hootsuite", "mailchimp")
+# Open thread sources that RANK for our terms. Reddit and Quora dropped 2026-12-17 (fresh-questions routine no longer uses them).
+THREAD_DOMS = ("stackexchange.com", "stackoverflow.com", "superuser.com", "serverfault.com", "wordpress.org", "whonix.org", "whirlpool.net.au", "whirlpool", "geekzone.co.nz", "answers.co.nz", "forum.", "community.", "spiceworks.com", "dev.to")
 INTENT_W = {"commercial": 3.0, "tool": 2.0, "informational": 1.0}
 tok = lambda s: set(re.findall(r"[a-z0-9]+", s.lower())) - {"the", "a", "an", "for", "and", "to", "of", "in", "how", "do", "i", "is", "my", "your", "trendi", "business"}
 
@@ -82,6 +84,10 @@ def probe_terms():
     log_p.write_text(json.dumps(log, indent=1)); print(f"probed {done} new terms (balance was {bal})"); return log
 
 def main(use_gsc=True):
+    if "--treg-refresh" in sys.argv:   # capped, logged, wallet-floored; see treg_refresh.py
+        import treg_refresh
+        s = treg_refresh.run(); s.pop("results", None)
+        print("treg refresh:", json.dumps({k: s[k] for k in ("candidates", "calls", "ok", "failed", "charged_micro", "stopped")}))
     pg = pages(); acts = []
     if use_gsc:
         g = gsc_rows()
@@ -112,8 +118,8 @@ def main(use_gsc=True):
         mk, _, _, term = (k.split("|", 3) + ["", "", "", ""])[:4]
         for o in v.get("organic", []):
             u = o.get("link", ""); h = urllib.parse.urlparse(u).netloc.lower()
-            if any(x in h for x in ("reddit.com", "quora.com", "stackexchange.com")):
-                threads[u] = dict(url=u, term=term, market=mk, serp_position=o.get("position"), title=o.get("title"), date=o.get("date"))
+            if any(x in h for x in THREAD_DOMS):
+                threads[u] = dict(url=u, term=term, market=mk, serp_position=o.get("position"), title=o.get("title"), date=o.get("date"), seen=TODAY)
     for t in threads.values(): acts.append(dict(term=t["term"], market=t["market"], cls="COMMUNITY", score=3.0 / (t["serp_position"] or 10), url=t["url"], do="This thread RANKS for our term: if still open and fresh enough to take a reply, answer it (Trendi voice, disclosure, validator)."))
     if True:
         for term, p in probe_terms().items():
