@@ -8,7 +8,16 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'search_agent'))
 from panel import terms
 
 OUT=R/'expansion'
+DROPS=OUT/'dropped.json'
 LIMIT=500000
+
+
+def dropped():
+    """Samples the team decided to drop (e.g. provider 429, already decided no replay). Never retried or reported as issues."""
+    try:
+        return set(json.loads(DROPS.read_text()))
+    except (FileNotFoundError, ValueError):
+        return set()
 ROUTES={
 'intent':('dataforseo.x.dataforseo-labs-google-search-intent-live',20000,'$0.0125/call'),
 'links':('seranking.web.backlinks.list',8950,'$0.000179/result'),
@@ -63,9 +72,10 @@ def pending(month,history,sample=False):
     limits=dict(intent=1,brands=1,links=10,overview=200,bing=40,comments=40,video=20,search=20)
     batch=dict(intent=1,brands=1,links=1,overview=4,bing=1,comments=1,video=1,search=1)
     selected=[]
+    drops=dropped()
     for k,label,body in jobs():
         name=month+'-extra-'+k+'-'+label
-        if name in done or counts[k]>=limits[k] or sum(t==k for t,_,_ in selected)>=(1 if sample else batch[k]):continue
+        if name in done or name in drops or counts[k]>=limits[k] or sum(t==k for t,_,_ in selected)>=(1 if sample else batch[k]):continue
         selected.append((k,name,body))
         counts[k]+=1
         done.add(name)
