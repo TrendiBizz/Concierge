@@ -81,6 +81,9 @@ DISK_FAIL = 85.0
 DISK_WARN = 75.0
 MEM_FAIL_MB = 250
 LATENCY_FAIL_S = 10.0
+# Warn two weeks before a live tenant's licence lapses. The five licences that expired at
+# 11:09 NZDT on 2026-12-20 took the demo and the whole inbound chain down with no warning.
+LICENCE_WARN_DAYS = int(os.environ.get("HEALTH_LICENCE_WARN_DAYS", "14"))
 
 
 def load_env(path: Path) -> dict:
@@ -377,6 +380,49 @@ def check_database() -> list[dict]:
     else:
         results.append(_fail("postgres:tenants", out[:120] or "no tenants"))
     return results
+
+
+def licence_expiry_result(rows: list[tuple[str, str, int]], warn_days: int = LICENCE_WARN_DAYS) -> dict:
+    """Turn (slug, expiry UTC, days left) rows into one health result.
+
+    Expired licences fail; licences expiring inside the warning window warn. Test tenants and
+    revoked licences are filtered in SQL: neither is a surprise outage waiting to happen.
+    """
+    expired = [r for r in rows if r[2] <= 0]
+    soon = [r for r in rows if 0 < r[2] <= warn_days]
+    if expired:
+        detail = "; ".join(f"{slug} expired {when} UTC" for slug, when, _ in expired)
+        if soon:
+            detail += " | soon: " + "; ".join(f"{slug} {days}d" for slug, _, days in soon)
+        return _fail("licence:expiry", detail[:400])
+    if soon:
+        detail = "; ".join(f"{slug} in {days}d ({when} UTC)" for slug, when, days in soon)
+        return _warn("licence:expiry", f"expires within {warn_days}d: {detail}"[:400])
+    if rows:
+        slug, when, days = rows[0]
+        return _ok("licence:expiry", f"{len(rows)} licensed tenants; next {slug} in {days}d ({when} UTC)")
+    return _ok("licence:expiry", "no licensed tenants")
+
+
+def check_licence_expiry() -> list[dict]:
+    code, out = run(["podman", "exec", "trendi-postgres-1", "psql", "-U", "postgres", "-d", "concierge",
+                     "-tAF|", "-c",
+                     "SELECT slug, to_char(licence_until AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI'), "
+                     "ceil(extract(epoch FROM licence_until - now()) / 86400)::int FROM tenants "
+                     "WHERE NOT coalesce(is_test, false) AND licence_until IS NOT NULL "
+                     "AND coalesce(licence_lock, '') <> 'revoked' ORDER BY licence_until, slug"])
+    if code != 0:
+        return [_fail("licence:expiry", out[:200] or "licence query failed")]
+    rows = []
+    for line in out.splitlines():
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) < 3:
+            continue
+        try:
+            rows.append((parts[0], parts[1], int(parts[2])))
+        except ValueError:
+            continue
+    return [licence_expiry_result(rows)]
 
 
 def check_host() -> list[dict]:
@@ -1364,8 +1410,8 @@ def main(argv: list[str] | None = None) -> int:
     env = {**compose_env, **api_env}
 
     results: list[dict] = []
-    for step in (check_containers, check_public_urls, check_tool_endpoints, check_api_internal, check_database, check_host,
-                 check_tls, check_local_services):
+    for step in (check_containers, check_public_urls, check_tool_endpoints, check_api_internal, check_database,
+                 check_licence_expiry, check_host, check_tls, check_local_services):
         try:
             results.extend(step())
         except Exception as exc:  # noqa: BLE001 - a broken check must not stop the rest
