@@ -64,13 +64,24 @@ def other_engines():
             rows.append([f.stem[:10],engine,f.stem[-1],bool(re.search(r'\btrendi(?:bizz)?\b',text,re.I)),any(host(u)=='trendibizz.com' for u in urls) if urls else None])
         except (ValueError,KeyError,IndexError,TypeError):continue
     return rows
+def missing_receipts(panels):
+    """Ledger rows without a receipt file. Names in dropped.json were decided unresolvable (e.g. 402 cap, charge 0) and are never replayed."""
+    try:drops=set(json.loads((panels/'dropped.json').read_text()))
+    except (FileNotFoundError,ValueError):drops=set()
+    out=[];ledger=panels/'reservations.jsonl'
+    if ledger.exists():
+        for line in ledger.read_text().splitlines():
+            name=json.loads(line)['name']
+            if name not in drops and not (panels/(name+'.json')).exists():out.append(name)
+    return out
+def receipts(panels):return [q for q in sorted(panels.glob('*.json')) if q.name!='dropped.json']
 def build():
     os.umask(0o077)
     data=read(R/'latest.json');market=read(R/'market.json');sales=read(R/'aggregates.json')
     today=str(dt.date.today());actions=trend(data)
     panels=R/'panels';pilot=R/'pilot-20261216'
     ai=[];local=[];refs=defaultdict(dict);problems=[];cost=0
-    for p in sorted([*pilot.glob('aimode-*.json'),*pilot.glob('ref-*.json'),*panels.glob('*.json')]):
+    for p in sorted([*pilot.glob('aimode-*.json'),*pilot.glob('ref-*.json'),*receipts(panels)]):
         try:
             fresh=p.parent==panels
             repair=p.with_name('repair_'+p.name)
@@ -87,11 +98,7 @@ def build():
                 if c:ai.append([period,int(p.stem.split('-')[-1]),*c])
                 else:problems.append(p.name)
         except (ValueError,KeyError,TypeError,IndexError):problems.append(p.name)
-    ledger=panels/'reservations.jsonl'
-    if ledger.exists():
-        for line in ledger.read_text().splitlines():
-            name=json.loads(line)['name']
-            if not (panels/(name+'.json')).exists():problems.append(name)
+    problems+=missing_receipts(panels)
     gaps=[]
     for period,d in refs.items():
         if 'trendibizz.com' not in d:continue
