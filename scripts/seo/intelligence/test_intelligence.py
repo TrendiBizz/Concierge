@@ -19,11 +19,15 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(set(j[0] for j in jobs)),72)
         self.assertLessEqual(sum(cap*(5 if '-local-' in n else 1) for n,provider,cap,b in jobs),800000)
     def test_no_retry(self):
-        with tempfile.TemporaryDirectory() as d,patch.object(refresh,'R',Path(d)),patch.object(refresh,'watch',return_value='ok'),patch.object(refresh.sp,'check_output',return_value='price: $0.002/success'),patch.object(refresh.sp,'run') as call:
+        with tempfile.TemporaryDirectory() as d,patch.object(refresh,'R',Path(d)),patch.object(refresh,'watch',return_value='ok'),patch.object(refresh.sp,'check_output',return_value='price: $1.2/1K successes\nnative_price: 3 credits'),patch.object(refresh.sp,'run') as call:
             call.return_value.returncode=0
             call.return_value.stdout='{"_treg":{"charged_micro":2000}}'
             for i in range(2):refresh.run(dt.date(2026,12,16))
             self.assertEqual(call.call_count,36)
+    def test_price_formats(self):
+        self.assertEqual(str(refresh.unit_price('$1.2/1K successes')),'0.0012')
+        self.assertEqual(str(refresh.unit_price('$0.0012/success')),'0.0012')
+        self.assertIsNone(refresh.unit_price('price on request'))
     def test_no_spend(self):
         with tempfile.TemporaryDirectory() as d,patch.object(refresh,'R',Path(d)),patch.object(refresh,'watch',return_value='hold'),patch.object(refresh.sp,'run') as call:
             with self.assertRaises(RuntimeError):refresh.run(dt.date(2027,1,4))
