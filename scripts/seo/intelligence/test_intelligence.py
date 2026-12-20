@@ -43,4 +43,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(row[-1]),2)
     def test_miss(self):
         self.assertIsNone(analyse.citations({'tasks':[{'result':None}]}))
+    def test_dropped_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            (p/'reservations.jsonl').write_text(json.dumps({'month':'2026-12','name':'a'})+'\n'+json.dumps({'month':'2026-12','name':'b'})+'\n')
+            (p/'b.json').write_text('{}')
+            self.assertEqual(analyse.missing_receipts(p),['a'])
+            (p/'dropped.json').write_text(json.dumps({'a':'402 route cap, charge 0; dropped, no replay'}))
+            self.assertEqual(analyse.missing_receipts(p),[])
 if __name__=='__main__':unittest.main()
