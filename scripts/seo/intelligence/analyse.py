@@ -74,13 +74,14 @@ def missing_receipts(panels):
             name=json.loads(line)['name']
             if name not in drops and not (panels/(name+'.json')).exists():out.append(name)
     return out
+def receipts(panels):return [q for q in sorted(panels.glob('*.json')) if q.name!='dropped.json']
 def build():
     os.umask(0o077)
     data=read(R/'latest.json');market=read(R/'market.json');sales=read(R/'aggregates.json')
     today=str(dt.date.today());actions=trend(data)
     panels=R/'panels';pilot=R/'pilot-20261216'
     ai=[];local=[];refs=defaultdict(dict);problems=[];cost=0
-    for p in sorted([*pilot.glob('aimode-*.json'),*pilot.glob('ref-*.json'),*panels.glob('*.json')]):
+    for p in sorted([*pilot.glob('aimode-*.json'),*pilot.glob('ref-*.json'),*receipts(panels)]):
         try:
             fresh=p.parent==panels
             repair=p.with_name('repair_'+p.name)

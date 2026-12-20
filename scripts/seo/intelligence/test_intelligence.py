@@ -51,4 +51,5 @@ class Tests(unittest.TestCase):
             self.assertEqual(analyse.missing_receipts(p),['a'])
             (p/'dropped.json').write_text(json.dumps({'a':'402 route cap, charge 0; dropped, no replay'}))
             self.assertEqual(analyse.missing_receipts(p),[])
+            self.assertEqual(analyse.receipts(p),[p/'b.json'])
 if __name__=='__main__':unittest.main()
