@@ -14,11 +14,20 @@ def plan(day):
             for i,q in enumerate(['ai receptionist','ai answering service','after hours answering service','ai receptionist for small business','ai receptionist reviews','best ai receptionist pricing']):
                 body=dict(gl=gl,hl='en',query=q,pages=1,include=dict(googleGoto=True))
                 if location:body['location']=location+(', New Zealand' if gl=='NZ' else ', Australia')
-                yield f'{week}-local-{location or gl}-{i}','cloro.google.serp.organic',2000,body
+                yield f'{week}-local-{location or gl}-{i}','cloro.google.serp.organic',9200,body
     for i,q in enumerate(questions):
         yield f'{month}-ai-{i:02}','dataforseo.x.serp-google-ai-mode-live-advanced',4000,[dict(language_code='en',location_code=2840,keyword=q)]
     for site in ['trendibizz.com',*domains]:
         yield f'{month}-ref-{site}','serpstat.web.linking_domains.list',25000,dict(method='SerpstatBacklinksProcedure.getRefDomains',id='1',params=dict(query=site,size=50,page=1))
+EST={'cloro.google.serp.organic':1200,'dataforseo.x.serp-google-ai-mode-live-advanced':4000,'serpstat.web.linking_domains.list':25000}
+def spent(folder,rows,month):
+    """Month spend so far: billed amount from receipts; a reservation with no receipt counts at its cap (outcome unknown)."""
+    used=0
+    for x in rows:
+        if x['month']!=month:continue
+        try:used+=json.loads((folder/(x['name']+'.json')).read_text())['receipt']['_treg']['charged_micro']
+        except (OSError,KeyError,ValueError):used+=x['cap']
+    return used
 def unit_price(s):
     """Catalog price line -> Decimal dollars per unit. Accepts both treg formats: '$0.00015/success' and '$0.15/1K successes'."""
     m=re.fullmatch(r'\$([0-9]+(?:\.[0-9]+)?)/(1K )?([a-z]+)',s.strip())
@@ -35,10 +44,10 @@ def run(day):
         log.seek(0)
         rows=[json.loads(x) for x in log]
         done={x['name'] for x in rows}
-        used=sum(x['cap'] for x in rows if x['month']==month)
+        used=spent(folder,rows,month)
         jobs=[j for j in plan(day) if j[0] not in done and not (month=='2026-12' and j[0].startswith(month))]
         if not jobs:return
-        total=sum(j[2] for j in jobs)
+        total=sum(EST[j[1]] for j in jobs)
         if used+total>800000:raise RuntimeError('monthly cap')
         if watch(total)!='ok':raise RuntimeError('insufficient headroom above US$1')
         prices={'cloro.google.serp.organic':'$0.0012/success','dataforseo.x.serp-google-ai-mode-live-advanced':'$0.004/call','serpstat.web.linking_domains.list':'$0.0005/result'}
