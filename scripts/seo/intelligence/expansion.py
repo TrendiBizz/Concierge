@@ -22,7 +22,7 @@ ROUTES={
 'intent':('dataforseo.x.dataforseo-labs-google-search-intent-live',20000,'$0.0125/call'),
 'links':('seranking.web.backlinks.list',8950,'$0.000179/result'),
 'overview':('litescrape.google.serp.ai_overview',150,'$0.00015/success'),
-'bing':('cloro.bing.serp.ai_mode',2400,'$0.0024/success'),
+'bing':('cloro.bing.serp.ai_mode',2400,'$0.0016/success'),
 'comments':('crawl4ai.reddit.post.comments',900,'$0.0009/success'),
 'video':('crawl4ai.youtube.video.captions',1650,'$0.00165/success'),
 'search':('perplexity.web.search.fast',1000,'$0.001/call'),
