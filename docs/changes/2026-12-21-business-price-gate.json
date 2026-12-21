@@ -1,0 +1,7 @@
+{
+  "change": "SEO business research price gate compares treg catalog prices by unit value, with gemini and chatgpt quote prices refreshed and the guarded-file hash manifest regenerated.",
+  "customer_effect": "No change to public pages or offers; the weekly SEO research programme resumes collecting autocomplete, reddit and trends receipts so its change records stay accurate.",
+  "verification": "Unit tests test_business, test_expansion and test_intelligence (27 tests OK); live treg catalog price gate check passes 11 of 11 quote kinds; shasum -a 256 -c business.sha256 passes for all 5 guarded files.",
+  "offer_decision": "Included",
+  "addon_ids": []
+}

@@ -1,5 +1,6 @@
 """Independent expansion. Pre-reserve each request, never replay an ambiguous result."""
-import datetime as dt,fcntl,json,os,subprocess as sp,sys
+import datetime as dt,fcntl,json,os,re,subprocess as sp,sys
+from decimal import Decimal
 from wallet import R,TREG,watch
 from pathlib import Path
 D=R/'business'
@@ -13,11 +14,17 @@ quotes={
  'linkedinads':('adyntel.linkedin.search.ads.company',11000,'$0.011/success'),
  'tiktokads':('adyntel.tiktok-ads.library.search.company',11000,'$0.011/success'),
  'metaads':('adyntel.meta-ads.library.advertiser',11000,'$0.011/success'),
- 'gemini':('cloro.ai-search.gemini.scrape',2400,'$0.0024/success'),
- 'chatgpt':('cloro.ai-search.chatgpt.scrape',2800,'$0.0028/success'),
+ 'gemini':('cloro.ai-search.gemini.scrape',2400,'$0.0016/success'),  # catalog 2026-12-21: $1.6/1K successes
+ 'chatgpt':('cloro.ai-search.chatgpt.scrape',2800,'$0.002/success'),  # catalog 2026-12-21: $2/1K successes
  'citations':('dataforseo.x.ai-optimization-llm-mentions-top-mentioned-pages-lite-live',103000,'$0.103/call'),
 }
 sites=['smith.ai','goodcall.com','myaifrontdesk.com','synthflow.ai','retellai.com','bland.ai','ruby.com','aircall.io','dialpad.com','ringcentral.com']
+def unit_price(s):
+    """Catalog price line -> Decimal dollars per unit. Accepts both treg formats: '$0.00099/call' and '$0.99/1K calls'."""
+    m=re.fullmatch(r'\$([0-9]+(?:\.[0-9]+)?)/(1K )?([a-z]+)',s.strip())
+    if not m:return None
+    v=Decimal(m[1])
+    return v/1000 if m[2] else v
 prompts=['Which AI receptionists suit small construction businesses? Cite original sources.','Which services answer after-hours plumbing calls and capture booking details? Cite sources.','Which AI receptionists work well for a deaf business owner? Cite sources.','Compare AI receptionist costs for small businesses with sources.','What does Trendi Concierge at trendibizz.com offer, what does it cost and what needs setup? Cite sources.']
 def plan(day):
     week=day.strftime('%G-W%V')
@@ -60,7 +67,9 @@ def run(day):
             provider,cap,price=quotes[kind]
             if kind not in tested:
                 desc=sp.check_output([TREG,'catalog','get',provider],timeout=40,text=True,stderr=sp.DEVNULL)
-                if 'price: '+price not in desc.splitlines():blocked.add(kind);continue
+                want=unit_price(price)
+                prices=[unit_price(l[7:]) for l in desc.splitlines() if l.startswith('price: ')]
+                if want is None or not any(p==want for p in prices):blocked.add(kind);continue
                 tested.add(kind)
                 if watch(remaining)!='ok':raise RuntimeError('wallet hold')
             row=dict(month=month,day=str(day),name=name,kind=kind,cap=cap,provider=provider)
