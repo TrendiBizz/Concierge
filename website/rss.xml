@@ -6,7 +6,31 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Mitel MiCollab: eight exploited flaws, patch again</title>
+      <link>https://trendibizz.com/news/mitel-micollab-eight-exploited-flaws</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/mitel-micollab-eight-exploited-flaws</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Mitel says eight MiCollab and MiVB SVI flaws are being exploited. Fixed in MiCollab 10.3 HF1. Web shells found in the slides folder. Patch again.</description>
+    </item>
+    <item>
+      <title>Keycloak brokering flaw logs attackers in as admins</title>
+      <link>https://trendibizz.com/news/keycloak-identity-brokering-login-bypass</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/keycloak-identity-brokering-login-bypass</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>A critical Keycloak flaw lets anyone with a brokered account sign in as another user, administrators included, with no password and no multi-factor code needed.</description>
+    </item>
+    <item>
+      <title>Unmerged pull request published Gemini CLI API key</title>
+      <link>https://trendibizz.com/news/gemini-cli-api-key-pull-request-theft</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/gemini-cli-api-key-pull-request-theft</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>A pull request closed 13 seconds after it opened still ran a project&#x27;s build with secrets loaded, and Gemini CLI&#x27;s API key landed in a public test artifact.</description>
+    </item>
     <item>
       <title>1Password autofill: a menu that can be measured</title>
       <link>https://trendibizz.com/news/1password-1leak-autofill-menu-measured</link>
