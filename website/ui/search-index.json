@@ -25,7 +25,7 @@
    ]
   },
   {
-   "label": "About Trendi: Concierge, SEO and security services",
+   "label": "About Trendi",
    "href": "/about",
    "group": "Page",
    "keywords": [
@@ -214,7 +214,7 @@
    ]
   },
   {
-   "label": "AI Receptionist Cost & Pricing",
+   "label": "AI Receptionist Cost",
    "href": "/ai-office-cost",
    "group": "Page",
    "keywords": [
@@ -854,6 +854,31 @@
    ]
   },
   {
+   "label": "1Password: how a fake interview reached production",
+   "href": "/news/1password-breach-root-cause-fake-job-interview",
+   "group": "News",
+   "keywords": [
+    "1password",
+    "cause",
+    "challenge",
+    "coding",
+    "data",
+    "december",
+    "fake",
+    "github",
+    "release",
+    "review",
+    "root",
+    "shows",
+    "skipped",
+    "stolen",
+    "taken",
+    "that",
+    "token",
+    "vault"
+   ]
+  },
+  {
    "label": "1Password Breach: What Happened and What to Do This Week",
    "href": "/news/1password-breach-what-to-do",
    "group": "News",
@@ -995,6 +1020,34 @@
    ]
   },
   {
+   "label": "Dirty Wrap: Linux kTLS flaw alters read-only files",
+   "href": "/news/dirty-wrap-linux-ktls-flaw",
+   "group": "News",
+   "keywords": [
+    "145930",
+    "2026",
+    "cached",
+    "change",
+    "check",
+    "contents",
+    "files",
+    "flaw",
+    "hosts",
+    "kernel",
+    "ktls",
+    "lets",
+    "linux",
+    "local",
+    "only",
+    "patch",
+    "read",
+    "that",
+    "user",
+    "what",
+    "your"
+   ]
+  },
+  {
    "label": "F5 patches two flaws attackers already used",
    "href": "/news/f5-big-ip-apm-ai-guardrails-exploited",
    "group": "News",
@@ -1042,6 +1095,29 @@
    ]
   },
   {
+   "label": "MetLife says US benefits portal data was exposed",
+   "href": "/news/metlife-8k-group-benefits-portals-exposed",
+   "group": "News",
+   "keywords": [
+    "benefits",
+    "certain",
+    "confirms",
+    "count",
+    "data",
+    "december",
+    "disclosed",
+    "exposed",
+    "fields",
+    "fully",
+    "group",
+    "method",
+    "metlife",
+    "portals",
+    "record",
+    "with"
+   ]
+  },
+  {
    "label": "NemesIIS: patch IIS, then hunt intruders",
    "href": "/news/nemesiis-iis-patch-and-check-2026-12-10",
    "group": "News",
@@ -1086,6 +1162,27 @@
    ]
   },
   {
+   "label": "Oracle24Shell: a 24-year-old flaw in XML DB",
+   "href": "/news/oracle24shell-oracle-xml-db-flaw",
+   "group": "News",
+   "keywords": [
+    "business",
+    "checks",
+    "database",
+    "databases",
+    "december",
+    "fixed",
+    "flaw",
+    "four",
+    "oracle",
+    "production",
+    "rated",
+    "runs",
+    "that",
+    "year"
+   ]
+  },
+  {
    "label": "PHP2Shell and Binance hack: 6 steps for websites",
    "href": "/news/php2shell-binance-security-2026",
    "group": "News",
@@ -1108,6 +1205,30 @@
     "take",
     "theft",
     "unpatched"
+   ]
+  },
+  {
+   "label": "Redis replaced the key that signs its packages",
+   "href": "/news/redis-breach-package-signing-key-replaced",
+   "group": "News",
+   "keywords": [
+    "backups",
+    "customer",
+    "databases",
+    "from",
+    "github",
+    "package",
+    "planted",
+    "redis",
+    "replaced",
+    "repos",
+    "says",
+    "signing",
+    "stolen",
+    "taken",
+    "tokens",
+    "were",
+    "workflows"
    ]
   },
   {
@@ -1134,6 +1255,27 @@
    ]
   },
   {
+   "label": "SoftSeal: forged mail that passed SPF and DMARC",
+   "href": "/news/softseal-mail-that-passed-spf-and-dmarc",
+   "group": "News",
+   "keywords": [
+    "attackers",
+    "brands",
+    "checks",
+    "connector",
+    "december",
+    "dmarc",
+    "fixed",
+    "flaw",
+    "forge",
+    "from",
+    "mail",
+    "microsoft",
+    "pass",
+    "still"
+   ]
+  },
+  {
    "label": "The command server was a publishing platform",
    "href": "/news/telegraph-c2-publishing-platform-2026-12-10",
    "group": "News",
@@ -1155,6 +1297,28 @@
     "used",
     "what",
     "with"
+   ]
+  },
+  {
+   "label": "Trend Micro: partner portal passwords were exposed",
+   "href": "/news/trend-micro-partner-portal-nemesiis-breach",
+   "group": "News",
+   "keywords": [
+    "attackers",
+    "december",
+    "emails",
+    "exposed",
+    "micro",
+    "names",
+    "nemesiis",
+    "next",
+    "partner",
+    "passwords",
+    "portal",
+    "trend",
+    "usernames",
+    "were",
+    "what"
    ]
   },
   {
@@ -1221,6 +1385,32 @@
     "verified",
     "week",
     "woolworths"
+   ]
+  },
+  {
+   "label": "Yotpo breach: reading a vendor breach notice",
+   "href": "/news/yotpo-breach-barnes-and-noble-vendor-notice",
+   "group": "News",
+   "keywords": [
+    "barnes",
+    "customers",
+    "details",
+    "email",
+    "happened",
+    "held",
+    "many",
+    "name",
+    "neither",
+    "noble",
+    "notice",
+    "order",
+    "people",
+    "platform",
+    "review",
+    "says",
+    "their",
+    "told",
+    "yotpo"
    ]
   },
   {
@@ -1801,53 +1991,6 @@
     "weak",
     "work",
     "your"
-   ]
-  },
-  {
-   "label": "SoftSeal: forged mail that passed SPF and DMARC",
-   "href": "/news/softseal-mail-that-passed-spf-and-dmarc",
-   "group": "News",
-   "keywords": [
-    "attackers",
-    "brands",
-    "checks",
-    "connector",
-    "december",
-    "dmarc",
-    "fixed",
-    "flaw",
-    "forge",
-    "from",
-    "mail",
-    "microsoft",
-    "pass",
-    "still"
-   ]
-  },
-  {
-   "label": "Yotpo breach: reading a vendor breach notice",
-   "href": "/news/yotpo-breach-barnes-and-noble-vendor-notice",
-   "group": "News",
-   "keywords": [
-    "barnes",
-    "customers",
-    "details",
-    "email",
-    "happened",
-    "held",
-    "many",
-    "name",
-    "neither",
-    "noble",
-    "notice",
-    "order",
-    "people",
-    "platform",
-    "review",
-    "says",
-    "their",
-    "told",
-    "yotpo"
    ]
   }
  ]
