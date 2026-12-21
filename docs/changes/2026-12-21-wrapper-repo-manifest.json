@@ -1,0 +1,7 @@
+{
+  "change": "The SEO business and expansion guard wrappers now verify the checksum manifests tracked in the repo (scripts/seo/intelligence/business.sha256 and expansion.sha256) instead of copies kept in the operator profile, so a manifest update must land in the same pull request as the code change.",
+  "customer_effect": "No change to public pages, offers or copy; the weekly research programmes keep their existing spend caps and can no longer be halted by a stale profile copy of the checksum manifest.",
+  "verification": "bash -n passes on both wrappers; guard harness runs (with the research calls stubbed out) exit 0 before and after the change; shasum -a 256 -c passes 5/5 for business.sha256 and 6/6 for expansion.sha256 against the merged code; 27 unit tests pass.",
+  "offer_decision": "Included",
+  "addon_ids": []
+}
