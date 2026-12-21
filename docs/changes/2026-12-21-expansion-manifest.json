@@ -1,0 +1,7 @@
+{
+  "change": "Expansion guard checksum manifest (scripts/seo/intelligence/expansion.sha256) is now tracked in the repo, pinned to the merged business price gate code; no code or price changes.",
+  "customer_effect": "No change to public pages, offers or copy; the weekly expansion programme resumes collecting online research receipts.",
+  "verification": "shasum -a 256 -c scripts/seo/intelligence/expansion.sha256 passes for all 6 guarded files at this commit; expansion routes cross-checked against treg catalog prices (8 of 8 match); unit tests test_business, test_expansion and test_intelligence pass (27 tests OK).",
+  "offer_decision": "Included",
+  "addon_ids": []
+}
