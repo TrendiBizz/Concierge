@@ -6,7 +6,23 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Ivanti ITSM: check the help desk mailbox</title>
+      <link>https://trendibizz.com/news/ivanti-itsm-help-desk-mailbox</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/ivanti-itsm-help-desk-mailbox</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Ivanti reports stolen credentials used in some customer environments. Review the email and identity connections your business shared with Ivanti ITSM Cloud.</description>
+    </item>
+    <item>
+      <title>Apple fixes a backup flaw in iOS 27.3.1</title>
+      <link>https://trendibizz.com/news/apple-ios-27-3-1-backup-fix</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/apple-ios-27-3-1-backup-fix</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Apple reports possible targeted use of a backup flaw. Check which work iPhones and iPads qualify for version 27.3.1 and confirm the update actually installed.</description>
+    </item>
     <item>
       <title>Mitel MiCollab: eight exploited flaws, patch again</title>
       <link>https://trendibizz.com/news/mitel-micollab-eight-exploited-flaws</link>
