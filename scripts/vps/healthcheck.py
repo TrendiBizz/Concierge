@@ -182,11 +182,8 @@ BACKUP_FAIL_AFTER_HOURS = 50
 
 
 def mailable(problems: dict) -> dict:
-    """Drop warning-only checks that describe a gap outside this repo; failures still alert."""
-    return {
-        k: v for k, v in problems.items()
-        if not (k in STATUS_ONLY_CHECKS and (v.get("status") if isinstance(v, dict) else "warn") == "warn")
-    }
+    """Keep routine warnings in status.json; email failures only."""
+    return {k: v for k, v in problems.items() if v.get("status") == "fail"}
 
 
 def container_restart_count(name: str) -> int:
