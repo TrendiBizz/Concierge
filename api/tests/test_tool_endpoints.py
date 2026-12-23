@@ -43,6 +43,7 @@ def good_table():
         ("GET", "/api/robots?url=trendibizz.com"): (200, {"content-type": "text/plain; charset=utf-8", "x-trendi-source": "https://trendibizz.com/robots.txt", **API}, b"User-agent: *\nAllow: /\n"),
         ("GET", "/api/site-check"): site("/api/site-check"),
         ("GET", "/api/security-check"): site("/api/security-check"),
+        ("GET", "/api/try-concierge"): site("/api/try-concierge"),
         ("POST", "/api/site-check"): (200, {"content-type": "application/json", **API}, json.dumps(
             {"mode": "server", "robots": {}, "sitemap": {}, "onPage": {}, "buckets": {}, "psi": {}, "links": {}}).encode()),
         ("POST", "/api/security-check"): (200, {"content-type": "application/json", **API}, json.dumps(
@@ -59,13 +60,13 @@ def run(table, functional=True, **kw):
 # ---------------------------------------------------------------------------------- smoke probe
 def test_every_tool_endpoint_passes_when_served_correctly():
     results = run(good_table())
-    assert len(results) == 5 and all(ok for ok, _ in results), results
+    assert len(results) == 6 and all(ok for ok, _ in results), results
 
 
 def test_endpoints_cover_every_tool_the_pages_call():
     called = {p for p in (ROOT / "scripts" / "verify" / "check_page_api_contract.py").read_text().split() if False}
     names = {e["name"] for e in tool_endpoints.ENDPOINTS}
-    assert names == {"/api/robots", "/api/site-check", "/api/security-check"}
+    assert names == {"/api/robots", "/api/site-check", "/api/security-check", "/api/try-concierge"}
     spec = importlib.util.spec_from_file_location("c", ROOT / "scripts" / "verify" / "check_page_api_contract.py")
     contract = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contract)
@@ -86,7 +87,7 @@ def test_endpoints_cover_every_tool_the_pages_call():
     ("served by something else", lambda t, k: t.update({k: (200, {"content-type": t[k][1]["content-type"]}, t[k][2])}), "not served by the git-tracked API"),
 ])
 @pytest.mark.parametrize("key", [("GET", "/api/robots?url=trendibizz.com"), ("GET", "/api/site-check"), ("GET", "/api/security-check"),
-                                 ("POST", "/api/site-check"), ("POST", "/api/security-check")])
+                                 ("GET", "/api/try-concierge"), ("POST", "/api/site-check"), ("POST", "/api/security-check")])
 def test_each_endpoint_fails_the_smoke_when_broken(key, name, breaker, needle):
     table = good_table()
     breaker(table, key)
@@ -167,7 +168,7 @@ def at(minute):
 def test_healthcheck_is_ok_when_all_tools_answer(monkeypatch):
     fetch = patch_probe(monkeypatch, good_table())
     results = healthcheck.check_tool_endpoints(at(15))
-    assert [r["check"] for r in results] == ["tool:/api/robots", "tool:/api/site-check", "tool:/api/security-check"]
+    assert [r["check"] for r in results] == ["tool:/api/robots", "tool:/api/site-check", "tool:/api/security-check", "tool:/api/try-concierge"]
     assert all(r["status"] == "ok" for r in results)
     assert all(c[0] == "GET" for c in fetch.calls), "off the hour only the cheap GETs run"
     assert {c[2] for c in fetch.calls} == {30.0}, "30 s timeout like the inbound fix"
@@ -176,14 +177,15 @@ def test_healthcheck_is_ok_when_all_tools_answer(monkeypatch):
 def test_healthcheck_runs_the_real_engines_once_an_hour_straight_at_the_api(monkeypatch):
     fetch = patch_probe(monkeypatch, good_table())
     results = healthcheck.check_tool_endpoints(at(0))
-    assert len(results) == 5 and all(r["status"] == "ok" for r in results)
+    assert len(results) == 6 and all(r["status"] == "ok" for r in results)
     posts = [c for c in fetch.calls if c[0] == "POST"]
     assert len(posts) == 2 and all(c[1].startswith("http://127.0.0.1:8000/") for c in posts), "never a visitor's allowance"
 
 
 @pytest.mark.parametrize("key,check", [(("GET", "/api/robots?url=trendibizz.com"), "tool:/api/robots"),
                                        (("GET", "/api/site-check"), "tool:/api/site-check"),
-                                       (("GET", "/api/security-check"), "tool:/api/security-check")])
+                                       (("GET", "/api/security-check"), "tool:/api/security-check"),
+                                       (("GET", "/api/try-concierge"), "tool:/api/try-concierge")])
 def test_a_dead_tool_endpoint_fails_the_check_and_names_endpoint_and_error(monkeypatch, key, check):
     table = good_table()
     table.pop(key)
