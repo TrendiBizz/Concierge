@@ -32,6 +32,10 @@ saved without the caller's number, for other reasons:
 - `api/tests/test_every_call_saved.py` (Postgres, database clock moved): weekday, weeknight, Sunday 3am, Christmas
   Day, Boxing Day observed, New Year's midnight, Waitangi Day; seven refusal or failure causes; restarts; notes.
 - `api/tests/test_pbx_safety_net_live.py`: the rendered dialplan in Asterisk, in CI job `phone-dialplan-asterisk`.
+  8 passed on Asterisk 20.6.0 at dc9f6ca2 (run 51260654158). The first run (51258972749) failed all 8 because of the
+  harness: the packaged `asterisk.conf` has `[directories](!)`, a template Asterisk ignores, so it ran the stock
+  `/etc/asterisk`. The startup check passed anyway, because "There is no existence of 'business-acme' context"
+  contains the name it looked for. The harness now writes a real section and matches the loaded context.
 - Twelve mutations of the fix were tried and each one failed a test.
 
 ## Not covered
