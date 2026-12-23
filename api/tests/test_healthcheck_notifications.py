@@ -184,6 +184,14 @@ def test_a_check_that_nobody_here_can_fix_is_never_emailed():
     assert len(alerts) == 1
 
 
+def test_routine_warnings_stay_in_status_and_only_failures_are_emailed():
+    problems = {
+        "host:disk": {"check": "host:disk", "status": "warn", "detail": "81%"},
+        "database": {"check": "database", "status": "fail", "detail": "down"},
+    }
+    assert list(healthcheck.mailable(problems)) == ["database"]
+
+
 def test_a_deploy_restart_is_recognised_as_deploying(monkeypatch):
     """A container restarted moments ago means a deploy is in flight: no mail, no state change."""
     monkeypatch.setattr(healthcheck, "recently_started", lambda name, minutes=10: name == "trendi-api-1")
