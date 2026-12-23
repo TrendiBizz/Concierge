@@ -90,7 +90,7 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ### 2026-12-23
 
-Demo and 22 included add-ons live; QA `2026-12-23-*.md`.
+Demo, 22 included add-ons, call-summary alerts; QA `2026-12-23-*.md`.
 
 ### 2026-12-06
 

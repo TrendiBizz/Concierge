@@ -1,0 +1,7 @@
+{
+  "change": "The owner's end-of-call alert now opens with an AI summary and next step, followed by the transcript of both sides. A call with no words is reported at once as a missed call. Nothing blank is pushed to devices when a call starts, and leaked model markup is removed from transcripts.",
+  "customer_effect": "Owners can act on a call from the first lines of one message, and can tell a missed call from an enquiry.",
+  "verification": "api/tests/test_owner_call_alert.py runs the end of a call against real Postgres, including a failed and a slow model. Four deliberate breakages were each caught. Full API suite: 2297 passed, 19 skipped.",
+  "offer_decision": "Included. Improves the existing call alert, no new option.",
+  "addon_ids": []
+}

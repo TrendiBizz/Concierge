@@ -41,10 +41,13 @@ NEEDS_FOLLOW_UP = ("call_back", "unresolved")
 DAILY_CAP = 50          # per tenant, per day; a cap on spend, not on features
 SWEEP_HOURS = 6
 
+NO_SUMMARY = "Call ended; no automatic summary was available."
+
 SYSTEM = (
     "You analyse one finished phone call between an AI receptionist and a caller. "
     "Reply with JSON only, no prose and no code fences, exactly these keys: "
-    '{"summary": string (max 40 words, plain English, what the caller wanted and what happened), '
+    '{"summary": string (max 90 words, plain English: exactly what the caller asked for, '
+    'any contact details or preferred contact method they gave, and what happened), '
     '"outcome": one of ' + ", ".join(OUTCOMES) + ", "
     '"sentiment": one of ' + ", ".join(SENTIMENTS) + ' (how the caller felt), '
     '"next_step": string (max 20 words, the one action the business should take; '
@@ -74,7 +77,7 @@ def parse_analysis(raw: str) -> dict | None:
         return None
     if not isinstance(data, dict):
         return None
-    summary = " ".join(str(data.get("summary") or "").split())[:400]
+    summary = " ".join(str(data.get("summary") or "").split())[:700]
     outcome = str(data.get("outcome") or "").strip().lower()
     sentiment = str(data.get("sentiment") or "").strip().lower()
     next_step = " ".join(str(data.get("next_step") or "").split())[:200]
@@ -217,7 +220,7 @@ async def analyse_call(tenant: dict, call: dict) -> dict | None:
         log.warning("call analysis model failed for %s: %s", session_id, type(error).__name__)
     if analysis is None:
         analysis = {
-            "summary": "Call ended; no automatic summary was available.",
+            "summary": NO_SUMMARY,
             "outcome": quick or "unresolved",
             "sentiment": "neutral",
             "next_step": "Listen to the recording or read the transcript.",
