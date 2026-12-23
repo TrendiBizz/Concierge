@@ -6,7 +6,15 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>W3C breach: check payment changes by phone</title>
+      <link>https://trendibizz.com/news/w3c-validator-breach-payment-requests</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/w3c-validator-breach-payment-requests</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>An attacker searched W3C mail for banking terms. Learn how to verify a change of bank details and what to check if you run the Nu HTML Checker as a service.</description>
+    </item>
     <item>
       <title>Ivanti ITSM: check the help desk mailbox</title>
       <link>https://trendibizz.com/news/ivanti-itsm-help-desk-mailbox</link>
