@@ -22,7 +22,7 @@ import uuid
 
 import websockets
 
-from . import (asterisk_ami, call_control, caller_id, casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, events, tenants, voice,
+from . import (asterisk_ami, call_control, call_insights, caller_id, casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, events, tenants, voice,
                voice_openai, voice_records)
 from .config import get_settings, phone_voice_ready
 from .rag import build_system_prompt
@@ -49,7 +49,7 @@ GEMINI_VOICES = frozenset({
 })
 
 
-from .speech_text import clean_speech
+from .speech_text import clean_speech, strip_control_tags
 
 
 # Say a number once. The test call of 2026-11-13 read the caller's number three times: the lead step,
@@ -824,7 +824,7 @@ async def prepare(route, call_id):
         'SELECT from_number FROM phone_calls WHERE tenant_id=$1 AND call_sid=$2', tenant['id'], call_id)
     caller = (stored['from_number'] if stored else '') or ''
     await enquiries.capture(tenant, 'phone', call_id, 'Inbound telephone enquiry',
-                            conversation_id=conversation, phone=caller)
+                            conversation_id=conversation, phone=caller, alert_push=False)
     capability = await voice_records.start(tenant, call_id, channel='phone')
     record_session = await voice_records.authenticate(capability['id'], capability['token'])
     session = voice.build_session(tenant, website=True)
@@ -876,13 +876,44 @@ async def run_phone_tool(tenant, record_session, conversation, call_id, name, ar
                                               'channel':'phone', 'sender_phone':caller})
 
 
+# Must stay below owner_alert_debounce_seconds (45): the summary joins the alert while it still waits.
+SUMMARY_SECONDS = 30
+_summary_tasks: set = set()
+
+
+async def _summarise_alert(tenant, call_id, conversation, text, **alert):
+    """Put the AI summary at the top of the queued end-of-call alert, then push it to the owner's devices.
+
+    Runs after the call is saved, because the voice shell waits only 10 seconds for finish(). The alert
+    is already queued with the full transcript, so a slow or failed model costs the summary, nothing else."""
+    try:
+        insight = None
+        try:
+            call = await db.pool().fetchrow(
+                'SELECT * FROM phone_calls WHERE tenant_id=$1 AND call_sid=$2', tenant['id'], call_id)
+            if call:
+                insight = await asyncio.wait_for(call_insights.analyse_call(tenant, dict(call)), SUMMARY_SECONDS)
+        except Exception as error:
+            log.warning('No call summary for %s: %s', call_id, type(error).__name__)
+        if insight and insight['summary'] != call_insights.NO_SUMMARY:
+            head = 'Summary: ' + insight['summary']
+            if insight['next_step']:
+                head += '\nNext step: ' + insight['next_step']
+            text = head + '\n\nFull transcript:\n\n' + text
+        await enquiry_alerts.notify(tenant, 'phone', text, conversation_id=conversation, push=True, **alert)
+    except Exception:
+        log.exception('Call summary could not be added to the owner alert for %s', call_id)
+
+
 async def finish(tenant, call_id, conversation, status, record_session=None, reason=''):
+    summarise = None
     async with db.pool().acquire() as c:
         async with c.transaction():
             row = await c.fetchrow('SELECT ended_at, from_number FROM phone_calls WHERE tenant_id=$1 AND call_sid=$2 FOR UPDATE', tenant['id'], call_id)
             if not row or row['ended_at']:
                 return
             all_turns = await c.fetch("SELECT role,content FROM messages WHERE conversation_id=$1 AND role IN ('user','assistant') ORDER BY id", conversation)
+            all_turns = [{'role': r['role'], 'content': strip_control_tags(r['content'])} for r in all_turns]
             caller_text = '\n'.join(t for t in (clean_speech(r['content']) for r in all_turns if r['role'] == 'user') if t)
             dialogue = '\n\n'.join(
                 ('Caller: ' if r['role'] == 'user' else 'Concierge: ') + (clean_speech(r['content']) if r['role'] == 'user' else r['content'])
@@ -907,12 +938,26 @@ async def finish(tenant, call_id, conversation, status, record_session=None, rea
                         tail += '\n\nRecording (private link expires in 24 hours): ' + \
                             get_settings().public_base_url.rstrip('/') + '/api/v1/voice/recordings/shared/' + token
                 tail += '\n\nThe complete enquiry is saved in your Concierge CRM.'
-                owner = await c.fetchval('SELECT owner_number FROM managed_phone_setups WHERE tenant_id=$1', tenant['id'])
-                owner = owner or tenant.get('notify_phone')
-                await enquiry_alerts.notify(
-                    tenant, 'phone', (dialogue or caller_text)[:24000] + tail, lead_id=lead['id'] if lead else None,
-                    conversation_id=conversation, connection=c, finalize=True, owner_phone=owner)
+                alert_text = (dialogue or caller_text)[:24000] + tail
+            else:
+                lead = await c.fetchrow('SELECT id FROM leads WHERE tenant_id=$1 AND conversation_id=$2 ORDER BY created_at LIMIT 1',
+                                        tenant['id'], conversation)
+                alert_text = 'Missed call, no message left.'
+                if not row['from_number']:
+                    alert_text += ' The number was withheld.'
+            owner = await c.fetchval('SELECT owner_number FROM managed_phone_setups WHERE tenant_id=$1', tenant['id'])
+            owner = owner or tenant.get('notify_phone')
+            alert = {'lead_id': lead['id'] if lead else None, 'owner_phone': owner}
+            await enquiry_alerts.notify(
+                tenant, 'phone', alert_text, conversation_id=conversation, connection=c, finalize=True,
+                push=False if caller_text else True, **alert)
+            if caller_text:
+                summarise = (alert_text, alert)
             await c.execute('UPDATE phone_calls SET status=$3,ended_at=now(),failure_reason=$4 WHERE tenant_id=$1 AND call_sid=$2', tenant['id'], call_id, status, reason[:500])
+    if summarise:
+        task = asyncio.create_task(_summarise_alert(tenant, call_id, conversation, summarise[0], **summarise[1]))
+        _summary_tasks.add(task)
+        task.add_done_callback(_summary_tasks.discard)
     # Record finalized call transcript on the unified contact timeline and emit call.completed webhook.
     try:
         from . import casetimeline, portability
@@ -982,6 +1027,7 @@ async def handle(reader, writer, route, networks):
         session = prepared['session']
         message_ids = {}
         async def transcript(role, text, item_id):
+            text = strip_control_tags(text)
             key = (role, item_id)
             if item_id and key in message_ids:
                 await db.pool().execute('UPDATE messages SET content=$3 WHERE conversation_id=$1 AND id=$2',

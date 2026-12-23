@@ -39,7 +39,7 @@ def label(channel: str) -> str:
 
 def _snippet(text: str) -> str:
     for line in (text or "").splitlines():
-        line = re.sub(r"(?i)^(enquirer|customer|concierge|caller):\s*", "", line.strip())
+        line = re.sub(r"(?i)^(enquirer|customer|concierge|caller|summary):\s*", "", line.strip())
         if line:
             return re.sub(r"\s+", " ", line)[:60].rstrip()
     return ""
@@ -79,8 +79,11 @@ def _who(contact: dict) -> str:
 async def notify(tenant: dict, channel: str, text: str, *, lead_id=None, conversation_id=None,
                  contact: dict | None = None, automated: bool = False, connection=None,
                  hold_seconds: float | None = None, finalize: bool = False, owner_phone: str | None = None,
-                 prefer: str | None = None):
-    """Queue (or update) the single owner alert for this enquiry. Returns the outbox id, or None."""
+                 prefer: str | None = None, push: bool | None = None):
+    """Queue (or update) the single owner alert for this enquiry. Returns the outbox id, or None.
+
+    ``push`` controls the device/team-chat copy: None sends it when the alert is first queued, False
+    holds it back (a call that has only just started has nothing to say), True sends it now."""
     runner = connection or db.pool()
     contact = {k: (v or "").strip() for k, v in (contact or {}).items()}
     if lead_id is not None:
@@ -122,6 +125,8 @@ async def notify(tenant: dict, channel: str, text: str, *, lead_id=None, convers
                 "UPDATE outbox SET body=$2, subject=$3, send_at=CASE WHEN $4 THEN "
                 "LEAST(send_at, now() + make_interval(secs => $5)) ELSE send_at END WHERE id=$1 AND status='pending'",
                 last["id"], body, subject, finalize, float(debounce))
+        if push:
+            owner_notifications.spawn_push(tenant, subject, body, f"enq-update:{last['id']}")
         return last["id"]          # already sent or on its way: this enquiry has its one alert
     seq = 1 + int(await runner.fetchval(
         "SELECT count(*) FROM outbox WHERE tenant_id=$1 AND kind='owner_alert' AND dedupe_key LIKE $2",
@@ -131,6 +136,6 @@ async def notify(tenant: dict, channel: str, text: str, *, lead_id=None, convers
         "VALUES($1,'owner_alert',$2,$3,$4,$5,$6,$7, now() + make_interval(secs => $8)) "
         "ON CONFLICT(dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING RETURNING id",
         tenant["id"], kind, recipient, subject, body, f"{prefix}{seq}", lead_id, send_in)
-    if new_id is not None:
+    if new_id is not None and push is not False:
         owner_notifications.spawn_push(tenant, subject, body, f"{prefix}{seq}")
     return new_id

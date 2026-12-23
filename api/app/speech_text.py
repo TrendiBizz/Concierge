@@ -29,6 +29,18 @@ def _drop_filler(match: re.Match) -> str:
     return ends[-1] + " " if ends else " " + _MARK
 
 
+# Internal markup a voice model can leak into a transcript, e.g. <response_segment_0_already_spoken>.
+_CONTROL_TAG = re.compile(r"</?[A-Za-z_][\w:\-]*(?:\s[^<>]*)?/?>")
+
+
+def strip_control_tags(text: str | None) -> str:
+    """Remove leaked angle-bracket tags. Text without one is returned unchanged."""
+    value = text or ""
+    if not _CONTROL_TAG.search(value):
+        return value
+    return " ".join(_CONTROL_TAG.sub(" ", value).split())
+
+
 def clean_speech(text: str | None) -> str:
     """Return `text` without filler sounds and stutters; empty if nothing else was said."""
     value = (text or "").strip()
