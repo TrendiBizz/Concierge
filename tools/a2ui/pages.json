@@ -168,6 +168,10 @@
     "added": false
   },
   {
+    "file": "news/1password-breach-root-cause-fake-job-interview.html",
+    "added": false
+  },
+  {
     "file": "news/1password-breach-what-to-do.html",
     "added": false
   },
@@ -192,6 +196,10 @@
     "added": false
   },
   {
+    "file": "news/dirty-wrap-linux-ktls-flaw.html",
+    "added": false
+  },
+  {
     "file": "news/f5-big-ip-apm-ai-guardrails-exploited.html",
     "added": false
   },
@@ -204,6 +212,10 @@
     "added": false
   },
   {
+    "file": "news/metlife-8k-group-benefits-portals-exposed.html",
+    "added": false
+  },
+  {
     "file": "news/nemesiis-iis-patch-and-check-2026-12-10.html",
     "added": false
   },
@@ -212,7 +224,15 @@
     "added": false
   },
   {
+    "file": "news/oracle24shell-oracle-xml-db-flaw.html",
+    "added": false
+  },
+  {
     "file": "news/php2shell-binance-security-2026.html",
+    "added": false
+  },
+  {
+    "file": "news/redis-breach-package-signing-key-replaced.html",
     "added": false
   },
   {
@@ -225,6 +245,10 @@
   },
   {
     "file": "news/telegraph-c2-publishing-platform-2026-12-10.html",
+    "added": false
+  },
+  {
+    "file": "news/trend-micro-partner-portal-nemesiis-breach.html",
     "added": false
   },
   {

@@ -325,6 +325,18 @@ def audit(root: Path = SITE_ROOT) -> list[str]:
     # 10. A page that publishes original data has to be findable and its data has to be downloadable.
     #     The 2026 crawler research was the site's best link asset and nothing linked to it.
     problems.extend(living_data_problems(root))
+
+    # 11. News pages are published by a script, so CI saw these two only after they were live
+    #     (main stayed red 16-21 Dec 2026). The gate runs before publishing.
+    for path in pages:
+        if "en-NZ" in path.read_text(encoding="utf-8", errors="replace"):
+            problems.append(f"{path.relative_to(root).as_posix()}: en-NZ language tag, use en")
+    inventory = root.parent / "tools" / "a2ui" / "pages.json"
+    if inventory.is_file():
+        listed = {x["file"] for x in json.loads(inventory.read_text(encoding="utf-8"))}
+        actual = {p.relative_to(root).as_posix() for p in root.rglob("*.html")}
+        for rel in sorted(listed ^ actual):
+            problems.append(f"{rel}: tools/a2ui/pages.json does not match the site")
     return problems
 
 
