@@ -1,0 +1,7 @@
+{
+  "change": "The AI answering service and after-hours pages are rewritten around a sample call alert, five test calls, an example evening and plain limits. Claims about public holidays, voicemail routing and on-call escalation that calls do not support are removed there and on the phone, clinic, builder and plumber pages.",
+  "customer_effect": "Buyers can see what they receive after a call, how to test it, and that emergencies still need a staffed line.",
+  "verification": "api/tests/test_answering_pages.py checks for the removed claims and that FAQ schema matches the page. SEO contract, page gate, link audit and Chrome checks at 1280px and 390px pass.",
+  "offer_decision": "Included. Corrects the description of the existing service, no change to the offer.",
+  "addon_ids": []
+}
