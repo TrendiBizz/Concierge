@@ -88,9 +88,9 @@ Keep this file small (budget: 8000 bytes). Per-session detail lives in
 
 ## 3. Done
 
-### 2026-12-04
+### 2026-12-23
 
-Studio first-screen, Quick Setup routes, T3 image prompts, DeepSeek-only picker; QA `2026-12-04-*.md`.
+Demo and 22 included add-ons live; QA `2026-12-23-*.md`.
 
 ### 2026-12-06
 
