@@ -149,8 +149,10 @@ compiled shell against the real FastAPI app and a real PostgreSQL database with 
   readback/confirmation and private expiring-link path. Delivery is queued after
   saving the call; a queue result never means sent. No automatic callback or
   arbitrary carrier voicemail deposit is implemented.
-- Caller ID is not transported by the AudioSocket UUID protocol. The agent
-  asks for callback details; it never invents a caller number.
+- Caller ID is not transported by the AudioSocket UUID protocol. The bridge asks the PBX for it over AMI,
+  matching the call by its `CONCIERGE_CALL` variable. It never invents a caller number.
+- A call that is refused (paused, switched off, over the daily limit) or fails while being set up is saved as a
+  missed call with an owner alert. Calls cut off by a restart are closed by a sweep within about 15 minutes.
 - Closing AudioSocket hangs up its dialplan leg. Failed/disconnected calls
   retain their partial transcript and a status for reconciliation.
 
@@ -163,15 +165,32 @@ speech. They never run a send worker, make a PSTN call or send a real message.
 A genuine forwarded mobile call and delivery receipt are separate activation
 gates. An Asterisk container does not itself provide a publicly dialable number.
 
-## AI-link failover voicemail (N3, off by default)
+## Call safety net: call notes and fallback voicemail
 
-If the AI voice link fails while the caller is still on the line, the dialplan can fall back to the
-owner's ring number (when `ring_owner` is set) and then a recorded voicemail. Enable it by rendering with
-`--voicemail-dir /var/spool/concierge-voicemail`, mounting that directory into both the PBX and the API,
-setting `VOICEMAIL_SPOOL_DIR` for the API, and installing a short generic `concierge-voicemail-greeting`
-sound ("we can't take your call right now; leave your name, number and message after the tone; it will
-be recorded"). The API sweep (`app/voicemail_fallback.py`) turns each file into a CRM enquiry, stores the
-recording and alerts the owner through the paired phone. Not enabled in production: needs the mount and greeting recording.
+Every call that reaches the bridge is saved at any hour; nothing in the call path reads the clock. The
+safety net covers a call the bridge cannot save. Render with `--voicemail-dir /var/spool/concierge-voicemail`
+(the directory is shared by the PBX and the API) and the dialplan:
+
+- writes an empty note, `<slug>__<uuid>__<caller-digits>.<state>`, as the call arrives. States: `ai` (handed to
+  the assistant), `ring` (ringing the owner), then `owner` (they answered), `missed` or `blocked`;
+- runs AudioSocket inside `TryExec`. Asterisk 20's AudioSocket returns -1 on every failure, which ends the
+  dialplan, so without it the voicemail lines never run;
+- rings the owner (when `ring_owner` is set), then plays the greeting in `sounds/` and records a voicemail.
+
+`app/voicemail_fallback.py` reads the directory every 30 seconds. A voicemail becomes an enquiry with its
+recording. A note with no saved call becomes a missed call with an owner alert (an `owner` or `blocked` note
+becomes a call log row only). A note stays on disk until it is dealt with, so a database outage only delays it.
+After a normal goodbye the bridge hangs the caller's channel up itself, so the greeting does not follow it.
+
+Turn it on, on the VPS as root, after `scripts/vps/sync-tooling.sh` and `scripts/vps/deploy-api.sh`. It recreates
+the PBX once, refuses while a call is in progress, and rolls back if the line does not register again:
+
+```
+bash scripts/asterisk/enable_call_safety_net.sh
+```
+
+The undo command is printed at the end. `api/tests/test_pbx_safety_net_live.py` runs the rendered dialplan in a real
+Asterisk (CI job `phone-dialplan-asterisk`).
 
 ## Outbound voicemail drops (off by default)
 

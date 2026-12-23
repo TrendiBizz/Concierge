@@ -23,7 +23,9 @@ SHELL_CT=${SHELL_CT:-trendi-shell-1}
 render_with_host() {                          # $1 host -> installs extensions.conf only
   local host="$1" tmp
   tmp=$(mktemp -d)
-  (cd "$REL" && python3 render_routes.py "$SHARED/asterisk-routes.json" "$tmp" "$host" "$PUBLIC_IP")
+  # Keep the call safety net (enable_call_safety_net.sh) when it is on: a plain render would drop it silently.
+  local net=(); if grep -q 'CALL_FILE' "$GEN/extensions.conf"; then net=(--voicemail-dir /var/spool/concierge-voicemail); fi
+  (cd "$REL" && python3 render_routes.py "$SHARED/asterisk-routes.json" "$tmp" "$host" "$PUBLIC_IP" ${net[@]+"${net[@]}"})
   # Safety net: the registration file must be byte-identical or something is wrong.
   cmp -s "$tmp/pjsip.conf" "$GEN/pjsip.conf" || { echo "ABORT: rendered pjsip.conf differs from live"; rm -rf "$tmp"; return 1; }
   # The PBX bind-mounts this file by inode: write through the existing inode (cat >), never mv/cp/install,

@@ -1,0 +1,7 @@
+{
+  "change": "Every inbound call is now saved, including calls Concierge refuses (paused, switched off, over the daily limit), calls that fail while being set up, and calls cut off by a restart. The caller's number is now read correctly on the carrier line. A PBX call note and fallback voicemail cover the bridge, API or database being down; that part is switched on separately with scripts/asterisk/enable_call_safety_net.sh.",
+  "customer_effect": "The owner gets a missed-call record and one alert for calls Concierge did not answer, with the caller's number when it was not withheld. Once the PBX part is on, those callers are asked to leave a voicemail instead of being cut off.",
+  "verification": "api/tests/test_every_call_saved.py on Postgres with the clock at night, on a weekend and on public holidays; api/tests/test_pbx_safety_net_live.py in a real Asterisk in CI. No real call was placed.",
+  "offer_decision": "Included. Reliability fix to existing call answering; no new option.",
+  "addon_ids": []
+}

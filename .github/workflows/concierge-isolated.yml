@@ -91,6 +91,24 @@ jobs:
             fi
           fi
 
+  pbx:
+    # The phone dialplan inside a real Asterisk. ubuntu-24.04 packages the version production runs.
+    name: phone-dialplan-asterisk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Asterisk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends asterisk python3-pytest
+          sudo systemctl stop asterisk || true
+          asterisk -V
+      - name: Place calls through the rendered dialplan
+        run: sudo python3 -m pytest api/tests/test_pbx_safety_net_live.py -q -rs -p no:cacheprovider --noconftest --strict-markers
+
   static:
     name: static-checks
     runs-on: ubuntu-latest

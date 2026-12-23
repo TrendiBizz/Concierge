@@ -24,7 +24,9 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 
-from . import casetimeline, channel_authorization, db, enquiries, outbox
+from fastapi import HTTPException
+
+from . import casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, outbox
 from .contact import normalize_phone
 
 log = logging.getLogger("concierge.missed_calls")
@@ -66,6 +68,10 @@ def decide(
         return "skip", "self_call"
     if call.get("status") == "voicemail":
         return "skip", "voicemail_left"
+    if call.get("status") == "answered":
+        return "skip", "answered_by_owner"
+    if call.get("status") == "blocked":
+        return "skip", "blocked_caller"
     ended = call.get("ended_at")
     if not ended and call.get("status") not in ("missed", "no-answer", "busy", "failed", "canceled"):
         # Still ringing, or a live call: nothing to recover yet unless it has gone stale.
@@ -185,6 +191,48 @@ async def evaluate_call(tenant: dict, call: dict) -> dict:
     return {"action": "text", "reason": reason, "contact": contact, "queued": queued}
 
 
+async def save_unanswered(tenant: dict, call_sid: str, *, from_number: str = "", to_number: str = "",
+                          reason: str = "", detail: str = "", status: str = "missed", started_at=None) -> bool:
+    """Save a call Concierge did not answer: the call log row, the CRM enquiry and one owner alert.
+
+    ``status`` is "missed", or "answered" (the owner picked up) / "blocked", which only need the row.
+    The row is closed last, so a failure part-way leaves it open for the next sweep to finish.
+    """
+    row = await db.pool().fetchrow(
+        """WITH added AS (
+             INSERT INTO phone_calls(tenant_id,call_sid,session_id,from_number,to_number,status,started_at)
+             VALUES($1,$2,$2,$3,$4,$5,COALESCE($6,now())) ON CONFLICT (call_sid) DO NOTHING RETURNING *)
+           SELECT * FROM added UNION ALL SELECT * FROM phone_calls WHERE call_sid=$2 LIMIT 1""",
+        tenant["id"], call_sid, from_number[:40], to_number, status, started_at)
+    if not row or row["tenant_id"] != tenant["id"] or row["ended_at"]:
+        return False
+    caller = row["from_number"]
+    # One enquiry per caller per hour: a redialler must not bury the owner in alerts. Every call keeps its row.
+    repeat = status == "missed" and await db.pool().fetchval(
+        "SELECT 1 FROM phone_calls WHERE tenant_id=$1 AND from_number=$2 AND status='missed' AND call_sid<>$3 "
+        "AND ended_at IS NOT NULL AND started_at > $4::timestamptz - interval '1 hour' AND started_at <= $4 LIMIT 1",
+        tenant["id"], caller, call_sid, row["started_at"])
+    if status == "missed" and not repeat:
+        text = "Missed call, no message left." + (f" Concierge did not answer: {reason}." if reason else "")
+        if not caller:
+            text += " The number was withheld."
+        try:
+            conversation = await convo.get_or_create(tenant, call_sid, CHANNEL, None, None)
+            lead = await enquiries.capture(tenant, CHANNEL, call_sid, text, conversation_id=conversation,
+                                           phone=caller, alert_push=False)
+            owner = await db.pool().fetchval(
+                "SELECT owner_number FROM managed_phone_setups WHERE tenant_id=$1", tenant["id"])
+            await enquiry_alerts.notify(tenant, CHANNEL, text, lead_id=lead["id"], conversation_id=conversation,
+                                        finalize=True, push=True, owner_phone=owner or tenant.get("notify_phone"))
+        except HTTPException as refused:          # no licence for calls: keep the row, nothing more is owed
+            log.warning("Missed call %s saved to the call log only: %s", call_sid, refused.detail)
+    await db.pool().execute(
+        "UPDATE phone_calls SET status=$3, ended_at=COALESCE($4,now()), failure_reason=$5 "
+        "WHERE tenant_id=$1 AND call_sid=$2 AND ended_at IS NULL",
+        tenant["id"], call_sid, status, started_at, (detail or reason)[:500])
+    return True
+
+
 async def evaluate_call_sid(call_sid: str) -> dict | None:
     """Load one call and its tenant, then evaluate. Used by both providers' end hooks."""
     if not call_sid:
@@ -245,6 +293,11 @@ async def sweep(limit: int = 100) -> int:
 async def run_forever(stop, interval: int = 300) -> None:
     """Sweep loop, matching outbox.reconcile_stale_device_sms' cadence."""
     while not stop.is_set():
+        try:
+            from . import asterisk_bridge          # it imports this module
+            await asterisk_bridge.reconcile_unfinished()
+        except Exception:
+            log.exception("unfinished-call sweep failed")
         try:
             await sweep()
         except Exception:

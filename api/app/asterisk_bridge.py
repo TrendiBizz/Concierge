@@ -20,9 +20,10 @@ import struct
 import sys
 import uuid
 
+import asyncpg
 import websockets
 
-from . import (asterisk_ami, call_control, call_insights, caller_id, casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, events, tenants, voice,
+from . import (asterisk_ami, call_control, call_insights, caller_id, casetimeline, channel_authorization, convo, db, enquiries, enquiry_alerts, events, missed_calls, tenants, voice,
                voice_openai, voice_records)
 from .config import get_settings, phone_voice_ready
 from .rag import build_system_prompt
@@ -768,13 +769,24 @@ async def caller_number(call_id: str, country_code: str = "") -> str:
         return ""
     try:
         config = asterisk_ami.from_settings(settings)
-        for event in await asterisk_ami.channels(config):
-            unique = event.get("Uniqueid") or ""
-            channel = event.get("Channel") or ""
-            if unique == uuid_part or uuid_part in channel:
-                # Asterisk reports whatever the carrier sent: a national number such as 0215551234,
-                # or "anonymous"/"private"/"unknown". caller_id.clean() drops the latter and returns "".
-                return caller_id.clean(event.get("CallerIDNum"), country_code)
+
+        async def lookup():
+            for event in await asterisk_ami.channels(config):
+                channel = (event.get("Channel") or "").strip()
+                found = event.get("Uniqueid") == uuid_part or uuid_part in channel
+                if channel and not found:
+                    # The dialplan makes its own UUID for each call and keeps it in CONCIERGE_CALL. It is
+                    # never Asterisk's Uniqueid, so this is the only match a real call can make.
+                    try:
+                        found = (await asterisk_ami.get_variable(config, channel, "CONCIERGE_CALL")) == uuid_part
+                    except asterisk_ami.AmiError:
+                        continue
+                if found:
+                    # Asterisk reports whatever the carrier sent: a national number such as 0215551234,
+                    # or "anonymous"/"private"/"unknown". caller_id.clean() drops the latter and returns "".
+                    return caller_id.clean(event.get("CallerIDNum"), country_code)
+            return ""
+        return await asyncio.wait_for(lookup(), 4)        # the caller is waiting in silence
     except Exception:
         log.warning("Could not read caller ID from Asterisk for %s", call_id, exc_info=True)
     return ""
@@ -798,23 +810,78 @@ async def register(route, call_id):
         raise ValueError('Business receptionist is paused')
     if not await channel_authorization.is_authorized(tenant['id'], 'telephone'):
         raise ValueError('Business has not enabled telephone answering')
+    caller = await caller_number(call_id, casetimeline.tenant_country_code(tenant))
     async with db.pool().acquire() as c:
         async with c.transaction():
             await c.execute('SELECT id FROM tenants WHERE id=$1 FOR UPDATE', tenant['id'])
             if not await c.fetchval('SELECT 1 FROM phone_numbers WHERE tenant_id=$1 AND e164=$2 AND enabled', tenant['id'], route.number):
                 raise ValueError('Business route is not activated')
-            used = await c.fetchval("SELECT count(*) FROM phone_calls WHERE tenant_id=$1 AND started_at>now()-interval '1 day'", tenant['id'])
+            used = await c.fetchval("SELECT count(*) FROM phone_calls WHERE tenant_id=$1 AND started_at>now()-interval '1 day' "
+                                    "AND status NOT IN ('missed','answered','blocked','voicemail')", tenant['id'])
             if used >= tenant['phone_daily_limit']:
                 raise ValueError('Business call limit reached')
             # UNIQUE call_sid rejects replay, including cross-business reuse.
             await c.execute('INSERT INTO phone_calls(tenant_id,call_sid,session_id,from_number,to_number,status) VALUES($1,$2,$3,$4,$5,$6)',
-                            tenant['id'], call_id, call_id, await caller_number(call_id, casetimeline.tenant_country_code(tenant)), route.number, 'in_progress')
+                            tenant['id'], call_id, call_id, caller, route.number, 'in_progress')
     return tenant
 
 
 async def prepare(route, call_id):
-    """Create the call records and the Gemini Live session for one route. Shared by the
-    Python bridge and the internal voice shell."""
+    """Create the call records and the voice session for one route. Shared by the Python bridge and the
+    internal voice shell. A call that is refused, or that fails here, is still saved as a missed call."""
+    try:
+        return await _prepare(route, call_id)
+    except asyncpg.UniqueViolationError:              # a replayed call id: that call already has its record
+        raise
+    except Exception as error:
+        try:
+            tenant = await tenants.get_by_slug(route.tenant)
+            if tenant:
+                known = isinstance(error, ValueError)
+                await missed_calls.save_unanswered(
+                    tenant, call_id, to_number=route.number,
+                    from_number=await caller_number(call_id, casetimeline.tenant_country_code(tenant)),
+                    reason=str(error) if known else 'a technical fault stopped the call being answered',
+                    detail='' if known else f'{type(error).__name__}: {str(error)[:300]}')
+        except Exception:
+            log.exception('Unanswered call %s could not be saved yet', call_id)
+        raise
+
+
+async def reconcile_unfinished() -> int:
+    """Close calls whose bridge stopped (a deploy, a crash, a database fault) before finish() ran.
+
+    No call lasts longer than MAX_SECONDS, so an open row older than that has lost its bridge."""
+    rows = await db.pool().fetch(
+        "SELECT p.*, c.id AS conversation, "
+        "EXISTS(SELECT 1 FROM leads l WHERE l.tenant_id=p.tenant_id AND l.conversation_id=c.id) AS captured "
+        "FROM phone_calls p LEFT JOIN conversations c ON c.tenant_id=p.tenant_id AND c.session_id=p.call_sid "
+        "WHERE p.call_sid LIKE 'ast:%' AND p.ended_at IS NULL AND p.started_at < now() - make_interval(secs => $1) "
+        "AND p.started_at > now() - interval '7 days' ORDER BY p.started_at LIMIT 100", float(MAX_SECONDS + 60))
+    reason = 'the phone service stopped before the call ended'
+    for row in rows:
+        try:
+            tenant = await tenants.get_by_id(row['tenant_id'])
+            if row['captured']:
+                await finish(tenant, row['call_sid'], row['conversation'], 'disconnected', reason=reason)
+            else:
+                await missed_calls.save_unanswered(tenant, row['call_sid'], reason=reason)
+        except Exception:
+            log.exception('Unfinished call %s will be retried', row['call_sid'])
+    return len(rows)
+
+
+async def hang_up_finished(call_id) -> None:
+    """End the caller's leg after a normal goodbye, so the voicemail fallback does not start."""
+    if not get_settings().voicemail_spool_dir:
+        return
+    try:
+        await asyncio.wait_for(call_control.end_call(call_id), 5)
+    except Exception as error:
+        log.warning('Could not hang up finished call %s: %s', call_id, type(error).__name__)
+
+
+async def _prepare(route, call_id):
     cfg = get_settings()
     tenant = await register(route, call_id)
     conversation = await convo.get_or_create(tenant, call_id, 'phone', None, None)
@@ -1087,6 +1154,8 @@ async def handle(reader, writer, route, networks):
                     await voice_records.complete_delivery(record_session, tenant, request, {'ok':True})
             except Exception:
                 log.exception('Asterisk call finalization requires reconciliation')
+            if status == 'completed':
+                await hang_up_finished(call_id)
         writer.close()
         await writer.wait_closed()
 

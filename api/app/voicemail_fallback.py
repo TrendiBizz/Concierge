@@ -6,6 +6,10 @@ same things a normal call produces: a phone_calls row, a CRM enquiry for the cal
 stored recording, and the owner alert (which goes out through the owner's paired phone like every
 other alert). Off unless VOICEMAIL_SPOOL_DIR is set. Idempotent: the call_sid is unique and a file is
 only removed once it is stored; a file that cannot be stored yet stays for the next sweep.
+
+The same directory holds the PBX's own note of every call: an empty `<slug>__<uuid>__<digits>.<state>`
+file written as the call arrives. Any note with no saved call behind it becomes a missed call here, which
+is how a call survives the bridge, the API or the database being down when it came in.
 """
 
 import asyncio
@@ -13,16 +17,22 @@ import logging
 import re
 import secrets
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import caller_id, casetimeline, convo, db, enquiries, enquiry_alerts, tenants, voice_records, voicemail_text
+from . import caller_id, casetimeline, convo, db, enquiries, enquiry_alerts, missed_calls, tenants, voice_records, voicemail_text
 from .config import get_settings
 
 log = logging.getLogger("concierge.voicemail")
 
 NAME = re.compile(r"^(?P<slug>[a-z0-9][a-z0-9-]{0,79})__(?P<call>[0-9a-f-]{8,64})__(?P<num>\d{0,15})\.wav$")
+CALL_NOTE = re.compile(NAME.pattern.replace(r"\.wav", r"\.(?P<state>ai|ring|missed|owner|blocked)"))
+# How old a note must be before it can be judged. `ai`: the bridge saves a call within seconds, and a
+# voicemail takes under five minutes. `ring`: the owner may still be talking; only a PBX crash leaves one.
+NOTE_WAIT = {"ai": 300, "ring": 4 * 3600}
+NOTE_STATUS = {"owner": "answered", "blocked": "blocked"}
 SETTLE_SECONDS = 15        # Asterisk may still be writing a file this young
 MIN_BYTES = 8000 + 44      # about one second of 8 kHz PCM: shorter is silence or a hang-up click
 MAX_BYTES = 8 * 1024 * 1024
@@ -85,6 +95,30 @@ async def _process(path: Path, tenant: dict, parts: dict) -> str:
     return "stored" if stored else "kept"
 
 
+async def _save_note(path: Path, parts: dict) -> bool:
+    """Settle one call note. Returns True when it saved a call nothing else had saved."""
+    started = path.stat().st_mtime
+    if time.time() - started < NOTE_WAIT.get(parts["state"], SETTLE_SECONDS):
+        return False
+    if path.with_suffix(".wav").exists():         # a voicemail for this call is still to be stored
+        return False
+    tenant = await tenants.get_by_slug(parts["slug"])
+    if not tenant:
+        return False
+    call = parts["call"]
+    saved = False
+    if not await db.pool().fetchval("SELECT 1 FROM phone_calls WHERE call_sid = ANY($1::text[])",
+                                    ["ast:" + call, "vm:" + call]):
+        status = NOTE_STATUS.get(parts["state"], "missed")
+        saved = await missed_calls.save_unanswered(
+            tenant, "ast:" + call, status=status, started_at=datetime.fromtimestamp(started, timezone.utc),
+            from_number=caller_id.clean(parts["num"], casetimeline.tenant_country_code(tenant)),
+            reason={"ai": "the phone assistant could not be reached",
+                    "missed": "the caller hung up while your phone was ringing"}.get(parts["state"], ""))
+    path.unlink()
+    return saved
+
+
 async def sweep(directory: str | None = None) -> dict:
     raw_dir = (directory if directory is not None else get_settings().voicemail_spool_dir) or ""
     result = {"stored": 0, "kept": 0, "duplicate": 0, "skipped": 0, "errors": 0}
@@ -120,6 +154,15 @@ async def sweep(directory: str | None = None) -> dict:
         except Exception:
             result["errors"] += 1
             log.exception("Voicemail %s will be retried", path.name)
+    for path in sorted(root.iterdir()):
+        note = CALL_NOTE.match(path.name)
+        if not note:
+            continue
+        try:
+            result["stored"] += await _save_note(path, note.groupdict())
+        except Exception:
+            result["errors"] += 1
+            log.exception("Call note %s will be retried", path.name)
     return result
 
 

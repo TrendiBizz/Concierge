@@ -93,6 +93,15 @@ async def channel_for(call_sid, config=None):
     return None
 
 
+async def end_call(call_sid, config=None):
+    """Hang up a finished call. With the voicemail fallback on, the dialplan would otherwise carry on
+    after the assistant says goodbye and ask the caller to leave a message."""
+    config = config or _config()
+    channel = await channel_for(call_sid, config)
+    if channel:
+        await asterisk_ami.hangup(config, channel)
+
+
 async def transfer_call(call_sid, tenant_slug, number, *, config=None):
     """Hand the caller to a human. Returns the channel the PBX redirected."""
     if not SLUG.fullmatch(str(tenant_slug or '')):

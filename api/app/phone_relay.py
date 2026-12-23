@@ -96,6 +96,35 @@ def twiml(tenant: dict) -> str:
 
 
 async def register_inbound(params: dict[str, str]) -> dict:
+    """Admit one inbound call. A call that is refused is still saved for the business as a missed call."""
+    try:
+        tenant = await _register_inbound(params)
+    except PhoneError as refused:
+        await _save_refused(params, str(refused))
+        raise
+    if "_licence_fallback" in tenant:
+        await _save_refused(params, "Business licence unavailable")
+    return tenant
+
+
+async def _save_refused(params: dict[str, str], reason: str) -> None:
+    call_sid, to_number = params.get("CallSid", ""), params.get("To", "")
+    if not CALL_SID.fullmatch(call_sid) or not NUMBER.fullmatch(to_number):
+        return
+    try:
+        row = await db.pool().fetchrow(
+            "SELECT t.* FROM phone_numbers p JOIN tenants t ON t.id=p.tenant_id WHERE p.e164=$1", to_number)
+        if row:
+            from . import missed_calls
+            tenant = dict(row)
+            await missed_calls.save_unanswered(
+                tenant, call_sid, to_number=to_number, reason=reason,
+                from_number=caller_id.clean(params.get("From", ""), casetimeline.tenant_country_code(tenant)))
+    except Exception:
+        log.exception("Refused call %s could not be saved", call_sid)
+
+
+async def _register_inbound(params: dict[str, str]) -> dict:
     if not configured():
         raise PhoneError("Telephone reception disabled")
     call_sid = params.get("CallSid", "")
@@ -139,7 +168,8 @@ async def register_inbound(params: dict[str, str]) -> dict:
             await conn.execute("SELECT id FROM tenants WHERE id=$1 FOR UPDATE", tenant["id"])
             used = await conn.fetchval(
                 "SELECT count(*) FROM phone_calls WHERE tenant_id=$1 "
-                "AND started_at >= now() - interval '1 day'", tenant["id"]
+                "AND started_at >= now() - interval '1 day' "
+                "AND status NOT IN ('missed','answered','blocked','voicemail')", tenant["id"]
             )
             if not previous and used >= tenant["phone_daily_limit"]:
                 raise PhoneError("Daily telephone limit reached")

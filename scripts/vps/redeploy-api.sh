@@ -33,6 +33,9 @@ if ! flock -w 300 9; then
   echo "Refusing: another redeploy-api.sh holds /var/lock/trendi-redeploy-api.lock" >&2
   exit 1
 fi
+# The PBX (root or asterisk) writes here and the API (uid 10001) removes what it has stored. A bind mount
+# whose source is missing stops the container from starting, so make it first. /opt/trendi/shared is 0700.
+install -d -o 10001 -m 0777 /opt/trendi/shared/voicemail
 cd "$REL/scripts/vps"
 COMPOSE=(podman compose -f compose.yml --env-file /opt/trendi/shared/compose.env --profile public)
 

@@ -37,8 +37,10 @@ def test_dialplan_records_voicemail_after_audiosocket_returns():
     ext, _ = rr.render([ROW], "bridge", "1.2.3.4", TRUNK, voicemail_dir="/var/spool/concierge-voicemail")
     body = _body(ext)
     audio = next(i for i, l in enumerate(body) if "AudioSocket(" in l)
-    rec = next(i for i, l in enumerate(body) if "Record(/var/spool/concierge-voicemail/pukeko-construction__" in l)
-    assert audio < rec and body[-1] == " same => n,Hangup()"
+    rec = next(i for i, l in enumerate(body) if "Record(${CALL_FILE}.wav" in l)
+    assert audio < rec and body[rec + 1] == " same => n,Hangup()"
+    # AudioSocket ends the dialplan when it fails; only TryExec lets the lines after it run.
+    assert "TryExec(AudioSocket(" in body[audio]
     assert not any("Dial(" in l for l in body)  # no owner number configured
 
 

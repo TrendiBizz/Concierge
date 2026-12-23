@@ -148,6 +148,8 @@ async def finish(body: Finish, x_concierge_internal: str | None = Header(default
             "RETURNING delivery_request", body.record_session_id)
         if request is not None:
             await voice_records.complete_delivery(record, tenant, request, {"ok": True})
+    if body.status == "completed":
+        await asterisk_bridge.hang_up_finished(body.call_id)
     return {"ok": True}
 
 

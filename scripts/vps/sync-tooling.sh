@@ -46,7 +46,9 @@ rsync -a --exclude '._*' --exclude '__pycache__' --exclude '*.pyc' \
 # repo now uses. Additive only; the old Dockerfile names are moved aside by prune-removed.sh.
 EXTRA=(services/email-auth/Containerfile concierge-stack/core-rs/Containerfile.shell
        scripts/asterisk/Containerfile scripts/asterisk/compose.yml scripts/asterisk/compose.public.yml
-       scripts/asterisk/cutover_to_rust_shell.sh)
+       scripts/asterisk/cutover_to_rust_shell.sh scripts/asterisk/cutover_to_tenant.sh
+       scripts/asterisk/render_routes.py scripts/asterisk/enable_call_safety_net.sh
+       scripts/asterisk/vmdrop-prepare.sh scripts/asterisk/sounds/concierge-voicemail-greeting.wav)
 # The voice/chat agent source (concierge-stack/agent) lives in the same release tree; its prompt carries
 # the public price, so a stale box copy means the agent quotes a stale price (2026-11-27: box copy was
 # from 2026-11-08). Tracked files only, so no caches or junk travel.
