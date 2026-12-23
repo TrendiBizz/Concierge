@@ -24,7 +24,9 @@
   const selected = new Set(c.addons.filter(a => saved?.ids?.includes(a.id)).map(a => a.id));
   const answers = {};
   if (form) el(root, 'h2', kind === 'concierge' ? '2. Choose optional add-ons' : c.product_line + ' add-ons');
-  el(root, 'p', 'Tick an add-on to include it in setup. We’ll confirm pricing and any required connections before activation. Ticking a box never charges you.');
+  el(root, 'p', kind === 'concierge'
+    ? 'Every add-on here is included in Concierge at USD $199 a month. Tick the ones you want. We’ll confirm any required connections and test each one before activation.'
+    : 'Tick an add-on to include it in setup. We’ll confirm pricing and any required connections before activation. Ticking a box never charges you.');
   if (form) el(root, 'p', 'Details go to Trendi, including for local installations. Leave out passwords, access keys and personal customer records.');
   const type = el(el(root, 'label', 'Business type'), 'select');
   type.add(new Option('Other / custom selection', 'other_custom'));

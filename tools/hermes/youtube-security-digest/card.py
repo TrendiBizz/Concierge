@@ -12,7 +12,7 @@ def wrap(d, t, f, maxw):
         if d.textlength((cur + " " + w).strip(), font=f) <= maxw: cur = (cur + " " + w).strip()
         else: lines.append(cur); cur = w
     return lines + [cur]
-def make(out, head, sub, foot="Trendi | Small business security"):
+def make(out, head, sub, foot="Trendi | Business security"):
     im = Image.new("RGB", (W, H), "#0f172a"); d = ImageDraw.Draw(im)
     d.rectangle([80, 120, 200, 132], fill="#f59e0b")
     y = 200

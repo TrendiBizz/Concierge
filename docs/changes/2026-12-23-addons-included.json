@@ -1,0 +1,30 @@
+{
+  "change": "All 22 Concierge add-ons are stated as included in the USD $199 monthly price on the pricing, cost, AI office, Concierge, terms, setup and add-on pages, in llms.txt and in the chat pricing card.",
+  "customer_effect": "Customers can request any Concierge add-on at no extra charge. Setup and testing still come before activation.",
+  "verification": "Offer guide, add-on, SEO, link and API tests. See the pull request.",
+  "offer_decision": "Changed option. Jo confirmed on 23 December 2026 that all 22 are included in USD $199.",
+  "addon_ids": [
+    "private_local_edition",
+    "b2b_crm_sales_ops",
+    "executive_kpi_dashboard",
+    "omnichannel_shared_inbox",
+    "interactive_quote_qualifier",
+    "speed_to_lead_automation",
+    "automated_ap_invoice_parsing",
+    "digital_document_archive",
+    "private_sop_handbook_bot",
+    "automated_esignatures",
+    "automated_invoicing_ar_chasing",
+    "inbound_call_scorecards",
+    "past_customer_winback",
+    "same_day_proposal_generator",
+    "fleet_gps_customer_alerts",
+    "ai_applicant_scoring_desk",
+    "staff_time_leak_audit",
+    "barcode_inventory_alerts",
+    "after_hours_camera_alerts",
+    "private_exam_course_tutor",
+    "business_sale_listing_packs",
+    "photo_to_3d_part_modeling"
+  ]
+}

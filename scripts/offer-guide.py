@@ -61,9 +61,10 @@ for product in ('concierge','seo'):
             raise SystemExit('Empty summary for '+key)
         groups.setdefault(item['category'],[]).append(
             f'<li><strong>{escape(title)}</strong> — {escape(use)}</li>')
+    included = 'All are included in Concierge at USD $199 a month. ' if product == 'concierge' else ''
     block = [start, *whats_new(product, news[product]),'<section class="design-section" id="add-ons"><div class="wrap">',
              f'<h2>{escape(cat["product_line"])} add-ons</h2>',
-             f'<p>Explore {len(cat["addons"])} options by category. Choose the ones you want to discuss on the next page. Availability depends on your setup.</p>']
+             f'<p>Explore {len(cat["addons"])} options by category. {included}Choose the ones you want to discuss on the next page. Availability depends on your setup.</p>']
     for group, rows in groups.items():
         block.extend([f'<details><summary>{escape(group)} ({len(rows)})</summary><ul>',*rows,'</ul></details>'])
     block.extend(['</div></section>',end])

@@ -43,6 +43,15 @@ else:
     ledger = {}
 
 
+def _clean_publish_text(s):
+    """Remove internal markers that are never meant for the public: the 'Drafts only. Nothing
+    published/posted.' footer and the 'IMAGE TEXT:' production label."""
+    s = re.sub(r"^IMAGE TEXT:\s*", "", s.lstrip(), count=1)
+    lines = [ln for ln in s.splitlines()
+             if not re.match(r"^\s*(Drafts only\b|Nothing (published|posted)\.?\s*$)", ln, re.I)]
+    return "\n".join(lines).strip() + "\n"
+
+
 def body(path):
     """Return only the publishable prose. Draft frontmatter never goes public."""
     t = Path(path).read_text(encoding="utf-8")
@@ -52,8 +61,8 @@ def body(path):
     head, sep, rest = t.partition("\n\n")
     if sep and head.strip() and all(
             re.match(r"^[A-Za-z][A-Za-z ]*:\s", line) for line in head.splitlines() if line.strip()):
-        return rest.lstrip("\n")
-    return t.lstrip("\n")
+        return _clean_publish_text(rest.lstrip("\n"))
+    return _clean_publish_text(t.lstrip("\n"))
 
 
 def load_env():
@@ -95,6 +104,11 @@ def publish_facebook(text, img=None):
     return r["id"]
 
 
+def _escape_linkedin_little(text):
+    """Escape reserved chars for LinkedIn /rest/posts little-text format so '(' etc. never truncate."""
+    return re.sub(r"([\\|{}\[\]()<>#*_~@])", r"\\\1", text)
+
+
 def publish_linkedin(text):
     import time
     exp = int(os.environ.get("TRENDI_LINKEDIN_EXPIRES_AT", "0"))
@@ -103,7 +117,7 @@ def publish_linkedin(text):
         raise SystemExit("LinkedIn token is not a company-page token. Nothing sent.")
     if exp and exp < time.time():
         raise SystemExit("LinkedIn token expired: re-run consent. Nothing sent.")
-    payload = {"author": urn, "commentary": text.strip(), "visibility": "PUBLIC",
+    payload = {"author": urn, "commentary": _escape_linkedin_little(text.strip()), "visibility": "PUBLIC",
                "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [],
                                 "thirdPartyDistributionChannels": []},
                "lifecycleState": "PUBLISHED", "isReshareDisabledByAuthor": False}
@@ -115,7 +129,28 @@ def publish_linkedin(text):
         r = urllib.request.urlopen(req, timeout=30)
     except urllib.error.HTTPError as e:
         raise SystemExit(f"linkedin post failed: HTTP {e.code} {e.read()[:300]!r}")
-    return r.headers.get("x-restli-id", "?")
+    post_id = r.headers.get("x-restli-id", "?")
+    verify_linkedin(post_id, text.strip())
+    return post_id
+
+
+def verify_linkedin(post_id, expected_text):
+    """Read back a published LinkedIn post and fail if it was silently truncated."""
+    url = "https://api.linkedin.com/rest/posts/" + urllib.parse.quote(post_id, safe="")
+    req = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + os.environ["TRENDI_LINKEDIN_TOKEN"],
+        "X-Restli-Protocol-Version": "2.0.0",
+        "LinkedIn-Version": "202611",
+    })
+    data = json.load(urllib.request.urlopen(req, timeout=30))
+    live_text = (data.get("commentary") or "").strip()
+    min_len = int(len(expected_text) * 0.8)
+    if len(live_text) < min_len:
+        raise SystemExit(
+            f"linkedin read-back TRUNCATED ({post_id}): sent {len(expected_text)} chars, "
+            f"live has {len(live_text)} chars"
+        )
+    return len(live_text)
 
 
 def publish_instagram(text, img):
@@ -154,7 +189,7 @@ def make_ig_image(draft_dir):
     head = Path(draft_dir, "blog.md").read_text(encoding="utf-8").split("\n\n", 1)[0]
     meta = {k.strip().lower(): v.strip() for k, _, v in (l.partition(":") for l in head.splitlines())}
     title = meta.get("title") or "Security update"
-    sub = meta.get("lede") or "What it means for a small business."
+    sub = meta.get("lede") or "What it means for your business."
     subprocess.run([sys.executable, os.path.join(HERE, "card.py"), out, title[:90], sub[:140]],
                    check=True)
     return out
@@ -163,6 +198,7 @@ def make_ig_image(draft_dir):
 def publish_blog(draft_dir, draft):
     subprocess.run([sys.executable, os.path.join(HERE, "blog.py"), draft, str(SITE)], check=True)
     subprocess.run([sys.executable, os.path.join(HERE, "feeds.py"), draft, str(SITE)], check=True)
+    subprocess.run(["python3", "scripts/seo/build_search_index.py"], cwd=REPO, check=True)
     for check in (["python3", "scripts/seo/site_seo.py", "check"],
                   ["python3", "scripts/seo/link_audit.py"]):
         r = subprocess.run(check, cwd=REPO, capture_output=True, text=True)
@@ -193,11 +229,18 @@ def publish(plat, text, item, day):
     raise SystemExit(f"no adapter for {plat}. Nothing sent.")
 
 
+BANNED_COPY = re.compile(r"small[\s\-]*business|smallbusiness", re.I)
+
+
+def copy_rule_hits(text):
+    return [m.group(0) for m in BANNED_COPY.finditer(text or "")]
+
+
 def main():
   load_env()
   n = 0
   failures = []
-  for approved_path in sorted(glob.glob(f"{ROOT}/*/approved.json")):
+  for approved_path in sorted(glob.glob(f"{ROOT}/*/approved.json") + glob.glob(f"{ROOT}/*/auto-approved.json")):
       day = os.path.dirname(approved_path)
       with open(approved_path, encoding="utf-8") as fh:
           approved_items = json.load(fh)
@@ -226,6 +269,11 @@ def main():
                   continue
               if ENV[plat] and not os.environ.get(ENV[plat]):
                   print(f"SKIP {key}: {ENV[plat]} not set")
+                  continue
+              hits = copy_rule_hits(text)
+              if hits:
+                  print(f"SKIP {key}: copy rule breach — {sorted(set(hits))} in {draft}. Nothing sent.")
+                  failures.append(key)
                   continue
               print(f"{'POST' if live else 'DRY-RUN would post'} {key}: "
                     f"{len(text.split())} words | {text.strip()[:90]!r}")
