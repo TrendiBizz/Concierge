@@ -1,0 +1,7 @@
+{
+  "change": "Test-only fix: the fake Salesforce and Zoho servers now return a contact's linked company name, and four CRM sync tests check the loop guard directly instead of passing on timing.",
+  "customer_effect": "None. No application code changed.",
+  "verification": "The CI failure was reproduced by forcing the timing, then passed with the corrected fakes. See QA/verification/2026-12-23-crm-echo-test-race.md.",
+  "offer_decision": "Internal. Test reliability only.",
+  "addon_ids": []
+}

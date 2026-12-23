@@ -260,6 +260,8 @@ def test_pull_creates_no_echo_and_last_write_wins(monkeypatch):
         assert [o for o in fake.ops[n:] if o != "ClientsChanged"] == []
         ann = await casetimeline.reconcile(t, phone="+6421111111", email="ann@lee.nz", name="Ann Lee", company="Lee Ltd", default_cc="64", source="inbound")
         await integrations.dispatch(t, "customer.enquiry", {**ENQUIRY, "case_key": ann["case_key"]})
+        # Newer than our copy, so only the loop guard can stop our own push coming back as a change.
+        next(c for k, c in fake.clients.items() if k != "C501")["_mod"] += 60_000
         r = await crm_sync.pull_tenant(t, "jobber")
         assert r["created"] == 0 and r["updated"] == 0
         await pool.execute("UPDATE customer_cases SET display_name='Hana Ours', updated_at=now() WHERE case_key=$1", case["case_key"])

@@ -222,6 +222,8 @@ def test_pull_creates_no_echo_and_last_write_wins(monkeypatch):
         # our own push is not re-imported
         ann = await casetimeline.reconcile(t, phone="+6421111111", email="ann@lee.nz", name="Ann Lee", company="Lee Ltd", default_cc="64", source="inbound")
         await integrations.dispatch(t, "customer.enquiry", {**ENQUIRY, "case_key": ann["case_key"]})
+        # Newer than our copy, so only the loop guard can stop our own push coming back as a change.
+        next(c for k, c in fake.persons.items() if k != "501")["_mod"] += 60_000
         r = await crm_sync.pull_tenant(t, "pipedrive")
         assert r["created"] == 0 and r["updated"] == 0
         # LWW: stale CRM edit loses, newer wins
