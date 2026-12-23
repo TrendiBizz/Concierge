@@ -15,6 +15,8 @@ services:
       - ./generated/manager.conf:/etc/asterisk/manager.conf:ro
       # Voicemail drops: the API stages each message here, the PBX turns it into a wav and plays it to a machine only.
       - /opt/trendi/shared/vmdrop:/var/spool/concierge-vmdrop
+      # Call notes and fallback voicemails: written by the PBX, read by the API (app/voicemail_fallback.py).
+      - /opt/trendi/shared/voicemail:/var/spool/concierge-voicemail
     networks:
       phone:
         ipv4_address: 172.30.91.2
@@ -27,6 +29,8 @@ services:
     environment:
       ASTERISK_BIND: 0.0.0.0
       ASTERISK_PEERS: 172.30.91.2/32
+      # Tells the bridge to hang up after a goodbye, so the fallback voicemail does not start.
+      VOICEMAIL_SPOOL_DIR: /var/spool/concierge-voicemail
       ASTERISK_ROUTES: ${ASTERISK_ROUTES:?Supply explicit provisioned business routes}
     volumes:
       - ../../api/app:/srv/app:ro

@@ -66,7 +66,9 @@ PY
 
 render_extensions() {                         # renders into a temp dir and installs extensions.conf only
   local tmp; tmp=$(mktemp -d)
-  (cd "$REL" && python3 render_routes.py "$SHARED/asterisk-routes.json" "$tmp" bridge 152.42.239.240)
+  # Keep the call safety net (enable_call_safety_net.sh) when it is on: a plain render would drop it silently.
+  local net=(); if grep -q 'CALL_FILE' "$GEN/extensions.conf"; then net=(--voicemail-dir /var/spool/concierge-voicemail); fi
+  (cd "$REL" && python3 render_routes.py "$SHARED/asterisk-routes.json" "$tmp" bridge 152.42.239.240 ${net[@]+"${net[@]}"})
   # Safety net: the registration file must be byte-identical or something is wrong.
   cmp -s "$tmp/pjsip.conf" "$GEN/pjsip.conf" || { echo "ABORT: rendered pjsip.conf differs from live"; rm -rf "$tmp"; return 1; }
   # The PBX bind-mounts this file by inode. install/mv/cp replace the inode, so the

@@ -96,6 +96,7 @@ class FakeZoho:
                 return httpx.Response(204)
             return httpx.Response(200, json={"data": [
                 {**{k: v for k, v in c.items() if k != "_mod"},
+                 **({"Account_Name": {"name": self.mods.get("Accounts", {}).get(c["Account_Name"]["id"], {}).get("Account_Name", ""), **c["Account_Name"]}} if c.get("Account_Name") else {}),
                  "Modified_Time": datetime.fromtimestamp(c["_mod"] / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")} for c in rows]})
         m = re.match(r"/crm/v6/(\w+)$", path)
         if m and method == "POST":
@@ -271,6 +272,8 @@ def test_pull_creates_no_echo_and_last_write_wins(monkeypatch):
         assert not [1 for m, u in fake.calls[n:] if m in ("PATCH", "PUT", "POST")]
         ann = await casetimeline.reconcile(t, phone="+6421111111", email="ann@lee.nz", name="Ann Lee", company="Lee Ltd", default_cc="64", source="inbound")
         await integrations.dispatch(t, "customer.enquiry", {**ENQUIRY, "case_key": ann["case_key"]})
+        # Newer than our copy, so only the loop guard can stop our own push coming back as a change.
+        next(c for k, c in fake.mods["Contacts"].items() if k != "501")["_mod"] += 60_000
         r = await crm_sync.pull_tenant(t, "zoho")
         assert r["created"] == 0 and r["updated"] == 0
         await pool.execute("UPDATE customer_cases SET display_name='Hana Ours', updated_at=now() WHERE case_key=$1", case["case_key"])

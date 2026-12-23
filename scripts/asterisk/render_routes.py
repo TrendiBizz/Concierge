@@ -127,19 +127,47 @@ def _ring_lines(slug, ring):
     return lines
 
 
+def _journal_lines(slug, ring, voicemail_dir):
+    """Write the call down on the PBX's own disk before anything else can fail.
+
+    One empty file per call, `<slug>__<uuid>__<caller-digits>.<state>`, whose modification time is when
+    the call arrived. The API (app/voicemail_fallback.py) turns any file it has no saved call for into a
+    missed call, so a call is kept even if the bridge, the API or the database was down. The `h` lines
+    from _journal_end record how a call ended that never reached the assistant.
+    """
+    state = 'ring' if ring else 'ai'
+    return [' same => n,Set(CONCIERGE_CALL=${FILTER(0-9a-f-,${SHELL(cat /proc/sys/kernel/random/uuid)})})',
+            ' same => n,Set(VM_FROM=${FILTER(0-9,${CALLERID(num)})})',
+            f' same => n,Set(CALL_FILE={voicemail_dir}/{slug}__${{CONCIERGE_CALL}}__${{VM_FROM:0:15}})',
+            f' same => n,Set(CALL_STAGE={state})',
+            f' same => n,TrySystem(touch ${{CALL_FILE}}.{state})']
+
+
+def _stage(old, new):
+    return [f' same => n,Set(CALL_STAGE={new})', f' same => n,TrySystem(mv ${{CALL_FILE}}.{old} ${{CALL_FILE}}.{new})']
+
+
+JOURNAL_END = ['exten => h,1,GotoIf($["${CALL_STAGE}"!="ring"]?end)',
+               ' same => n,Set(CALL_STAGE=missed)',
+               ' same => n,ExecIf($["${DIALSTATUS}"="ANSWER"]?Set(CALL_STAGE=owner))',
+               ' same => n,TrySystem(mv ${CALL_FILE}.ring ${CALL_FILE}.${CALL_STAGE})',
+               ' same => n(end),NoOp()']
+
+
 def _failover_lines(slug, ring, voicemail_dir):
     """N3: runs only when AudioSocket returns while the caller is still on the line, which means the
-    AI voice link failed (a caller hanging up ends the dialplan before this). Ring the owner if a
-    ring number is configured, otherwise take a voicemail. Off unless a spool directory is given."""
+    AI voice link failed (a caller hanging up ends the dialplan before this, and the bridge hangs the
+    channel up itself after a finished call). Ring the owner if a ring number is configured, otherwise
+    take a voicemail. Off unless a spool directory is given."""
     if not voicemail_dir:
         return []
     lines = [f' same => n,NoOp(AI voice link unavailable for {slug}: voicemail fallback)']
     if ring:
-        lines += [' same => n,Dial(PJSIP/' + ring['digits'] + '@concierge-reg,' + str(ring['seconds']) + ',r)',
+        lines += _stage('ai', 'ring') + [
+                  ' same => n,Dial(PJSIP/' + ring['digits'] + '@concierge-reg,' + str(ring['seconds']) + ',r)',
                   ' same => n,GotoIf($["${DIALSTATUS}"="ANSWER"]?done)']
-    lines += [' same => n,Playback(concierge-voicemail-greeting)',
-              ' same => n,Set(VM_FROM=${FILTER(0-9,${CALLERID(num)})})',
-              f' same => n,Record({voicemail_dir}/{slug}__${{CONCIERGE_CALL}}__${{VM_FROM}}.wav,3,120,k)']
+    lines += [f' same => n,Playback({voicemail_dir}/concierge-voicemail-greeting)',
+              ' same => n,Record(${CALL_FILE}.wav,3,120,k)']
     return lines
 
 
@@ -235,11 +263,24 @@ def render(rows, bridge_host, public_ip=None, trunk=None, voicemail_dir=None, vm
             end = [' same => n,Hangup()']
         if block_lines:
             end.append(' same => n(blocked),Hangup(21)')
-        contexts += ([f'[business-{slug}]'] + start +
-                     [' same => n,Set(TIMEOUT(absolute)=600)',
-                      ' same => n,Set(CONCIERGE_CALL=${FILTER(0-9a-f-,${SHELL(cat /proc/sys/kernel/random/uuid)})})',
-                      f' same => n,AudioSocket(${{CONCIERGE_CALL}},{bridge_host}:{port})'] +
-                     _failover_lines(slug, ring, voicemail_dir) + end)
+        new_id = [' same => n,Set(CONCIERGE_CALL=${FILTER(0-9a-f-,${SHELL(cat /proc/sys/kernel/random/uuid)})})']
+        audio = f'AudioSocket(${{CONCIERGE_CALL}},{bridge_host}:{port})'
+        if voicemail_dir:
+            if start[0] == 'exten => s,1,Answer()':
+                start = ['exten => s,1,NoOp(Inbound for ' + slug + ')', ' same => n,Answer()']
+            start = [start[0]] + _journal_lines(slug, ring, voicemail_dir) + start[1:]
+            if ring:
+                start += _stage('ring', 'ai')
+            if block_lines:
+                end[-1:] = [' same => n(blocked),NoOp(Blocked caller)',
+                            *_stage('ring' if ring else 'ai', 'blocked'), ' same => n,Hangup(21)']
+            end += JOURNAL_END
+            new_id = []
+            # Asterisk 20's AudioSocket always returns -1, even when it cannot connect, and -1 ends the
+            # dialplan: without TryExec nothing below it ever ran. TryExec carries on to the voicemail.
+            audio = f'TryExec({audio})'
+        contexts += ([f'[business-{slug}]'] + start + [' same => n,Set(TIMEOUT(absolute)=600)'] + new_id +
+                     [f' same => n,{audio}'] + _failover_lines(slug, ring, voicemail_dir) + end)
     if not rows:
         raise ValueError('No business routes')
     if trunk:

@@ -90,6 +90,7 @@ class FakeSF:
             rows = sorted([c for c in self.objs.get("Contact", {}).values() if c["_mod"] >= since], key=lambda c: c["_mod"])[:100]
             return httpx.Response(200, json={"records": [
                 {**{k: v for k, v in c.items() if k != "_mod"},
+                 **({"Account": {"Name": self.objs["Account"][c["AccountId"]]["Name"]}} if c.get("AccountId") else {}),
                  "SystemModstamp": datetime.fromtimestamp(c["_mod"] / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000+0000")} for c in rows]})
         m = re.search(r"/sobjects/(\w+)$", path)
         if m and method == "POST":
@@ -266,6 +267,8 @@ def test_pull_creates_no_echo_and_last_write_wins(monkeypatch):
         assert not [1 for m, u in fake.calls[n:] if m in ("PATCH", "POST")]
         ann = await casetimeline.reconcile(t, phone="+6421111111", email="ann@lee.nz", name="Ann Lee", company="Lee Ltd", default_cc="64", source="inbound")
         await integrations.dispatch(t, "customer.enquiry", {**ENQUIRY, "case_key": ann["case_key"]})
+        # Newer than our copy, so only the loop guard can stop our own push coming back as a change.
+        next(c for c in fake.objs["Contact"].values() if c.get("Email") == "ann@lee.nz")["_mod"] += 60_000
         r = await crm_sync.pull_tenant(t, "salesforce")
         assert r["created"] == 0 and r["updated"] == 0
         await pool.execute("UPDATE customer_cases SET display_name='Hana Ours', updated_at=now() WHERE case_key=$1", case["case_key"])
