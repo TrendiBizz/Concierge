@@ -1,0 +1,8 @@
+# Answering service and after-hours pages (2026-12-23)
+
+- **Cause, search:** on 21 December Google listed `/ai-answering-service` and `/after-hours-answering` as "Discovered - currently not indexed". The first shared 19% of its five-word phrases with `/ai-phone-answering`, and seven links on other pages pointed to it.
+- **Cause, accuracy:** the pages promised public-holiday behaviour, an after-hours voicemail or nominated number, and on-call escalation. No code does this for a call. `voice_routing.evaluate_inbound_call` is used only by tests, and nothing in the API pages anyone. The PBX can ring the owner first inside one weekly timetable (`render_routes.py`, `ring_owner.hours`).
+- **Fix:** each page now has its own subject. One shows the alert a call produces and five calls for testing any provider. The other follows one evening of calls, the routing choices, the limits on emergencies and a morning routine. The clinic, plumber, builder and phone pages had the same false claims corrected. Two more pages link to `/ai-answering-service`, plus the phone page.
+- **Proof:** `api/tests/test_answering_pages.py`, with two deliberate breakages each caught. `page_gate.py` passes for both target terms, and the SEO contract, search index and link audit pass. Shared phrases with `/ai-phone-answering` are down to 8% and 5%. Chrome at 1280px and 390px shows no sideways scrolling.
+- **Not proven:** indexing or ranking. Reinspect both in Search Console after Google recrawls them, then compare on 13 January.
+- **Open, product:** `PUT /owner/voice/routing` and the caller blocklist save settings that calls ignore. Production has no saved rows in either table, so no customer is relying on them.

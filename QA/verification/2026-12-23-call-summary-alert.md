@@ -10,3 +10,7 @@
 ## PR #122 after deploy (form example text)
 
 `8ad3f1e0` deployed: `verify-deploy.sh` exit 0, `GATE RESULT: PASS`, 97 of 97 sitemap URLs 200. On the live `/try-concierge` page all three placeholders compute to `rgb(242, 247, 255)` at opacity 0.72.
+
+## PR #123 after deploy
+
+`51e53bd4` deployed to the API, phone bridge and site: `verify-deploy.sh` exit 0, `GATE RESULT: PASS`. A made-up transcript through the live model returned a valid summary and next step in 2.7 s (API container) and 2.0 s (bridge container). No call was placed.
