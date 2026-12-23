@@ -134,3 +134,17 @@ regexes = [
   '''(trendi-)?(concierge-api|email-auth):[a-zA-Z0-9._-]*202611\d\d[a-zA-Z0-9._-]*''',
   '''API image sha256:[0-9a-f]{64}''',
 ]
+
+[[allowlists]]
+description = "False positive: token variable beside max_age=DELEGATE_HOURS in the delegated-session cookie call (historical commit)"
+condition = "AND"
+paths = [
+  '''^api/app/agency\.py$''',
+]
+commits = [
+  "e4c640188262e91798f27266d55a7783b579b840",
+]
+regexTarget = "match"
+regexes = [
+  '''^token, max_age=DELEGATE_HOURS\s*$''',
+]

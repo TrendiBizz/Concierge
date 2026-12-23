@@ -609,3 +609,18 @@ def test_an_xml_sitemap_entry_that_is_not_a_feed_still_fails(monkeypatch):
     monkeypatch.setattr(healthcheck, "http", fake_http(_with_feed(b"<html>error page</html>")))
     results = healthcheck.check_site_seo()
     assert results[0]["status"] == "fail" and "not an RSS/Atom feed" in results[0]["detail"]
+
+
+def test_a_regional_language_tag_and_an_unlisted_page_are_reported(tmp_path):
+    root = make_site(tmp_path)
+    inventory = root.parent / "tools" / "a2ui" / "pages.json"
+    inventory.parent.mkdir(parents=True)
+    files = [p.relative_to(root).as_posix() for p in root.rglob("*.html")]
+    inventory.write_text(json.dumps([{"file": f, "added": False} for f in files]))
+    assert site_seo.audit(root) == []
+    inventory.write_text(json.dumps([{"file": f, "added": False} for f in files if f != "about.html"]))
+    about = root / "about.html"
+    about.write_text(about.read_text() + "<!-- en-NZ -->")
+    problems = site_seo.audit(root)
+    assert any("about.html: en-NZ" in p for p in problems)
+    assert any("about.html: tools/a2ui/pages.json" in p for p in problems)

@@ -1,0 +1,7 @@
+{
+  "change": "The news generator writes a global language tag and registers each new page in the widget inventory. The SEO gate now rejects a page that breaks either rule. Six news pages, the inventory and one regional link on the cost page were corrected.",
+  "customer_effect": "The cost page links to the AI office overview without a country label. News pages declare English without a region.",
+  "verification": "See QA/verification/2026-12-23-news-publish-contract.md.",
+  "offer_decision": "Internal fix. No change to services or prices.",
+  "addon_ids": []
+}
