@@ -38,6 +38,16 @@ saved without the caller's number, for other reasons:
   contains the name it looked for. The harness now writes a real section and matches the loaded context.
 - Twelve mutations of the fix were tried and each one failed a test.
 
+## Switch-on script, checked before the release
+
+`enable_call_safety_net.sh` ended with `asterisk -rx 'dialplan show' | grep -q CALL_FILE` under `pipefail`. `grep -q`
+leaves at the first match and podman then fails on the closed pipe. The same pattern, read-only on the live PBX, failed
+10 of 25 times, so a good install could have been rolled back. The script now reads the whole output first. It also:
+refuses when it cannot read the number of calls (it assumed 0), starts the PBX again on the old dialplan if the new
+container does not start (it exited with the line down), and restores the container name if podman changes it.
+`api/tests/test_enable_call_safety_net.py` runs the script: 5 pass; 4 of the 5 fail on the previous version.
+Rendering the live routes in a temporary folder on the server gave an identical `pjsip.conf`.
+
 ## Not covered
 
 - No real call was placed.

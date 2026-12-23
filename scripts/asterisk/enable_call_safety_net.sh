@@ -18,10 +18,19 @@ PBX=${PBX:-asterisk-pbx-1}
 SPOOL=/var/spool/concierge-voicemail
 compose() { (cd "$REL" && podman compose -f compose.yml -f compose.public.yml --env-file "$SHARED/phone.env" "$@"); }
 ast() { podman exec "$PBX" asterisk -rx "$1"; }
+# Read all the output before matching: `ast ... | grep -q` under pipefail fails at random, because grep leaves
+# early and podman dies on the closed pipe (10 of 25 tries on the live PBX, 2026-12-23).
+shows() { local out; out=$(ast "$1" 2>/dev/null) || return 1; grep -q "$2" <<<"$out"; }
+start_pbx() {                                 # podman can leave the new container named <oldid>_<name>
+  local temp
+  compose up -d --force-recreate --no-deps pbx || return 1
+  temp=$(podman ps -a --format '{{.Names}}' | grep -E "^[0-9a-f]+_$PBX\$" || true)
+  [ -z "$temp" ] || podman rename "$temp" "$PBX"
+}
 
 registered() {                                # up to a minute for the carrier registration
   for _ in $(seq 1 30); do
-    if ast 'pjsip show registrations' 2>/dev/null | grep -q Registered; then return 0; fi
+    if shows 'pjsip show registrations' Registered; then return 0; fi
     sleep 2
   done
   return 1
@@ -32,7 +41,8 @@ if [ "${1:-}" = "--rollback" ]; then
   [ -f "$BK/extensions.conf" ] || { echo "no extensions.conf in $BK"; exit 1; }
   # Write through the inode: the container bind-mounts this file.
   cat "$BK/extensions.conf" > "$GEN/extensions.conf"
-  ast 'dialplan reload' | tail -1
+  # If the PBX did not come up, a reload cannot help: start it again on the old dialplan.
+  ast 'dialplan reload' || start_pbx
   registered || { echo "!! the line is not registered; check the PBX now"; exit 1; }
   echo "Rolled back to the dialplan in $BK."
   exit 0
@@ -42,7 +52,8 @@ echo "== 1. preconditions"
 podman exec trendi-api-1 sh -c "[ \"\$VOICEMAIL_SPOOL_DIR\" = $SPOOL ] && [ -w $SPOOL ]" \
   || { echo "REFUSED: the API does not have $SPOOL yet; run sync-tooling.sh and deploy-api.sh first"; exit 2; }
 registered || { echo "REFUSED: the carrier registration is not Registered"; exit 2; }
-ACTIVE=$(ast 'core show channels count' | grep -oE '^[0-9]+ active call' | grep -oE '^[0-9]+' || echo 0)
+ACTIVE=$(ast 'core show channels count' | sed -nE 's/^([0-9]+) active calls?.*/\1/p')
+[ -n "$ACTIVE" ] || { echo "REFUSED: could not read the number of calls in progress"; exit 2; }
 [ "$ACTIVE" = 0 ] || { echo "REFUSED: $ACTIVE call(s) in progress; try again when the line is quiet"; exit 2; }
 echo "   API ready, line registered, no calls in progress"
 
@@ -55,7 +66,7 @@ echo "   $BK"
 echo "== 3. render"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 HOST=$(grep -oE 'AudioSocket\([^)]*\)' "$GEN/extensions.conf" | sed -E 's/.*,([^:,]+):[0-9]+\)/\1/' | sort -u)
-[ -n "$HOST" ] && [ "$(echo "$HOST" | wc -l)" = 1 ] \
+[ -n "$HOST" ] && [ "$(echo "$HOST" | wc -l)" -eq 1 ] \
   || { echo "REFUSED: could not read one bridge host from the live dialplan"; exit 2; }
 (cd "$REL" && python3 render_routes.py "$SHARED/asterisk-routes.json" "$TMP" "$HOST" "${PUBLIC_IP:-152.42.239.240}" \
   --voicemail-dir "$SPOOL")
@@ -65,8 +76,7 @@ install -m 644 "$REL/sounds/concierge-voicemail-greeting.wav" "$SHARED/voicemail
 
 echo "== 4. install and recreate the PBX once"
 cat "$TMP/extensions.conf" > "$GEN/extensions.conf"
-compose up -d --force-recreate --no-deps pbx 2>&1 | tail -3
-if registered && ast 'dialplan show' | grep -q CALL_FILE \
+if start_pbx && registered && shows 'dialplan show' CALL_FILE \
    && podman exec "$PBX" sh -c "touch $SPOOL/.probe && rm $SPOOL/.probe"; then
   echo
   echo "Applied. The line is registered and the PBX can write call notes."
