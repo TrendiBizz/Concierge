@@ -149,6 +149,10 @@ input,textarea {
   border-radius:8px;
   padding:12px 14px
 }
+input::placeholder,textarea::placeholder {
+  color:inherit;
+  opacity:.72
+}
 input[type=checkbox] {
   width:20px;
   min-height:20px;

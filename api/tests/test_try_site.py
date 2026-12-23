@@ -70,3 +70,21 @@ def test_the_daily_ceiling_and_the_visitor_limit_stop_spend(demo):
     codes = [demo.post(url="acme.test", question="Are you open?").status_code for _ in range(4)]
     assert codes == [200, 200, 503, 429]
     assert len(demo.prompts) == 2
+
+
+def test_form_placeholders_do_not_use_the_low_contrast_browser_grey():
+    """2026-12-23: the default grey measured 3.15:1 on the dark form; the floor is 4.5:1."""
+    import pathlib
+    import re
+    css = (pathlib.Path(__file__).resolve().parents[2] / "website" / "styles.css").read_text()
+    rule = re.search(r"input::placeholder,textarea::placeholder \{([^}]*)\}", css)
+    assert rule and "color:inherit" in rule[1]
+    alpha = float(re.search(r"opacity:([.\d]+)", rule[1])[1])
+
+    def luminance(rgb):
+        parts = [v / 3294.6 if v <= 10.31 else ((v / 255 + .055) / 1.055) ** 2.4 for v in rgb]
+        return .2126 * parts[0] + .7152 * parts[1] + .0722 * parts[2]
+
+    text, field = (242, 247, 255), (20, 41, 75)
+    shown = [alpha * t + (1 - alpha) * f for t, f in zip(text, field)]
+    assert (luminance(shown) + .05) / (luminance(field) + .05) >= 4.5

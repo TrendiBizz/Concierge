@@ -1,0 +1,7 @@
+{
+  "change": "Example text inside website form fields now uses the field's own text colour at 72% strength instead of the browser's default grey.",
+  "customer_effect": "Example text in the contact, demo, setup and tool forms is easier to read on dark backgrounds.",
+  "verification": "api/tests/test_try_site.py checks the contrast is at least 4.5:1. It was 3.15:1.",
+  "offer_decision": "Included. Readability fix, no change to the offer.",
+  "addon_ids": []
+}
