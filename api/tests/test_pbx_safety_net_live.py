@@ -39,12 +39,13 @@ class Pbx:
         self.spool.mkdir()
         shutil.copy(ROOT / "sounds" / "concierge-voicemail-greeting.wav", self.spool)
         shutil.copytree("/etc/asterisk", self.etc)
-        text = (self.etc / "asterisk.conf").read_text()
+        # The packaged file says "[directories](!)", a template Asterisk ignores: it would quietly run /etc/asterisk.
+        text = "[directories]\n"
         for name in ("astetcdir", "astrundir", "astlogdir", "astspooldir", "astdbdir"):
             target = self.etc if name == "astetcdir" else tmp / name
             target.mkdir(exist_ok=True)
-            text = "\n".join(f"{name} => {target}" if line.strip().startswith(name) else line for line in text.splitlines())
-        (self.etc / "asterisk.conf").write_text(text + "\n")
+            text += f"{name} => {target}\n"
+        (self.etc / "asterisk.conf").write_text(text)
         self.server = socket.create_server(("127.0.0.1", 0))
         self.port = self.server.getsockname()[1]
         self.calls = []
@@ -75,7 +76,10 @@ class Pbx:
         self.log = open(self.tmp / "console.log", "w")
         self.proc = subprocess.Popen(["asterisk", "-C", str(self.etc / "asterisk.conf"), "-f", "-vvv"],
                                      stdout=self.log, stderr=subprocess.STDOUT)
-        assert wait(lambda: "business-acme" in self.cli("dialplan show business-acme"), 60), self.console()
+        assert wait(lambda: "fully booted" in self.cli("core waitfullybooted"), 60), self.console()
+        # Match the loaded context: "There is no existence of 'business-acme' context" also has the name in it.
+        shown = self.cli("dialplan show business-acme")
+        assert "[ Context 'business-acme' created by" in shown, (shown, self.console())
 
     def cli(self, command):
         return subprocess.run(["asterisk", "-C", str(self.etc / "asterisk.conf"), "-rx", command],
@@ -85,7 +89,8 @@ class Pbx:
         return (self.tmp / "console.log").read_text()[-6000:]
 
     def call(self):
-        self.cli("channel originate Local/s@caller application Milliwatt")
+        said = self.cli("channel originate Local/s@caller application Milliwatt")
+        assert "No such command" not in said, (said, self.console())
 
     def hang_up(self):
         self.cli("channel request hangup all")
