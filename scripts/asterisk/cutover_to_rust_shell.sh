@@ -78,7 +78,7 @@ CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: applicat
 [ "$CODE" = 401 ] || { echo "REFUSED: internal voice API answered HTTP $CODE (expected 401). 503 = INTERNAL_TOKEN unset in api.env."; exit 2; }
 echo "   internal voice API enabled and rejecting a bad token"
 
-podman exec "$PBX" asterisk -rx 'pjsip show registrations' | grep -q Registered \
+grep -q Registered <<<"$(podman exec "$PBX" asterisk -rx 'pjsip show registrations')" \
   || { echo "REFUSED: the carrier registration is not Registered"; exit 2; }
 echo "   carrier registered"
 

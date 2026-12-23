@@ -51,6 +51,17 @@ Rendering the live routes in a temporary folder on the server gave an identical 
 ## Not covered
 
 - No real call was placed.
-- The PBX part is not on in production until `scripts/asterisk/enable_call_safety_net.sh` is run.
 - A call that never reaches the PBX (carrier fault, line not registered, server down) cannot be saved here.
 - Studio's saved call hours and blocklist still do not affect calls: Concierge answers at every hour.
+
+## Release (2026-12-23, 06:29 to 06:35 UTC, approved by Jo)
+
+- PR #125 merged as e45bd05a; `sync-tooling.sh`, `deploy-api.sh` (exit 0), then `enable_call_safety_net.sh` (exit 0).
+  No call was active when checked before the sync, the API deploy and the PBX restart.
+- After: line Registered; the live dialplan has the call note, `TryExec(AudioSocket(...))` and voicemail steps; the PBX
+  reaches the bridge; the PBX can write a note and the API can remove it; `verify-deploy.sh` exit 0.
+- Undo the PBX part: `enable_call_safety_net.sh --rollback /opt/trendi/backups/call-safety-net-20261223-063338`.
+- Found during the release: podman 4.9.3 rejects `podman logs <name> --since ...`, so `cutover_to_tenant.sh` could never
+  see the bridge become ready. Options now come first. The other `podman ... | grep -q` checks run under `pipefail`
+  (both cutover scripts and `redeploy-api.sh`, where a false miss would skip refreshing the bridge) now read all output.
+- Still to do: one real after-hours call by Jo, checking the number, transcript and alert.

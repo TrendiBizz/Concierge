@@ -1,0 +1,7 @@
+{
+  "change": "Phone cutover and API redeploy scripts read command output in full before matching it, and pass podman logs options in the order podman accepts. Records the live release of call saving.",
+  "customer_effect": "None directly. Prevents a false failure or a stale phone bridge during a deploy.",
+  "verification": "api/tests/test_shell_pipefail_checks.py; the corrected commands were run read-only on the server.",
+  "offer_decision": "Internal.",
+  "addon_ids": []
+}

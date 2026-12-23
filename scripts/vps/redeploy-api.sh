@@ -80,7 +80,7 @@ print('unified social module ready:', sum(1 for v in st.values() if v), 'of 7 pr
 
 # Recreate the Python telephone bridge if installed so it picks up updated api/app and api.env.
 if [ -f "$REL/scripts/asterisk/compose.yml" ] && [ -f /opt/trendi/shared/phone.env ] && \
-   podman ps -a --format '{{.Names}}' | grep -qE '^([0-9a-f]+_)?asterisk-bridge-1$'; then
+   grep -qE '^([0-9a-f]+_)?asterisk-bridge-1$' <<<"$(podman ps -a --format '{{.Names}}')"; then
   echo "==> recreating asterisk-bridge from updated api image and api.env"
   (cd "$REL/scripts/asterisk" && podman compose -f compose.yml --env-file /opt/trendi/shared/phone.env up -d --force-recreate --no-deps bridge)
   TEMP_BRIDGE="$(podman ps -a --format '{{.Names}}' | grep -E '^[0-9a-f]+_asterisk-bridge-1$' | head -1 || true)"
