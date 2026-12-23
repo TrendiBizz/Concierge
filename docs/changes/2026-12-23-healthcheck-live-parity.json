@@ -1,0 +1,7 @@
+{
+  "change": "Brought two health check edits that were running on the server but missing from main back into the repository: a licence expiry check (warns 14 days ahead, fails once expired) and emailing failures only.",
+  "customer_effect": "None directly. Licence expiry is monitored so a lapse is noticed. Routine warnings stay in the health status and are not emailed.",
+  "verification": "scripts/vps/healthcheck.py is byte-identical to the copy on the server. api/tests/test_healthcheck_licences.py and test_healthcheck_notifications.py cover both rules.",
+  "offer_decision": "Internal. No change to the offer.",
+  "addon_ids": []
+}
