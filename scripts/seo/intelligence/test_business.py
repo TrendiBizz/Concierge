@@ -1,4 +1,4 @@
-import unittest,datetime as dt,tempfile
+import unittest,datetime as dt,tempfile,json
 from unittest.mock import patch,Mock
 from pathlib import Path
 import business as b, business_report as report, journey
@@ -48,4 +48,24 @@ class Tests(unittest.TestCase):
             self.assertEqual(journey.discover(client),expected)
     def test_missing_trend(self):
         self.assertEqual(list(report.trend_rows(dict(data=[],keywords=['test']),dt.date.today())),[])
+    def test_price_formats(self):
+        for s,v in [('$0.00099/call','0.00099'),('$0.99/1K calls','0.00099'),('$1.2/1K calls','0.0012'),('$0.9/1K successes','0.0009'),('$0.011/success','0.011')]:
+            self.assertEqual(b.unit_price(s),b.Decimal(v))
+        self.assertIsNone(b.unit_price('$0.99/1K'))
+        self.assertIsNone(b.unit_price('free'))
+    def test_quotes_parse(self):
+        for kind,(provider,cap,price) in b.quotes.items():
+            self.assertIsNotNone(b.unit_price(price),kind)
+    def test_price_gate(self):
+        day=dt.date(2027,1,4)
+        raw=json.dumps({'_treg':dict(charged_micro=990,http_status=200),'result':{'ok':1}})
+        for line,ok in [('price: $0.99/1K calls',True),('price: $0.00099/call',True),('price: $2.00/1K calls',False)]:
+            with tempfile.TemporaryDirectory() as d,patch.object(b,'D',Path(d)),patch.object(b,'watch',return_value='ok'),patch.object(b,'plan',return_value=[('2027-W01','autocomplete','0',{})]),patch.object(b.sp,'check_output',return_value='name: x\n'+line),patch.object(b.sp,'run',return_value=Mock(returncode=0,stdout=raw)) as call:
+                if ok:
+                    b.run(day)
+                    self.assertEqual(call.call_count,1)
+                    self.assertEqual(json.loads((Path(d)/'2027-W01-autocomplete-0.json').read_text())['charge'],990)
+                else:
+                    with self.assertRaises(SystemExit):b.run(day)
+                    call.assert_not_called()
 if __name__=='__main__':unittest.main()

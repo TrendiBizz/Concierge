@@ -81,8 +81,12 @@ class FeedTests(unittest.TestCase):
 
 class BlogTests(unittest.TestCase):
     def test_missing_metadata_falls_back_to_h1(self):
-        site = Path(tempfile.mkdtemp())
-        (site / "news").mkdir()
+        repo = Path(tempfile.mkdtemp())
+        site = repo / "website"
+        (site / "news").mkdir(parents=True)
+        inventory = repo / "tools" / "a2ui" / "pages.json"
+        inventory.parent.mkdir(parents=True)
+        inventory.write_text("[]", encoding="utf-8")
         template = Path("/Users/jo/work-staging/concierge-integration/website/news/php2shell-binance-security-2026.html")
         (site / "news" / template.name).write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
         (site / "sitemap.xml").write_text("<urlset></urlset>", encoding="utf-8")
@@ -97,7 +101,9 @@ class BlogTests(unittest.TestCase):
         page = (site / "news" / "a-heading-from-the-draft.html").read_text(encoding="utf-8")
         self.assertEqual(page.count("<h1>A heading from the draft</h1>"), 1)
         self.assertNotIn("<p># A heading", page)
-        shutil.rmtree(site)
+        self.assertNotIn("en-NZ", page)
+        self.assertIn("news/a-heading-from-the-draft.html", inventory.read_text(encoding="utf-8"))
+        shutil.rmtree(repo)
 
 
 class PosterRunTests(unittest.TestCase):

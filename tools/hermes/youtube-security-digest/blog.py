@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """blog.md draft -> site/news/<slug>.html in a trendi-site checkout, cloned from the existing news page shell.
 Usage: blog.py DRAFT_blog.md SITE_DIR   (writes file + sitemap entry; never commits, pushes or deploys)"""
-import re, sys, html, datetime, os
+import re, sys, html, datetime, json, os
 src, site = sys.argv[1], sys.argv[2]
 from draftmeta import read as read_draft
 meta, md = read_draft(src)
@@ -30,7 +30,7 @@ for blk in md.strip().split("\n\n"):
     else: out.append("<p>" + inline(" ".join(ls)) + "</p>")
 tpl = open(os.path.join(site, "news/php2shell-binance-security-2026.html")).read()
 a = tpl.index("<title>"); b = tpl.index("</script>", tpl.index("ld+json")) + 9
-ld = '{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"%s#article","headline":%s,"description":%s,"url":"%s","mainEntityOfPage":"%s","datePublished":"%s","dateModified":"%s","inLanguage":"en-NZ","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}' % (url, __import__("json").dumps(title), __import__("json").dumps(desc), url, url, date, date)
+ld = '{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"%s#article","headline":%s,"description":%s,"url":"%s","mainEntityOfPage":"%s","datePublished":"%s","dateModified":"%s","inLanguage":"en","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}' % (url, __import__("json").dumps(title), __import__("json").dumps(desc), url, url, date, date)
 T = f"{title} | Trendi"
 headhtml = (f'<title>{e(T)}</title>\n<meta content="{e(desc)}" name="description"/>\n<meta content="light dark" name="color-scheme"/>\n<link href="{url}" rel="canonical"/>\n'
   f'<meta content="article" property="og:type"/>\n<meta content="{date}" property="article:published_time"/>\n<meta content="{e(T)}" property="og:title"/>\n<meta content="{e(desc)}" property="og:description"/>\n<meta content="{url}" property="og:url"/>\n'
@@ -45,4 +45,11 @@ open(os.path.join(site, f"news/{slug}.html"), "w").write(page)
 sm = os.path.join(site, "sitemap.xml"); s = open(sm).read()
 if url not in s:
     s = s.replace("</urlset>", f"  <url><loc>{url}</loc><lastmod>{date}</lastmod></url>\n</urlset>"); open(sm, "w").write(s)
+# The widget inventory must list every page; site_seo.py check and test_a2ui.py enforce it.
+inv = os.path.join(site, "..", "tools", "a2ui", "pages.json")
+if os.path.exists(inv):
+    pages = json.load(open(inv)); rel = f"news/{slug}.html"
+    if rel not in {x["file"] for x in pages}:
+        pages = sorted(pages + [{"file": rel, "added": False}], key=lambda x: x["file"])
+        open(inv, "w").write(json.dumps(pages, indent=2) + "\n")
 print("wrote", f"news/{slug}.html", "| words:", len(re.sub(r"<[^>]+>", " ", main).split()))

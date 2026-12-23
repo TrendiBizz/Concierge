@@ -5,7 +5,7 @@ export TZ=Pacific/Auckland
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"
 R="$HOME/OpenBot/Shared/trendi-seo/review"
 P="$HOME/OpenBot/Shared/trendi-seo/.venv/bin/python"
-HASH="$(cd "$(dirname "$0")" && pwd)/expansion.sha256"
+HASH="$HOME/trendi-wt/seo-review-main/scripts/seo/intelligence/expansion.sha256"
 cd "$HOME/trendi-wt/seo-review-main/scripts/seo/intelligence"
 shasum -a 256 -c "$HASH" >/dev/null || { echo 'Expansion changed. Verify routes and prices.'; exit 1; }
 rc=0

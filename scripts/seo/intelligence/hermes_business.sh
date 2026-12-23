@@ -5,7 +5,7 @@ export TZ=Pacific/Auckland
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"
 R="$HOME/OpenBot/Shared/trendi-seo/review"
 P="$HOME/OpenBot/Shared/trendi-seo/.venv/bin/python"
-HASH="$(cd "$(dirname "$0")" && pwd)/business.sha256"
+HASH="$HOME/trendi-wt/seo-review-main/scripts/seo/intelligence/business.sha256"
 cd "$HOME/trendi-wt/seo-review-main/scripts/seo/intelligence"
 if ! shasum -a 256 -c "$HASH" >/dev/null; then
   echo 'Business programme changed. Verify pricing and code before resuming.'
