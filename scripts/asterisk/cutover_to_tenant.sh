@@ -82,15 +82,15 @@ reload_and_restart_bridge() {
   podman exec asterisk-pbx-1 asterisk -rx 'dialplan reload' | tail -1
   compose up -d --force-recreate --no-deps bridge 2>&1 | tail -3
   for i in $(seq 1 20); do
-    podman logs asterisk-bridge-1 --since 40s 2>&1 | grep -q 'private phone listener ready' && break; sleep 2
+    grep -q 'private phone listener ready' <<<"$(podman logs --since 40s asterisk-bridge-1 2>&1)" && break; sleep 2
   done
 }
 
 verify() {                                    # $1 expected slug
   echo "== verify"
-  podman logs asterisk-bridge-1 --since 90s 2>&1 | grep 'listener ready' | tail -2
+  podman logs --since 90s asterisk-bridge-1 2>&1 | grep 'listener ready' | tail -2
   podman exec asterisk-pbx-1 asterisk -rx 'pjsip show registrations' | grep concierge-reg
-  podman exec asterisk-pbx-1 asterisk -rx 'dialplan show concierge-ingress-1' | grep -m2 "business-$1" || { echo "!! dialplan does not point at $1"; return 1; }
+  grep -m2 "business-$1" <<<"$(podman exec asterisk-pbx-1 asterisk -rx 'dialplan show concierge-ingress-1')" || { echo "!! dialplan does not point at $1"; return 1; }
   echo -n "PBX container uptime: "; podman inspect -f '{{.State.StartedAt}}' asterisk-pbx-1
   echo "OK: line now answers as $1"
 }
@@ -136,7 +136,7 @@ if [ "$AUTH" != "1" ]; then
   exit 2
 fi
 echo "   telephone consent present"
-podman exec asterisk-pbx-1 asterisk -rx 'pjsip show registrations' | grep -q Registered || { echo "REFUSED: Hero registration is not Registered"; exit 2; }
+grep -q Registered <<<"$(podman exec asterisk-pbx-1 asterisk -rx 'pjsip show registrations')" || { echo "REFUSED: Hero registration is not Registered"; exit 2; }
 echo "   Hero registered"
 
 echo "== 2. go-live gate (admin API, expects 200)"
