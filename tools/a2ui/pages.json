@@ -168,11 +168,19 @@
     "added": false
   },
   {
+    "file": "news/1password-1leak-autofill-menu-measured.html",
+    "added": false
+  },
+  {
     "file": "news/1password-breach-root-cause-fake-job-interview.html",
     "added": false
   },
   {
     "file": "news/1password-breach-what-to-do.html",
+    "added": false
+  },
+  {
+    "file": "news/apple-ios-27-3-1-backup-fix.html",
     "added": false
   },
   {
@@ -204,6 +212,10 @@
     "added": false
   },
   {
+    "file": "news/gemini-cli-api-key-pull-request-theft.html",
+    "added": false
+  },
+  {
     "file": "news/hashicorp-signing-keys-and-lock-files.html",
     "added": false
   },
@@ -212,7 +224,19 @@
     "added": false
   },
   {
+    "file": "news/ivanti-itsm-help-desk-mailbox.html",
+    "added": false
+  },
+  {
+    "file": "news/keycloak-identity-brokering-login-bypass.html",
+    "added": false
+  },
+  {
     "file": "news/metlife-8k-group-benefits-portals-exposed.html",
+    "added": false
+  },
+  {
+    "file": "news/mitel-micollab-eight-exploited-flaws.html",
     "added": false
   },
   {

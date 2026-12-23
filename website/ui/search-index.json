@@ -854,6 +854,30 @@
    ]
   },
   {
+   "label": "1Password autofill: a menu that can be measured",
+   "href": "/news/1password-1leak-autofill-menu-measured",
+   "group": "News",
+   "keywords": [
+    "1password",
+    "autofill",
+    "card",
+    "cards",
+    "change",
+    "could",
+    "digits",
+    "emails",
+    "fixed",
+    "guess",
+    "measuring",
+    "menu",
+    "names",
+    "need",
+    "page",
+    "saved",
+    "setting"
+   ]
+  },
+  {
    "label": "1Password: how a fake interview reached production",
    "href": "/news/1password-breach-root-cause-fake-job-interview",
    "group": "News",
@@ -1990,6 +2014,126 @@
     "tried",
     "weak",
     "work",
+    "your"
+   ]
+  },
+  {
+   "label": "Unmerged pull request published Gemini CLI API key",
+   "href": "/news/gemini-cli-api-key-pull-request-theft",
+   "group": "News",
+   "keywords": [
+    "after",
+    "artifact",
+    "build",
+    "closed",
+    "gemini",
+    "landed",
+    "loaded",
+    "opened",
+    "project",
+    "public",
+    "pull",
+    "request",
+    "seconds",
+    "secrets",
+    "still",
+    "test",
+    "with"
+   ]
+  },
+  {
+   "label": "Keycloak brokering flaw logs attackers in as admins",
+   "href": "/news/keycloak-identity-brokering-login-bypass",
+   "group": "News",
+   "keywords": [
+    "account",
+    "administrators",
+    "another",
+    "anyone",
+    "brokered",
+    "code",
+    "critical",
+    "factor",
+    "flaw",
+    "included",
+    "keycloak",
+    "lets",
+    "multi",
+    "needed",
+    "password",
+    "sign",
+    "user",
+    "with"
+   ]
+  },
+  {
+   "label": "Mitel MiCollab: eight exploited flaws, patch again",
+   "href": "/news/mitel-micollab-eight-exploited-flaws",
+   "group": "News",
+   "keywords": [
+    "again",
+    "being",
+    "eight",
+    "exploited",
+    "fixed",
+    "flaws",
+    "folder",
+    "found",
+    "micollab",
+    "mitel",
+    "mivb",
+    "patch",
+    "says",
+    "shells",
+    "slides"
+   ]
+  },
+  {
+   "label": "Apple fixes a backup flaw in iOS 27.3.1",
+   "href": "/news/apple-ios-27-3-1-backup-fix",
+   "group": "News",
+   "keywords": [
+    "actually",
+    "apple",
+    "backup",
+    "check",
+    "confirm",
+    "flaw",
+    "installed",
+    "ipads",
+    "iphones",
+    "possible",
+    "qualify",
+    "reports",
+    "targeted",
+    "update",
+    "version",
+    "which",
+    "work"
+   ]
+  },
+  {
+   "label": "Ivanti ITSM: check the help desk mailbox",
+   "href": "/news/ivanti-itsm-help-desk-mailbox",
+   "group": "News",
+   "keywords": [
+    "business",
+    "cloud",
+    "connections",
+    "credentials",
+    "customer",
+    "email",
+    "environments",
+    "identity",
+    "itsm",
+    "ivanti",
+    "reports",
+    "review",
+    "shared",
+    "some",
+    "stolen",
+    "used",
+    "with",
     "your"
    ]
   }
