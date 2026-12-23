@@ -65,7 +65,7 @@ def test_every_tool_endpoint_passes_when_served_correctly():
 def test_endpoints_cover_every_tool_the_pages_call():
     called = {p for p in (ROOT / "scripts" / "verify" / "check_page_api_contract.py").read_text().split() if False}
     names = {e["name"] for e in tool_endpoints.ENDPOINTS}
-    assert names == {"/api/robots", "/api/site-check", "/api/security-check"}
+    assert names == {"/api/robots", "/api/site-check", "/api/security-check", "/api/try-concierge"}
     spec = importlib.util.spec_from_file_location("c", ROOT / "scripts" / "verify" / "check_page_api_contract.py")
     contract = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contract)

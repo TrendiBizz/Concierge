@@ -1,0 +1,7 @@
+{
+  "change": "Added /try-concierge and POST /api/try-concierge. A visitor enters a public website and one question and gets an answer from up to four pages. Analytics now skips automated browsers and browsers marked internal.",
+  "customer_effect": "Visitors can test Concierge on their own website before starting a trial.",
+  "verification": "api/tests/test_try_site.py covers address safety, same-site reading, limits and failures. Browser checks at desktop and 390px.",
+  "offer_decision": "Included. Pre-sale demonstration, no new service. Limits are 10 questions an hour per visitor and 300 answers a day in total.",
+  "addon_ids": []
+}

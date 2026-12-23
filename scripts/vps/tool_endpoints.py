@@ -42,6 +42,9 @@ ENDPOINTS = [
      "content_type": "application/json", "json": {"ok": True, "endpoint": "/api/site-check"}},
     {"name": "/api/security-check", "method": "GET", "path": "/api/security-check", "status": 200,
      "content_type": "application/json", "json": {"ok": True, "endpoint": "/api/security-check"}},
+    # GET only: a POST spends a model call, so it is not probed on a schedule.
+    {"name": "/api/try-concierge", "method": "GET", "path": "/api/try-concierge", "status": 200,
+     "content_type": "application/json", "json": {"ok": True, "endpoint": "/api/try-concierge"}},
 ]
 
 # Real checks of the engines themselves (one outbound fetch run each; rate limited, so used sparingly).

@@ -58,7 +58,7 @@
     # step with the fetch('/api/...') calls in website/ (every called path needs a route here and in the API).
     @tools {
         host trendibizz.com
-        path /api/robots /api/site-check /api/security-check
+        path /api/robots /api/site-check /api/security-check /api/try-concierge
     }
     handle @tools {
         reverse_proxy api:8000 {

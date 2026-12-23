@@ -24,7 +24,7 @@ from starlette.responses import RedirectResponse
 
 from .. import (
     a2ui, channel_authorization, chat as chat_engine, cloudflare_auth, convo, db, llm,
-    robots_fetch, site_enquiry, site_tools, tenants,
+    robots_fetch, site_enquiry, site_tools, tenants, try_site,
 )
 from ..security import html_with_script_nonce
 
@@ -798,7 +798,7 @@ async def _run_tool(request: Request, limiter, runner):
     except ValueError:
         return JSONResponse({"error": "bad_json", "message": "POST JSON { url }."}, status_code=400, headers=_TOOL_HEADERS)
     try:
-        return JSONResponse(await runner(body.get("url")), headers=_TOOL_HEADERS)
+        return JSONResponse(await runner(body), headers=_TOOL_HEADERS)
     except site_tools.ToolError as error:
         return JSONResponse({"error": error.code, "message": error.message, **error.extra}, status_code=error.status, headers=_TOOL_HEADERS)
 
@@ -817,7 +817,7 @@ async def site_tools_options():
 @router.post("/api/site-check", include_in_schema=False)
 async def site_check_run(request: Request):
     return await _run_tool(request, site_tools.site_limiter,
-                           lambda url: site_tools.site_check(url, site_tools.pagespeed_key()))
+                           lambda body: site_tools.site_check(body.get("url"), site_tools.pagespeed_key()))
 
 
 @router.get("/api/security-check", include_in_schema=False)
@@ -828,4 +828,17 @@ async def security_check_info():
 
 @router.post("/api/security-check", include_in_schema=False)
 async def security_check_run(request: Request):
-    return await _run_tool(request, site_tools.security_limiter, site_tools.security_check)
+    return await _run_tool(request, site_tools.security_limiter,
+                           lambda body: site_tools.security_check(body.get("url")))
+
+
+@router.get("/api/try-concierge", include_in_schema=False)
+async def try_concierge_info():
+    return JSONResponse({"ok": True, "endpoint": "/api/try-concierge", "method": "POST",
+                         "body": {"url": "https://example.com", "question": "Are you open on Saturday?"}}, headers=_TOOL_HEADERS)
+
+
+@router.post("/api/try-concierge", include_in_schema=False)
+async def try_concierge(request: Request):
+    return await _run_tool(request, try_site.visitor_limiter,
+                           lambda body: try_site.answer(body.get("url"), body.get("question")))
