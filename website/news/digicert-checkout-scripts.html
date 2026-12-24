@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>DigiCert card skimmer: who can change checkout? | Trendi</title>
+<meta content="Sansec traced a card skimmer on DigiCert’s shopping cart to a translation service. Check which supplier scripts run at checkout and who can switch them off." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/digicert-checkout-scripts" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-25" property="article:published_time"/>
+<meta content="DigiCert card skimmer: who can change checkout? | Trendi" property="og:title"/>
+<meta content="Sansec traced a card skimmer on DigiCert’s shopping cart to a translation service. Check which supplier scripts run at checkout and who can switch them off." property="og:description"/>
+<meta content="https://trendibizz.com/news/digicert-checkout-scripts" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="DigiCert card skimmer: who can change checkout? | Trendi" name="twitter:title"/>
+<meta content="Sansec traced a card skimmer on DigiCert’s shopping cart to a translation service. Check which supplier scripts run at checkout and who can switch them off." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/digicert-checkout-scripts#article","headline":"DigiCert card skimmer: who can change checkout?","description":"Sansec traced a card skimmer on DigiCert\u2019s shopping cart to a translation service. Check which supplier scripts run at checkout and who can switch them off.","url":"https://trendibizz.com/news/digicert-checkout-scripts","mainEntityOfPage":"https://trendibizz.com/news/digicert-checkout-scripts","datePublished":"2026-12-25","dateModified":"2026-12-25","inLanguage":"en","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>DigiCert card skimmer: who can change checkout?</h1><p class="byline">By Trendi · Published <time datetime="2026-12-25">25 December 2026</time></p>
+<div class="answer"><p>Sansec traced a card skimmer on DigiCert’s shopping cart to a translation service, a reason to check which suppliers can change what runs on your payment page.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened-at-digicert">What happened at DigiCert</a><a href="#who-should-take-a-look">Who should take a look</a><a href="#give-each-script-an-owner">Give each script an owner</a><a href="#what-the-finding-does-not-tell-us">What the finding does not tell us</a><a href="#trendi-s-view">Trendi’s view</a><a href="#sources">Sources</a></nav>
+<p>Ask who supplies your online checkout and you’ll probably get the name of a payment provider. Ask who translates the delivery instructions and you might get a different name. Both belong in the same conversation if their code runs on the page where customers pay.</p>
+<h2 id="what-happened-at-digicert">What happened at DigiCert</h2>
+<p>Sansec researchers found a card skimmer on DigiCert’s shopping cart. A skimmer is code designed to copy payment details as a customer enters them. Sansec traced the code to OneLink, a service that translates websites. It attributed the attack to a group it calls QuickFetch. <a class="cite-ref" href="#source-1">[1]</a></p>
+<p>Sansec describes how the group adds code to an existing file and leaves the rest intact. In some cases, the attackers altered a file for just one customer of a supplier. That makes a familiar filename a poor way to judge whether the contents are still what you approved. <a class="cite-ref" href="#source-1">[1]</a></p>
+<h2 id="who-should-take-a-look">Who should take a look</h2>
+<p>If your business takes card payments online, ask whoever looks after your website to walk you through a purchase. Start at the basket and stop where the customer would enter card details. Who supplies that page? Which other companies supply code that runs there?</p>
+<p>Pay particular attention if you use different providers for the shop and the payment page. Your web team may be able to show you everything on the shop but need the payment provider to explain what happens after the customer leaves it. Write down where that handover happens.</p>
+<h2 id="give-each-script-an-owner">Give each script an owner</h2>
+<p>Ask for a list of the scripts that actually load during a test purchase. Compare it with the list of services you pay for. For each script, record what it does on that page, who can change it and who in your business can authorise switching it off.</p>
+<p>Take translation as an example. If customers choose a language on the product page, do they still need the translation service when they reach payment? They might. Try the journey in a second language on a test site. Check whether customers can still read the delivery terms, correct an error and understand the final amount without that script.</p>
+<p>If the script serves no purpose there, ask your developer to test removing it from checkout alone. If it needs to stay, ask how the team would spot an unexpected change to the file itself. A record that the web address stayed the same would miss the kind of edit Sansec describes. <a class="cite-ref" href="#source-1">[1]</a></p>
+<h2 id="what-the-finding-does-not-tell-us">What the finding does not tell us</h2>
+<p>Sansec’s discovery does not tell you whether a particular customer’s card details were copied. Nor does it establish that every site using the translation service received the altered code. If your business paid DigiCert by card, check the statement against your receipts and raise any unfamiliar charge with the card issuer. An unfamiliar charge alone cannot tell you where the details came from.</p>
+<h2 id="trendi-s-view">Trendi’s view</h2>
+<p>We’d finish the review with a handover test. Suppose a supplier warns you tonight that a file has changed unexpectedly. Give the person covering the shop the list you just made. Can they find the affected page, reach someone who can pause the script and explain how to check that customers can still pay?</p>
+<p>If the answer depends on someone remembering how the shop was built, put those details beside the script’s name while the team is together.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Sansec Forensics Team, QuickFetch supply chain attacks hit DigiCert and Barnes &amp; Noble. <a href="https://sansec.io/research/quickfetch-supply-chain-attacks" rel="noopener">https://sansec.io/research/quickfetch-supply-chain-attacks</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
