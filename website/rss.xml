@@ -6,7 +6,15 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>NHG Health: how far back do your CRM logs go?</title>
+      <link>https://trendibizz.com/news/nhg-health-crm-survey-access-logs</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/nhg-health-crm-survey-access-logs</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>NHG Health found signs of unauthorised CRM access in older logs. Here is how to check what your survey provider can read and what evidence you could retrieve.</description>
+    </item>
     <item>
       <title>DigiCert card skimmer: who can change checkout?</title>
       <link>https://trendibizz.com/news/digicert-checkout-scripts</link>
