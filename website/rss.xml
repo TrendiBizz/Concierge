@@ -6,7 +6,15 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Did your sign-in checks survive the email move?</title>
+      <link>https://trendibizz.com/news/check-mfa-after-email-migration</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/check-mfa-after-email-migration</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>After an email move, check which accounts still require a second sign-in factor. A Rocket Mortgage consent order shows why testing one inbox is not enough.</description>
+    </item>
     <item>
       <title>NHG Health: how far back do your CRM logs go?</title>
       <link>https://trendibizz.com/news/nhg-health-crm-survey-access-logs</link>
