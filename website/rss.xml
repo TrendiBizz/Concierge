@@ -6,7 +6,15 @@
     <description>News, research, guides and tools from Trendi on Concierge, SEO and AI visibility, and penetration testing. This feed lists public pages; it is not a ranking or mention mechanism.</description>
     <language>en</language>
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Can the internet reach your PaperCut server?</title>
+      <link>https://trendibizz.com/news/papercut-print-server-internet-access</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/papercut-print-server-internet-access</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>PaperCut reports attacks on internet-facing NG and MF servers. Ask IT to check public access, look for signs of compromise and confirm the installed version.</description>
+    </item>
     <item>
       <title>Who do you call when the internet goes down?</title>
       <link>https://trendibizz.com/news/outage-support-call-check</link>
