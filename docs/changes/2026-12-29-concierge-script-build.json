@@ -1,0 +1,7 @@
+{
+  "change": "Serve generated JavaScript with Terser local identifier mangling and comment removal for chat, reviews and owner notifications. Check reproducibility and inspect generated files with BLA.",
+  "customer_effect": "The same three URLs serve smaller scripts after deployment. No embed changes are required.",
+  "verification": "11 API and source checks, 4 JavaScript tests, 37 BLA file inspections and a stale-build mutation check passed locally.",
+  "offer_decision": "Internal packaging change. Existing functionality and offers are unchanged.",
+  "addon_ids": []
+}

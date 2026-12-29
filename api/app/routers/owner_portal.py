@@ -84,7 +84,7 @@ class PushEndpoint(BaseModel):
 async def owner_service_worker():
     """The owner page's alert worker. Served under /owner/ (the only prefix the public proxy forwards)
     and allowed to control /owner-ui, which a worker at this path could not otherwise do."""
-    return FileResponse(_main().STATIC_DIR / "owner-sw.js", media_type="application/javascript",
+    return FileResponse(_main().STATIC_DIR / "owner-sw.min.js", media_type="application/javascript",
                         headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff",
                                  "Service-Worker-Allowed": "/owner-ui"})
 

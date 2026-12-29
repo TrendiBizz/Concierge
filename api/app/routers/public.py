@@ -69,7 +69,7 @@ async def service_status():
 @router.get("/widget.js")
 async def widget_js():
     return FileResponse(
-        _main().STATIC_DIR / "widget.js",
+        _main().STATIC_DIR / "widget.min.js",
         media_type="application/javascript",
         headers={"Cache-Control": "public, max-age=300"},
     )
@@ -78,7 +78,7 @@ async def widget_js():
 @router.get("/reviews-widget.js")
 async def reviews_widget_js():
     return FileResponse(
-        _main().STATIC_DIR / "reviews-widget.js",
+        _main().STATIC_DIR / "reviews-widget.min.js",
         media_type="application/javascript",
         headers={"Cache-Control": "public, max-age=300"},
     )

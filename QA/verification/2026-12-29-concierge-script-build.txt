@@ -1,0 +1,22 @@
+Concierge public JavaScript packaging | 2026-12-29 | local main
+
+The initial BLA audit left the API serving readable files. The three public
+first-party script routes now return committed .min.js builds. Terser changes
+local names and removes comments. BLA inspects each generated file. BLA's
+lightest full transform added 24 decoy functions per script in a local trial,
+so it is excluded from the shipped builds. Public properties remain readable.
+This does not secure secrets or prevent reverse engineering.
+
+In scripts/security/bla run npm ci --ignore-scripts --include=dev and then
+npm run build after changing any of the three source scripts. Commit the
+outputs with their sources. Run npm test and npm run check before release.
+
+Local proof
+4 Node tests passed including mocked config fetching, reviews and owner push.
+11 Python tests passed across test_public_script_builds, test_owner_push_routes,
+test_widget_csp_safe and test_widget_nudge. Local HTTP response bytes matched
+the generated files. BLA checked 8 API and 29 website files.
+In an isolated copy, adding a statement to the widget source failed the stale
+check. Rebuilding passed and preserved every original non-generated file.
+No production deployment or live customer traffic. Full browser voice and
+chat sessions were outside the local smoke tests.
