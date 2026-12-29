@@ -2177,6 +2177,128 @@
     "verify",
     "what"
    ]
+  },
+  {
+   "label": "DigiCert card skimmer: who can change checkout?",
+   "href": "/news/digicert-checkout-scripts",
+   "group": "News",
+   "keywords": [
+    "card",
+    "cart",
+    "check",
+    "checkout",
+    "digicert",
+    "sansec",
+    "scripts",
+    "service",
+    "shopping",
+    "skimmer",
+    "supplier",
+    "switch",
+    "them",
+    "traced",
+    "translation",
+    "which"
+   ]
+  },
+  {
+   "label": "NHG Health: how far back do your CRM logs go?",
+   "href": "/news/nhg-health-crm-survey-access-logs",
+   "group": "News",
+   "keywords": [
+    "access",
+    "check",
+    "could",
+    "evidence",
+    "found",
+    "health",
+    "here",
+    "logs",
+    "older",
+    "provider",
+    "read",
+    "retrieve",
+    "signs",
+    "survey",
+    "unauthorised",
+    "what",
+    "your"
+   ]
+  },
+  {
+   "label": "Did your sign-in checks survive the email move?",
+   "href": "/news/check-mfa-after-email-migration",
+   "group": "News",
+   "keywords": [
+    "accounts",
+    "after",
+    "check",
+    "consent",
+    "email",
+    "enough",
+    "factor",
+    "inbox",
+    "mortgage",
+    "move",
+    "order",
+    "require",
+    "rocket",
+    "second",
+    "shows",
+    "sign",
+    "still",
+    "testing",
+    "which"
+   ]
+  },
+  {
+   "label": "Who do you call when the internet goes down?",
+   "href": "/news/outage-support-call-check",
+   "group": "News",
+   "keywords": [
+    "both",
+    "caller",
+    "data",
+    "does",
+    "fail",
+    "internet",
+    "mobile",
+    "office",
+    "outage",
+    "prove",
+    "provider",
+    "reach",
+    "real",
+    "support",
+    "team",
+    "test",
+    "trusted",
+    "works",
+    "would",
+    "your"
+   ]
+  },
+  {
+   "label": "Can the internet reach your PaperCut server?",
+   "href": "/news/papercut-print-server-internet-access",
+   "group": "News",
+   "keywords": [
+    "access",
+    "attacks",
+    "check",
+    "compromise",
+    "confirm",
+    "facing",
+    "installed",
+    "internet",
+    "look",
+    "papercut",
+    "public",
+    "reports",
+    "servers",
+    "signs",
+    "version"
+   ]
   }
  ]
 }

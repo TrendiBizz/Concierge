@@ -196,11 +196,19 @@
     "added": false
   },
   {
+    "file": "news/check-mfa-after-email-migration.html",
+    "added": false
+  },
+  {
     "file": "news/chrome-p256-ca-deadline-2026-12-12.html",
     "added": false
   },
   {
     "file": "news/chu-de-bordeaux-breach.html",
+    "added": false
+  },
+  {
+    "file": "news/digicert-checkout-scripts.html",
     "added": false
   },
   {
@@ -248,7 +256,19 @@
     "added": false
   },
   {
+    "file": "news/nhg-health-crm-survey-access-logs.html",
+    "added": false
+  },
+  {
     "file": "news/oracle24shell-oracle-xml-db-flaw.html",
+    "added": false
+  },
+  {
+    "file": "news/outage-support-call-check.html",
+    "added": false
+  },
+  {
+    "file": "news/papercut-print-server-internet-access.html",
     "added": false
   },
   {
