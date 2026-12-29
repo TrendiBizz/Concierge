@@ -8,6 +8,14 @@
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>Mistral Vibe breach: is your API key still live?</title>
+      <link>https://trendibizz.com/news/mistral-vibe-sandbox-api-keys</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/mistral-vibe-sandbox-api-keys</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>Mistral reported unauthorised access to some Vibe sandboxes. Learn which credentials to check, where to revoke them and what to save before logs expire.</description>
+    </item>
+    <item>
       <title>Citrix cloud incident: which keys need changing?</title>
       <link>https://trendibizz.com/news/citrix-cloud-credential-checks</link>
       <guid isPermaLink="true">https://trendibizz.com/news/citrix-cloud-credential-checks</guid>
