@@ -1,0 +1,14 @@
+{
+  "name": "concierge-release-audit",
+  "private": true,
+  "engines": {
+    "node": "^22.23.4 || >=24.0.0"
+  },
+  "devDependencies": {
+    "bla-agents": "3.15.0"
+  },
+  "scripts": {
+    "check": "node scan.mjs",
+    "test": "node --test check.test.mjs"
+  }
+}

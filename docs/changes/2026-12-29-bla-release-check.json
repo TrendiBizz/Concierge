@@ -1,0 +1,7 @@
+{
+  "change": "Added BLA 3.15.0 read-only source map inspection for api/static and website to the security workflow on pushes and pull requests.",
+  "customer_effect": "No changes to served assets or application behaviour. The workflow flags embedded source text, unresolved source map references and incomplete scans.",
+  "verification": "Clean npm install with lifecycle scripts disabled. Fixture test and mutation check passed. BLA inspected 5 API assets and 29 website assets with no findings.",
+  "offer_decision": "Internal release engineering. No offer change.",
+  "addon_ids": []
+}

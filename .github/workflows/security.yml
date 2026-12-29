@@ -25,3 +25,20 @@ jobs:
           echo "${GITLEAKS_SHA256}  gl.tgz" | sha256sum -c -
           mkdir gl && tar -xzf gl.tgz -C gl gitleaks
           ./gl/gitleaks detect --source . --redact --verbose --exit-code 1
+
+  bla-release-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: scripts/security/bla
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --include=dev
+      - run: npm test
+      - run: npm run check

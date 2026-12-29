@@ -1,0 +1,20 @@
+Concierge BLA release inspection | 2026-12-29 | local main
+
+The existing security workflow scanned for secrets but lacked a source map
+check for public assets. A separate job runs bla-agents 3.15.0 on api/static
+and website. It rejects partial or empty reports, limitations and findings.
+Scope covers BLA-supported map, JavaScript, TypeScript and CSS files.
+Inline HTML scripts and server-side Python are outside this check.
+No asset rewriting, deployment or agent registration.
+
+Reproduce from scripts/security/bla with Node 24
+  npm ci --ignore-scripts --include=dev
+  npm test
+  npm run check
+
+Local results on Node 24.24.0
+  Clean scan passed for 5 API assets and 29 website assets.
+  Empty directory, embedded source and unresolved reference were rejected.
+  The fixture's original JS and source map remained byte-identical.
+  Removing the findings check in a temporary copy caused the test to fail.
+  Hosted workflow execution remains unverified until push.
