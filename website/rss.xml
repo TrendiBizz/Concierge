@@ -8,6 +8,14 @@
     <atom:link href="https://trendibizz.com/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>BunkerBuster: questions for your Linux host</title>
+      <link>https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check</link>
+      <guid isPermaLink="true">https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+      <category>News</category>
+      <description>A Linux firewall flaw could expose private services over IPv6. Ask your host which services were reachable and how they verified the fix.</description>
+    </item>
+    <item>
       <title>GLPI help desks: what to ask after the update</title>
       <link>https://trendibizz.com/news/glpi-genericobject-help-desk-check</link>
       <guid isPermaLink="true">https://trendibizz.com/news/glpi-genericobject-help-desk-check</guid>
