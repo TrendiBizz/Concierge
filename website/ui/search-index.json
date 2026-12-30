@@ -1025,6 +1025,32 @@
    ]
   },
   {
+   "label": "Did your sign-in checks survive the email move?",
+   "href": "/news/check-mfa-after-email-migration",
+   "group": "News",
+   "keywords": [
+    "accounts",
+    "after",
+    "check",
+    "consent",
+    "email",
+    "enough",
+    "factor",
+    "inbox",
+    "mortgage",
+    "move",
+    "order",
+    "require",
+    "rocket",
+    "second",
+    "shows",
+    "sign",
+    "still",
+    "testing",
+    "which"
+   ]
+  },
+  {
    "label": "Chrome Sets a 2027 Deadline for P-256 CA Keys",
    "href": "/news/chrome-p256-ca-deadline-2026-12-12",
    "group": "News",
@@ -1065,6 +1091,53 @@
     "says",
     "viewed",
     "what"
+   ]
+  },
+  {
+   "label": "Citrix cloud incident: which keys need changing?",
+   "href": "/news/citrix-cloud-credential-checks",
+   "group": "News",
+   "keywords": [
+    "certificates",
+    "change",
+    "citrix",
+    "cloud",
+    "customers",
+    "endpoint",
+    "even",
+    "from",
+    "keys",
+    "management",
+    "notice",
+    "passwords",
+    "rebuilt",
+    "service",
+    "should",
+    "which",
+    "without"
+   ]
+  },
+  {
+   "label": "DigiCert card skimmer: who can change checkout?",
+   "href": "/news/digicert-checkout-scripts",
+   "group": "News",
+   "keywords": [
+    "card",
+    "cart",
+    "check",
+    "checkout",
+    "digicert",
+    "sansec",
+    "scripts",
+    "service",
+    "shopping",
+    "skimmer",
+    "supplier",
+    "switch",
+    "them",
+    "traced",
+    "translation",
+    "which"
    ]
   },
   {
@@ -1139,6 +1212,30 @@
     "still",
     "test",
     "with"
+   ]
+  },
+  {
+   "label": "GLPI help desks: what to ask after the update",
+   "href": "/news/glpi-genericobject-help-desk-check",
+   "group": "News",
+   "keywords": [
+    "attacks",
+    "before",
+    "cisa",
+    "evidence",
+    "genericobject",
+    "glpi",
+    "involving",
+    "plugin",
+    "provider",
+    "reports",
+    "reviewed",
+    "they",
+    "update",
+    "version",
+    "what",
+    "which",
+    "your"
    ]
   },
   {
@@ -1240,6 +1337,32 @@
    ]
   },
   {
+   "label": "Mistral Vibe breach: is your API key still live?",
+   "href": "/news/mistral-vibe-sandbox-api-keys",
+   "group": "News",
+   "keywords": [
+    "access",
+    "before",
+    "check",
+    "credentials",
+    "expire",
+    "learn",
+    "logs",
+    "mistral",
+    "reported",
+    "revoke",
+    "sandboxes",
+    "save",
+    "some",
+    "them",
+    "unauthorised",
+    "vibe",
+    "what",
+    "where",
+    "which"
+   ]
+  },
+  {
    "label": "Mitel MiCollab: eight exploited flaws, patch again",
    "href": "/news/mitel-micollab-eight-exploited-flaws",
    "group": "News",
@@ -1306,6 +1429,30 @@
    ]
   },
   {
+   "label": "NHG Health: how far back do your CRM logs go?",
+   "href": "/news/nhg-health-crm-survey-access-logs",
+   "group": "News",
+   "keywords": [
+    "access",
+    "check",
+    "could",
+    "evidence",
+    "found",
+    "health",
+    "here",
+    "logs",
+    "older",
+    "provider",
+    "read",
+    "retrieve",
+    "signs",
+    "survey",
+    "unauthorised",
+    "what",
+    "your"
+   ]
+  },
+  {
    "label": "Oracle24Shell: a 24-year-old flaw in XML DB",
    "href": "/news/oracle24shell-oracle-xml-db-flaw",
    "group": "News",
@@ -1324,6 +1471,55 @@
     "runs",
     "that",
     "year"
+   ]
+  },
+  {
+   "label": "Who do you call when the internet goes down?",
+   "href": "/news/outage-support-call-check",
+   "group": "News",
+   "keywords": [
+    "both",
+    "caller",
+    "data",
+    "does",
+    "fail",
+    "internet",
+    "mobile",
+    "office",
+    "outage",
+    "prove",
+    "provider",
+    "reach",
+    "real",
+    "support",
+    "team",
+    "test",
+    "trusted",
+    "works",
+    "would",
+    "your"
+   ]
+  },
+  {
+   "label": "Can the internet reach your PaperCut server?",
+   "href": "/news/papercut-print-server-internet-access",
+   "group": "News",
+   "keywords": [
+    "access",
+    "attacks",
+    "check",
+    "compromise",
+    "confirm",
+    "facing",
+    "installed",
+    "internet",
+    "look",
+    "papercut",
+    "public",
+    "reports",
+    "servers",
+    "signs",
+    "version"
    ]
   },
   {
@@ -1462,6 +1658,28 @@
     "trend",
     "usernames",
     "were",
+    "what"
+   ]
+  },
+  {
+   "label": "W3C breach: check payment changes by phone",
+   "href": "/news/w3c-validator-breach-payment-requests",
+   "group": "News",
+   "keywords": [
+    "attacker",
+    "bank",
+    "banking",
+    "change",
+    "check",
+    "checker",
+    "details",
+    "html",
+    "learn",
+    "mail",
+    "searched",
+    "service",
+    "terms",
+    "verify",
     "what"
    ]
   },
@@ -2153,224 +2371,6 @@
     "tried",
     "weak",
     "work",
-    "your"
-   ]
-  },
-  {
-   "label": "W3C breach: check payment changes by phone",
-   "href": "/news/w3c-validator-breach-payment-requests",
-   "group": "News",
-   "keywords": [
-    "attacker",
-    "bank",
-    "banking",
-    "change",
-    "check",
-    "checker",
-    "details",
-    "html",
-    "learn",
-    "mail",
-    "searched",
-    "service",
-    "terms",
-    "verify",
-    "what"
-   ]
-  },
-  {
-   "label": "DigiCert card skimmer: who can change checkout?",
-   "href": "/news/digicert-checkout-scripts",
-   "group": "News",
-   "keywords": [
-    "card",
-    "cart",
-    "check",
-    "checkout",
-    "digicert",
-    "sansec",
-    "scripts",
-    "service",
-    "shopping",
-    "skimmer",
-    "supplier",
-    "switch",
-    "them",
-    "traced",
-    "translation",
-    "which"
-   ]
-  },
-  {
-   "label": "NHG Health: how far back do your CRM logs go?",
-   "href": "/news/nhg-health-crm-survey-access-logs",
-   "group": "News",
-   "keywords": [
-    "access",
-    "check",
-    "could",
-    "evidence",
-    "found",
-    "health",
-    "here",
-    "logs",
-    "older",
-    "provider",
-    "read",
-    "retrieve",
-    "signs",
-    "survey",
-    "unauthorised",
-    "what",
-    "your"
-   ]
-  },
-  {
-   "label": "Did your sign-in checks survive the email move?",
-   "href": "/news/check-mfa-after-email-migration",
-   "group": "News",
-   "keywords": [
-    "accounts",
-    "after",
-    "check",
-    "consent",
-    "email",
-    "enough",
-    "factor",
-    "inbox",
-    "mortgage",
-    "move",
-    "order",
-    "require",
-    "rocket",
-    "second",
-    "shows",
-    "sign",
-    "still",
-    "testing",
-    "which"
-   ]
-  },
-  {
-   "label": "Who do you call when the internet goes down?",
-   "href": "/news/outage-support-call-check",
-   "group": "News",
-   "keywords": [
-    "both",
-    "caller",
-    "data",
-    "does",
-    "fail",
-    "internet",
-    "mobile",
-    "office",
-    "outage",
-    "prove",
-    "provider",
-    "reach",
-    "real",
-    "support",
-    "team",
-    "test",
-    "trusted",
-    "works",
-    "would",
-    "your"
-   ]
-  },
-  {
-   "label": "Can the internet reach your PaperCut server?",
-   "href": "/news/papercut-print-server-internet-access",
-   "group": "News",
-   "keywords": [
-    "access",
-    "attacks",
-    "check",
-    "compromise",
-    "confirm",
-    "facing",
-    "installed",
-    "internet",
-    "look",
-    "papercut",
-    "public",
-    "reports",
-    "servers",
-    "signs",
-    "version"
-   ]
-  },
-  {
-   "label": "Citrix cloud incident: which keys need changing?",
-   "href": "/news/citrix-cloud-credential-checks",
-   "group": "News",
-   "keywords": [
-    "certificates",
-    "change",
-    "citrix",
-    "cloud",
-    "customers",
-    "endpoint",
-    "even",
-    "from",
-    "keys",
-    "management",
-    "notice",
-    "passwords",
-    "rebuilt",
-    "service",
-    "should",
-    "which",
-    "without"
-   ]
-  },
-  {
-   "label": "Mistral Vibe breach: is your API key still live?",
-   "href": "/news/mistral-vibe-sandbox-api-keys",
-   "group": "News",
-   "keywords": [
-    "access",
-    "before",
-    "check",
-    "credentials",
-    "expire",
-    "learn",
-    "logs",
-    "mistral",
-    "reported",
-    "revoke",
-    "sandboxes",
-    "save",
-    "some",
-    "them",
-    "unauthorised",
-    "vibe",
-    "what",
-    "where",
-    "which"
-   ]
-  },
-  {
-   "label": "GLPI help desks: what to ask after the update",
-   "href": "/news/glpi-genericobject-help-desk-check",
-   "group": "News",
-   "keywords": [
-    "attacks",
-    "before",
-    "cisa",
-    "evidence",
-    "genericobject",
-    "glpi",
-    "involving",
-    "plugin",
-    "provider",
-    "reports",
-    "reviewed",
-    "they",
-    "update",
-    "version",
-    "what",
-    "which",
     "your"
    ]
   }

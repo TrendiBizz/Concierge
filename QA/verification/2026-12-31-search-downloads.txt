@@ -1,0 +1,29 @@
+Trendi search resources, 31 December 2026
+
+Cause
+The two answering pages lacked editable handover resources and four tools
+could display results without exporting them. A 16 December handover example
+still carried the November update date. The production news release contained
+nine URLs absent from origin/main. The preflight verified release 20c8562e
+against production before editing.
+
+Change
+Serve two UTF-8 worksheets and export four reports in the browser. Protect
+spreadsheet cells from pasted formulas, invalidate stale results, and record
+a single csv_download_click per page load using the public path only.
+Clicks indicate intent, not a successful save. Keep the current URLs and
+tool software markup. Link them from the product pages and llms.txt.
+The current content revision is 31 December. Generate both search indexes.
+
+Evidence
+Run node scripts/test-downloads.cjs locally and with --live after release.
+Chrome at 390 and 1440 pixels downloaded both worksheets byte for byte.
+The default ROI example produced 4372 annual net. Five calls a week at
+200 and 25 percent conversion produced 13000 annual potential loss.
+Comparison tests covered quotes, a formula-like title and structured data.
+The 16 crawler rows distinguished partial policy from blocked root access
+and missing groups. Editing inputs cleared stale results. Restoring the
+November data-updated attribute made site_seo.py check reject the page.
+Restoring the corrected attribute passed. Link audit and site search passed.
+All 106 original sitemap URLs are retained. Use URL Inspection separately
+for Google index status after the next crawl.

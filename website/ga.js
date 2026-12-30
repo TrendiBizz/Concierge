@@ -40,10 +40,11 @@ window.trendiLead = function (service) {
 // Fixed milestones only. Count intent separately from verified activations and sales.
 (() => {
   const observed = new Set();
-  function milestone(name) {
+  function milestone(name, fields) {
     if (observed.has(name)) return;
     observed.add(name);
-    gtag('event', name);
+    if (fields) gtag('event', name, fields);
+    else gtag('event', name);
   }
   if (location.pathname === '/pricing') milestone('pricing_view');
   document.addEventListener('change', event => {
@@ -57,6 +58,9 @@ window.trendiLead = function (service) {
     if (a.pathname === '/pricing') milestone('pricing_link_click');
   });
   document.addEventListener('click', event => {
+    if (event.target.closest?.('button[data-csv-report], a[download][href^="/downloads/"]')) {
+      milestone('csv_download_click', {page_location:location.origin + location.pathname});
+    }
     if (event.target.id === 'report-export' && !event.target.disabled) milestone('report_export_click');
   });
 })();

@@ -1,0 +1,7 @@
+{
+  "change": "Added editable after-hours cover and customer enquiry CSV templates, linked the call plan from Concierge and the missed-call calculator, and aligned page dates and the generated sitemap with this revision.",
+  "customer_effect": "A business can assign callbacks and fallback cover using a worked example and free worksheets without entering contact details.",
+  "verification": "scripts/test-downloads.cjs checks both downloaded files against the published assets and checks the answering page dates at two widths. The SEO and internal link checks passed.",
+  "offer_decision": "Included free public resources. No catalogue or service changes.",
+  "addon_ids": []
+}

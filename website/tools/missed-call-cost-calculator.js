@@ -151,6 +151,19 @@
       setAmount(out.year, result.lostPerYear);
       out.calls.textContent = result.callsPerMonth.toFixed(0);
       out.assumption.textContent = result.note;
+      var report = document.getElementById('mc-report');
+      if (report) {
+        report.replaceChildren();
+        if (form.checkValidity() && Object.values(fields).every(field => field.value.trim() !== '')) {
+          window.trendiReport(report, 'Download estimate', 'missed-call-estimate', [
+            ['Estimate', 'Value'], ['Missed calls per week', result.missedPerWeek],
+            ['Average job value', result.jobValue], ['Conversion (%)', result.conversionPct],
+            ['Weekly potential loss', Number(result.lostPerWeek.toFixed(2))],
+            ['Monthly potential loss', Number(result.lostPerMonth.toFixed(2))],
+            ['Annual potential loss', Number(result.lostPerYear.toFixed(2))], ['Assumption', result.note]
+          ]);
+        }
+      }
       var query = toQuery(input);
       var url = window.location.origin + window.location.pathname + (query ? '?' + query : '');
       out.share.value = url;
@@ -163,7 +176,6 @@
 
     Object.keys(fields).forEach(function (key) {
       fields[key].addEventListener('input', render);
-      fields[key].addEventListener('change', render);
     });
     if (trade) trade.addEventListener('change', render);
 

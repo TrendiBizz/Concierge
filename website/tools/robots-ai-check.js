@@ -71,15 +71,19 @@
  var rx = Array.prototype.map.call(p, function(c){ return c==='*' ? '.*' : c.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'); }).join('');
  return new RegExp('^' + rx + (end ? '$' : ''));
  }
- function isAllowed(rules, path){
- var best = null; // [length, isAllow]
+ function matchingRule(rules, path){
+ var best = null;
  rules.forEach(function(r){
  if(r.path==='') return; // empty value = no rule
  if(!patToRe(r.path).test(path)) return;
- var cand = [Array.from(r.path).length, r.type==='allow'];
+ var cand = [Array.from(r.path).length, r.type==='allow', r];
  if(!best || cand[0] > best[0] || (cand[0]===best[0] && cand[1] && !best[1])) best = cand;
  });
- return best ? best[1] : true;
+ return best ? best[2] : null;
+ }
+ function isAllowed(rules, path){
+ var rule = matchingRule(rules, path);
+ return !rule || rule.type==='allow';
  }
  function rootAllowed(group){
  if(!group) return {status:'unknown', root:true, detail:'No matching User-agent group (and no *). Many crawlers treat that as allow.'};
@@ -98,16 +102,23 @@
  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
  function render(text, sourceLabel){
  var groups = parseRobots(capBytes(text));
+ var rows = [['Checked UTC','Source','Path','Crawler','Group','Matching rule','Root access','Overall policy']];
+ var date = new Date().toISOString();
  var html = '<p class="fine">Source: '+esc(sourceLabel)+'</p><ul class="bot-results">';
  BOTS.forEach(function(b){
  var g = matchGroup(groups, b.name);
  var r = rootAllowed(g);
+ var rule = g && matchingRule(g.rules, '/');
+ rows.push([date, sourceLabel, '/', b.name, g ? g.ua : 'Unknown',
+   rule ? rule.type + ': ' + rule.path : 'No matching rule',
+   !g ? 'Unknown' : r.root ? 'Allowed' : 'Blocked', r.status]);
  var detail = r.status==='partial' ? (r.root ? "The homepage is allowed, but some Disallow rules apply, so check the file for the paths affected." : "The homepage is disallowed, but some paths are allowed, so check the file for which ones.") : r.detail;
  html += '<li class="bot-'+r.status+'" data-root="'+(r.root?'allowed':'blocked')+'"><strong>'+b.name+'</strong>: '+r.status.toUpperCase()+
  '<br><span class="fine">'+(g?('User-agent group: '+esc(g.ua)+' — '):'')+detail+(b.note?' '+b.note:'')+'</span></li>';
  });
  html += '</ul><p class="fine">This is a static client-side check for humans — not a guarantee of crawl behaviour. Prefer allowing search crawlers (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, Claude-SearchBot) for search visibility. Training and user-triggered bots are separate policy choices; user-triggered fetches may ignore robots.txt.</p>';
  out.innerHTML = html;
+ window.trendiReport(out, 'Download crawler audit', 'crawler-audit', rows);
  }
  function normaliseSiteUrl(raw){
  var s = String(raw == null ? '' : raw).trim();
@@ -142,7 +153,10 @@ function showFetched(text){
  var pre = document.createElement('pre'); pre.className = 'example-pre'; pre.style.maxHeight = '24rem'; pre.textContent = text;
  d.appendChild(s); d.appendChild(pre); out.appendChild(d);
 }
+var revision = 0;
+form.addEventListener('input', function(){ revision++; out.replaceChildren(); });
 form.addEventListener('submit', function(e){
+ var current = ++revision;
  e.preventDefault();
  var paste = (form.elements.paste.value||'').trim();
  if(paste){ render(paste, 'pasted text'); return; }
@@ -176,6 +190,7 @@ form.addEventListener('submit', function(e){
  })
  .then(function(r){
  if(aiTimer) clearTimeout(aiTimer);
+ if(current !== revision) return;
  if(aiBox) aiBox.done();
  if(!r.ok){
  if(r.error === 'not_found'){ say(r.message || 'No robots.txt found at that site. Under RFC 9309 that means crawlers may fetch everything.'); return; }
@@ -184,6 +199,7 @@ form.addEventListener('submit', function(e){
  render(r.text, r.source + (r.truncated ? ' (first 512 KB)' : ''));
  showFetched(r.text);
  })
- .catch(function(){ if(aiTimer) clearTimeout(aiTimer); if(aiBox) aiBox.done(); say('Could not reach the checker. Open the robots.txt yourself and paste it below.'); });
+ .catch(function(){ if(aiTimer) clearTimeout(aiTimer); if(current !== revision) return;
+ if(aiBox) aiBox.done(); say('Could not reach the checker. Open the robots.txt yourself and paste it below.'); });
 });
 })();

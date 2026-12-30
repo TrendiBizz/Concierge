@@ -1,0 +1,7 @@
+{
+  "change": "Added local CSV exports for receptionist ROI, missed-call estimates, crawler access and page comparisons. Existing calculations and crawler rule selection supply the report values.",
+  "customer_effect": "Visitors can save estimates, compare page details and review crawler rules without registering. Files are built in their browser.",
+  "verification": "scripts/test-downloads.cjs verifies amounts, CSV escaping, stale result handling and crawler verdicts in Chrome at 390 and 1440 pixels.",
+  "offer_decision": "Included free tool improvements. No paid option or activation change.",
+  "addon_ids": []
+}

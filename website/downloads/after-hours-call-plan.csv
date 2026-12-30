@@ -1,0 +1,10 @@
+﻿Call type,Hours and time zone,Details to collect,What to say,Who receives it,When to escalate,If nobody answers,Callback deadline,Test result
+Example – new quote,Weekdays after 5 pm NZ time,"First name, callback number, suburb and job type",I can pass your request to our estimator. What time suits you for a call?,Estimator,Only if an existing job is affected,Queue for the morning team,Next business day by 10 am,Check the message includes the preferred time
+New quote or sales enquiry,,,,,,,,
+Change an existing booking,,,,,,,,
+Current customer needs help,,,,,,,,
+Urgent service issue,,,,,,,,
+Caller asks for a person,,,,,,,,
+Outside the service area,,,,,,,,
+Weekend or holiday cover,,,,,,,,
+On-call person unavailable,,,,,,,,

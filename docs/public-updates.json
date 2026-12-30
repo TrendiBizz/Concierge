@@ -2,6 +2,10 @@
   "concierge": {
     "2026-12": [
       [
+        "Plan call cover and estimate returns",
+        "Download editable call plans and enquiry sheets. Save your missed-call and receptionist ROI estimates as CSV files."
+      ],
+      [
         "Try Concierge on your own website",
         "Enter your website and a customer question to see an answer from your own pages before you sign up."
       ],
@@ -33,6 +37,10 @@
   },
   "seo": {
     "2026-12": [
+      [
+        "Save crawler checks and page comparisons",
+        "Download the homepage rules for each crawler or compare two pages side by side in a spreadsheet."
+      ],
       [
         "Compare business results in Studio",
         "Owners with SEO, CRM and reporting can compare two 28-day periods and save enquiries, wins and payments by currency."
