@@ -1,0 +1,7 @@
+{
+  "change": "Tools hub intro now says \"businesses\" instead of \"small businesses\", and the hub test checks both hub pages for the phrase.",
+  "customer_effect": "The /tools page wording matches the rest of the site.",
+  "verification": "The daily monitor flagged /tools. The new test failed on the old wording and passes on the new wording. SEO check passed on 112 pages.",
+  "offer_decision": "Internal copy fix. No change to options.",
+  "addon_ids": []
+}

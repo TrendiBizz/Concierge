@@ -38,3 +38,9 @@ def test_rerun_is_idempotent():
     before = {p: p.read_text(encoding="utf-8") for p in (ROOT / "news").glob("*.html")}
     m.related_news()
     assert all(p.read_text(encoding="utf-8") == t for p, t in before.items())
+
+
+def test_hubs_say_business_not_small_business():
+    # Copy rule (Jo, 2026-12-15): "business"/"businesses", never "small business".
+    for page in (ROOT / "tools/index.html", ROOT / "ai-receptionist-industries.html"):
+        assert "small business" not in page.read_text(encoding="utf-8").lower(), page

@@ -115,7 +115,7 @@ def tools_hub() -> str:
             f'<section class="design-section"><div class="wrap"><h2>Guides by industry</h2>'
             f'<p>See how call answering works for your trade on the <a href="/ai-receptionist-industries">AI receptionist industry guides</a>.</p></div></section>')
     return build_page("/tools", "Free business tools and downloads", desc, "Free tools and downloads",
-                      "Calculators, website checks and editable templates for small businesses. Free, and no email required.",
+                      "Calculators, website checks and editable templates for businesses. Free, and no email required.",
                       body, schema_for("/tools", "Free tools and downloads", desc, TOOLS + DOWNLOADS))
 
 
