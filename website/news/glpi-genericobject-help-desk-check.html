@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>GLPI help desks: what to ask after the update | Trendi</title>
+<meta content="CISA reports attacks involving the GenericObject plugin for GLPI 10. Ask your provider which version ran before the update and what evidence they reviewed." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/glpi-genericobject-help-desk-check" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-31" property="article:published_time"/>
+<meta content="GLPI help desks: what to ask after the update | Trendi" property="og:title"/>
+<meta content="CISA reports attacks involving the GenericObject plugin for GLPI 10. Ask your provider which version ran before the update and what evidence they reviewed." property="og:description"/>
+<meta content="https://trendibizz.com/news/glpi-genericobject-help-desk-check" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="GLPI help desks: what to ask after the update | Trendi" name="twitter:title"/>
+<meta content="CISA reports attacks involving the GenericObject plugin for GLPI 10. Ask your provider which version ran before the update and what evidence they reviewed." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/glpi-genericobject-help-desk-check#article","headline":"GLPI help desks: what to ask after the update","description":"CISA reports attacks involving the GenericObject plugin for GLPI 10. Ask your provider which version ran before the update and what evidence they reviewed.","url":"https://trendibizz.com/news/glpi-genericobject-help-desk-check","mainEntityOfPage":"https://trendibizz.com/news/glpi-genericobject-help-desk-check","datePublished":"2026-12-31","dateModified":"2026-12-31","inLanguage":"en","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>GLPI help desks: what to ask after the update</h1><p class="byline">By Trendi · Published <time datetime="2026-12-31">31 December 2026</time></p>
+<div class="answer"><p>If your GLPI 10 help desk uses GenericObject, ask for the plugin’s update history and a separate review of activity before the fix.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#who-needs-to-check">Who needs to check</a><a href="#what-to-ask-your-provider-today">What to ask your provider today</a><a href="#what-the-alert-does-not-mean">What the alert does not mean</a><a href="#trendi-s-view">Trendi’s view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>Imagine your IT provider replies to a security alert with a screenshot showing that your help desk is up to date. You can see the version running today. Can you tell which version was running when the help desk was open to the internet last week?</p>
+<p>That distinction matters for businesses using GenericObject, a plugin for GLPI. The US Cybersecurity and Infrastructure Security Agency (CISA) has listed a flaw in the plugin, CVE-2026-52728, in its catalogue of known exploited vulnerabilities. CISA also flags the entry for forensic review. <a class="cite-ref" href="#source-1">[1]</a></p>
+<p>The plugin maintainers describe a flaw that lets someone signed in with permission to change object types run code on the server. CISA reports that attackers combined the flaw with a separate weakness in how the system checks permissions. In that combination, attackers could run code without signing in. [1, 2]</p>
+<h2 id="who-needs-to-check">Who needs to check</h2>
+<p>Start with whoever manages your help desk. Ask whether you use GLPI 10 and whether the GenericObject plugin was installed during the period under review. If an outside provider looks after the system, ask them to check the installation that handles your tickets.</p>
+<p>The maintainers say this issue affects only versions of the plugin compatible with GLPI 10. Their advisory lists GenericObject 2.14.14 as affected and 2.14.15 as patched for this particular flaw. The project has since released 2.14.16. Those numbers refer to the plugin, so a reply that lists only the GLPI version leaves the question open. [2, 3]</p>
+<h2 id="what-to-ask-your-provider-today">What to ask your provider today</h2>
+<p>Put both questions in the same support request so the person following up can see which part still needs an answer.</p>
+<p><strong>Which version ran, and when did it change?</strong> Ask for the previous plugin version, the version in use now and the time of the change. If the affected version is still in use, ask the team to arrange a prompt update to the current compatible release and confirm the result. [2, 3]</p>
+<p><strong>What did you check before the update?</strong> Ask your security team to preserve relevant records promptly and review activity from the time the affected version was in use. Ask them to include the dates their records cover, anything they could not explain and any gaps. If they find suspicious activity, bring in whoever handles security incidents for your business. <a class="cite-ref" href="#source-1">[1]</a></p>
+<p>For example, suppose the provider can confirm the update happened on Friday but has records only from Thursday onwards. If the affected plugin had been running since Monday, ask them to mark Monday to Wednesday as unverified. That gives the next person a specific gap to follow up.</p>
+<h2 id="what-the-alert-does-not-mean">What the alert does not mean</h2>
+<p>CISA’s entry confirms exploitation, not a break-in at your business. It does not establish that anyone read your support tickets. Equally, a list of people with permission to change object types cannot settle the question on its own, given the combination CISA describes. <a class="cite-ref" href="#source-1">[1]</a></p>
+<h2 id="trendi-s-view">Trendi’s view</h2>
+<p>Give the update and the activity review separate lines in the handover. If the update is complete but the review is still open, record who will report back and when. That way the next shift can pick up the outstanding question without reopening the whole investigation.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">CISA, Known Exploited Vulnerabilities Catalog, CVE-2026-52728.</li><li id="source-2">GenericObject maintainers, security advisory GHSA-6r3j-74pf-v7q5.</li><li id="source-3">GenericObject maintainers, release 2.14.16.</li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
