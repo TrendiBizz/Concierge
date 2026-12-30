@@ -1,0 +1,8 @@
+The answered-call fixture shifts now() to test weekday, weekend and holiday
+calls. PostgreSQL statement_timestamp() continues to use the actual date.
+The default trial expired in six historical scenarios, so authenticate()
+returned 403 before the assertions ran. The test tenant now receives its
+normal 168-hour trial from the licence check's own clock. No licence check
+or production default changed. The original fixture reproduced six failures
+on 31 December. Verify with tests/test_every_call_saved.py against the
+throwaway database including all refusal and fallback assertions.

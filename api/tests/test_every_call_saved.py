@@ -61,9 +61,10 @@ def scenario(dbname, monkeypatch, body, at=None):
                                          server_settings={"search_path": "clock, public, pg_catalog"})
         try:
             await pool.execute("TRUNCATE outbox, leads, conversations, tenants CASCADE")
+            # licence_allowed checks statement_timestamp(), independent of the simulated call date.
             tenant = dict(await pool.fetchrow(
-                "INSERT INTO tenants(slug,name,public_key,notify_email,phone_enabled,default_country_code,missed_call_textback) "
-                "VALUES('acme','Acme','pk','owner@example.co.nz',true,'64',false) RETURNING *"))
+                "INSERT INTO tenants(slug,name,public_key,notify_email,phone_enabled,default_country_code,missed_call_textback,licence_until) "
+                "VALUES('acme','Acme','pk','owner@example.co.nz',true,'64',false,statement_timestamp()+interval '168 hours') RETURNING *"))
             await pool.execute("INSERT INTO phone_numbers(e164,tenant_id,enabled) VALUES($1,$2,true)", LINE, tenant["id"])
             monkeypatch.setattr(db, "pool", lambda: pool)
             monkeypatch.setattr(channel_authorization, "is_authorized", _true)

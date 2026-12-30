@@ -1,0 +1,7 @@
+{
+  "change": "Set the test tenant's seven-day licence expiry using the same PostgreSQL statement clock as the licence check. Simulated call dates still drive call timestamps.",
+  "customer_effect": "Internal fixture only. Production access checks and telephony are unchanged.",
+  "verification": "Six answered-call scenarios failed with HTTP 403 when their December dates aged beyond the trial. All six passed with the corrected fixture in the full suite rerun.",
+  "offer_decision": "Internal test reliability fix.",
+  "addon_ids": []
+}
