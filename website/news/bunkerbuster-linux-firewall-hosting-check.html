@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+<meta content="index, follow" name="googlebot"/>
+<title>BunkerBuster: questions for your Linux host | Trendi</title>
+<meta content="A Linux firewall flaw could expose private services over IPv6. Ask your host which services were reachable and how they verified the fix." name="description"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="2026-12-31" property="article:published_time"/>
+<meta content="BunkerBuster: questions for your Linux host | Trendi" property="og:title"/>
+<meta content="A Linux firewall flaw could expose private services over IPv6. Ask your host which services were reachable and how they verified the fix." property="og:description"/>
+<meta content="https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check" property="og:url"/>
+<meta content="https://trendibizz.com/brand/og-image.png" property="og:image"/>
+<meta content="Trendi" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="BunkerBuster: questions for your Linux host | Trendi" name="twitter:title"/>
+<meta content="A Linux firewall flaw could expose private services over IPv6. Ask your host which services were reachable and how they verified the fix." name="twitter:description"/>
+<link href="/brand/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/styles.css?v=22421db1b2" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check#article","headline":"BunkerBuster: questions for your Linux host","description":"A Linux firewall flaw could expose private services over IPv6. Ask your host which services were reachable and how they verified the fix.","url":"https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check","mainEntityOfPage":"https://trendibizz.com/news/bunkerbuster-linux-firewall-hosting-check","datePublished":"2026-12-31","dateModified":"2026-12-31","inLanguage":"en","author":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"publisher":{"@type":"Organization","@id":"https://trendibizz.com/#organization","name":"Trendi","url":"https://trendibizz.com/"},"image":"https://trendibizz.com/brand/og-image.png"}]}</script>
+<link as="font" crossorigin="" href="/fonts/gambetta-600.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="/fonts/switzer-400.woff2" rel="preload" type="font/woff2"/><link href="/refresh.css?v=20261127b" rel="stylesheet"/><link href="/layout.css?v=20261119a" rel="stylesheet"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-RF9KSYC84Y"></script><script defer src="/ga.js"></script>
+<link href="/ui/trendi-ui.css?v=20261127a" rel="stylesheet"/><link href="/site-v3.css?v=20261213b" rel="stylesheet"/>
+</head>
+<body class="rollout page-php2shell-binance-security-2026">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<div class="wrap wide">
+<a aria-label="Trendi home" class="brand" href="/"><img alt="Trendi" height="40" src="/brand/logo-refresh.svg?v=20261213b" width="150"/></a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-btn" id="menu-btn">Menu</button>
+<nav aria-label="Main" class="main" id="main-nav"><a class="nav-primary" href="/concierge">Concierge</a><a href="/concierge#whats-new">What’s New</a><a href="/pricing">Pricing</a><a href="/seo">SEO &amp; AI Visibility</a><a href="/penetration-testing">Pen Testing</a><a href="/tools/site-check">Tools</a><a href="/about">About</a><a href="https://trendibizz.com/studio/">Sign in</a><a class="btn nav-start" data-concierge-open="" href="/contact">Let’s talk</a><a href="/news">News</a></nav>
+</div>
+</header>
+<main class="legal article" id="main">
+<div class="wrap">
+<h1>BunkerBuster: questions for your Linux host</h1><p class="byline">By Trendi · Published <time datetime="2026-12-31">31 December 2026</time></p>
+<div class="answer"><p>If a hosting provider says your admin page is blocked by a firewall, ask where that firewall runs. For BunkerBuster, the answer matters.</p></div>
+<nav aria-label="On this page" class="toc"><strong>On this page</strong><a href="#what-happened">What happened</a><a href="#what-to-ask-your-provider">What to ask your provider</a><a href="#trendi-s-view">Trendi’s view</a><a href="#sources">Sources</a></nav>
+<h2 id="what-happened">What happened</h2>
+<p>Picture a booking website with a public calendar and a private maintenance panel. Customers need the calendar. Only the support team needs the panel. If both services accept IPv6 connections and the Linux server’s own firewall is the only thing keeping the panel private, the provider has something specific to check.</p>
+<p>Ikotas Labs reported a flaw in how Linux handles certain IPv6 traffic. On affected systems, a connection can reach a service that the server’s own firewall was meant to block. The vulnerability is tracked as CVE-2026-157642. <a class="cite-ref" href="#source-1">[1]</a></p>
+<p>Reaching a login screen does not give someone the password. The bigger concern is an internal tool that never asks for one because its designers expected only staff to reach it. The finding alone does not establish that anyone accessed your systems.</p>
+<h2 id="what-to-ask-your-provider">What to ask your provider</h2>
+<ol><li>Which services on our Linux servers accept IPv6 connections? Ask about the admin panel, databases and internal tools as well as the public website. A list of public web addresses alone will not answer this question.</li></ol>
+<ol><li>What else limits access to those services? Ask the provider to distinguish rules on the server from restrictions at the cloud network boundary. For any service relying on the server firewall alone, ask what protection is in place while the update is pending.</li></ol>
+<ol><li>Can you confirm that the fixed kernel is running? Ask the provider to match the running software to the security notice for your Linux distribution and release. Downloading an update and running it are two different steps. Ubuntu lists kernel packages separately, so a version number without the package and release can be misleading. <a class="cite-ref" href="#source-2">[2]</a></li></ol>
+<h2 id="trendi-s-view">Trendi’s view</h2>
+<p>Ask for a short written answer against each service. A useful reply might say the maintenance panel is now restricted to a private network, the provider will apply the kernel update during the next maintenance window, and a named team will confirm the running version afterwards.</p>
+<p>If a private tool may have been reachable, ask the provider to preserve and review its access records. Keep the firewall in place. Switching off IPv6 across a business network without checking what depends on it can interrupt legitimate traffic.</p>
+<h2 id="sources">Sources</h2>
+<ol><li id="source-1">Ikotas Labs, BunkerBuster disclosure, 28 December 2026. <a href="https://ikotaslabs.com/en/news/2026-12-28" rel="noopener">https://ikotaslabs.com/en/news/2026-12-28</a></li><li id="source-2">Ubuntu Security, CVE-2026-157642. <a href="https://ubuntu.com/security/CVE-2026-157642" rel="noopener">https://ubuntu.com/security/CVE-2026-157642</a></li></ol>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div><img alt="Trendi" class="footer-logo" height="32" src="/brand/logo-refresh.svg?v=20261213b" width="125"/><p>SEO and AI visibility, done for you.</p><p class="fine">Trendi (trendibizz.com) is operated by TRENDI LIMITED, NZBN 9429051967215, New Zealand.</p><p class="fine">© <span data-year=""></span> Trendi</p><a href="mailto:admin@trendibizz.com">admin@trendibizz.com</a><p class="fine footer-social"><a href="https://www.linkedin.com/company/trendi-nz/" rel="me">LinkedIn</a>, <a href="https://www.facebook.com/people/Trendi/61558235720533/" rel="me">Facebook</a>, <a href="https://www.instagram.com/trendi456/" rel="me">Instagram</a>, <a href="https://www.youtube.com/@trendibizz" rel="me">YouTube</a>, <a href="https://www.tiktok.com/@trendibizz" rel="me">TikTok</a></p></div><nav aria-label="Explore" class="footer-nav"><a href="https://trendibizz.com/studio/">Customer sign-in</a><a href="/concierge">Concierge</a><a href="/help">Help and onboarding</a><a href="/seo">SEO services</a><a href="/pricing">SEO pricing</a><a href="/tools/site-check">Tools</a><a href="/tools/robots-ai-check">Robots checker</a><a href="/security-check">Security check</a><a href="/ai-visibility">Guides</a><a href="/about">Company</a><a href="/contact">Contact</a><a href="/news">News</a></nav><nav aria-label="Guides" class="footer-nav"><a href="/get-mentioned-chatgpt-perplexity">Get mentioned in ChatGPT</a><a href="/indexing-time">How long indexing takes</a><a href="/llms-txt">llms.txt explained</a><a href="/robots-txt-ai-search">Robots.txt for AI crawlers</a><a href="/generative-engine-optimization">GEO and AEO explained</a><a href="/ai-seo-services">AI SEO services</a><a href="/trendi-vs-firstindex">Trendi vs FirstIndex</a><a href="/ruby-receptionists-alternative">Ruby alternative</a><a href="/smith-ai-alternative">Smith.ai alternative</a><a href="/dialpad-ai-receptionist-alternative">Dialpad alternative</a><a href="/gohighlevel-alternative">GoHighLevel alternative</a><a href="/goodcall-alternative">Goodcall alternative</a><a href="/allo-alternative">Allo alternative</a></nav><nav aria-label="Legal" class="footer-nav"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/penetration-testing">Penetration testing</a></nav></div></footer>
+<script defer="" src="/products.js"></script>
+<script defer="" src="/ui/trendi-ui.js?v=menu1216"></script>
+<script defer="" src="/main.js?v=20261127a"></script>
+<script data-key="pk_8y_wsHO4StqCzd0yc2QNEKp0" defer="" src="https://chat.trendibizz.com/widget.js"></script><script defer="" src="/concierge.js"></script>
+<script defer="" src="/refresh.js?v=20261124"></script></body>
+</html>
