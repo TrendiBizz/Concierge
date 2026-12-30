@@ -1,0 +1,7 @@
+{
+  "change": "Social icon footer added to 43 news, tools and research pages that still had the old text footer; test now covers every folder. Removed the test banning the word free on priced pages and llms.txt (Jo, 2026-12-31).",
+  "customer_effect": "Every page shows the same LinkedIn, Facebook, Instagram, YouTube and TikTok icons. Tools copy may say free.",
+  "verification": "tests/test_social_icons.py fails when one news page reverts to the text footer, passes after; full API suite 2331 passed; live sitemap scan for icons after deploy.",
+  "offer_decision": "Internal site fix. No paid option change.",
+  "addon_ids": []
+}

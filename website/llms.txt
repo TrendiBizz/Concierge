@@ -17,7 +17,7 @@ Concierge is USD $199 per month, with a three-month minimum, then month to month
 
 - [Concierge help and onboarding](https://trendibizz.com/help): seven short captioned setup videos, the full walkthrough, and how to ask for help.
 - [News and resources](https://trendibizz.com/news): news, research, guides and tools, with an RSS feed.
-- [Tools and downloads](https://trendibizz.com/tools): every calculator, check and downloadable template in one list. No email required.
+- [Free tools and downloads](https://trendibizz.com/tools): every calculator, check and downloadable template in one list. No email required.
 - [AI receptionist by industry](https://trendibizz.com/ai-receptionist-industries): call answering guides for plumbers, electricians, mechanics, dentists, accountants, property managers, builders, clinics and real estate.
 - [RSS feed](https://trendibizz.com/rss.xml): the same list as the news and resources page, as RSS 2.0.
 - [AI receptionist ROI calculator](https://trendibizz.com/tools/ai-receptionist-roi-calculator) estimates monthly and annual returns. Export assumptions and estimated returns as CSV.

@@ -37,6 +37,3 @@ def test_phone_number_question_answers_yes_included():
     assert "Is there a setup fee?" in t and "Setup is included in the USD $199 a month" in t
 
 
-def test_no_free_word_in_priced_pages():
-    for name in PRICED_PAGES:
-        assert not re.search(r"\bfree\b", text(name), re.I), name

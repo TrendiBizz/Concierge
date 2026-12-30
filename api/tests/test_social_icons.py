@@ -21,6 +21,15 @@ def footer_pages() -> list[pathlib.Path]:
     return [p for p in sorted(SITE.glob("*.html")) if "footer-social" in p.read_text(encoding="utf-8")]
 
 
+def test_every_page_in_every_folder_carries_the_icons():
+    for page in SITE.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        if 'class="fine footer-social"' not in html:
+            continue
+        for network in NETWORKS:
+            assert f"/brand/social-logos/{network}.svg" in html, f"{page} has no {network} mark"
+
+
 def test_every_page_carries_the_icon_footer():
     pages = footer_pages()
     assert set(pages) == set(SITE.glob("*.html")), "A top-level page lost its social footer"
