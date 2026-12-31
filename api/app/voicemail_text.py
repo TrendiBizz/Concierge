@@ -17,12 +17,12 @@ PROMPT = ("Transcribe this voicemail exactly as spoken, in the language spoken. 
           "no commentary. If there is no speech, output nothing.")
 
 
-async def transcribe(wav: bytes) -> str:
+async def transcribe(wav: bytes, lang: str | None = None) -> str:
     if not wav:
         return ""
     if tinyasr_engine.is_available():
         try:
-            local = await asyncio.to_thread(tinyasr_engine.transcribe_wav, wav)
+            local = await asyncio.to_thread(tinyasr_engine.transcribe_wav, wav, lang)
             if local:
                 return " ".join(local.split())[:MAX_CHARS]
         except Exception:

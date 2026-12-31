@@ -1,0 +1,7 @@
+{
+  "change": "Installed TinyASR (libtinyasr.so + unpacked en-es-it-pt model + Silero VAD) on the VPS via scripts/vps/install-tinyasr.sh, mounted /opt/trendi/tinyasr read-only into the api container, and added dynamic language discovery and preferred-language selection to api/app/tinyasr_engine.py and api/app/voicemail_text.py.",
+  "customer_effect": "Production Concierge voicemails now transcribe locally via TinyASR with support for user/tenant preferred languages available in the loaded model (en, es, it, pt) and automatic fallback to English or the configured LLM.",
+  "verification": "Built libtinyasr.so (7.7 MB) on VPS x86_64 Linux; api/tests/test_tinyasr_voicemail.py passed (3/3) including language discovery and resolution.",
+  "offer_decision": "Internal transcription engine deployment and language preference support. No new service or activation.",
+  "addon_ids": []
+}

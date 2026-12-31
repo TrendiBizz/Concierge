@@ -66,3 +66,14 @@ def test_voicemail_falls_back_to_llm_when_tinyasr_disabled(monkeypatch):
 
     monkeypatch.setattr(voicemail_text.llm, "complete_audio", fake_llm)
     assert asyncio.run(voicemail_text.transcribe(b"RIFFfakewav")) == "fallback transcript"
+
+
+def test_tinyasr_available_languages_and_resolution():
+    langs = tinyasr_engine.available_languages()
+    assert "en" in langs
+    eng = tinyasr_engine.get_engine()
+    assert eng is not None
+    assert eng.resolve_lang("en-NZ") == "en"
+    assert eng.resolve_lang("unknown-lang") == "en"
+    if "es" in langs:
+        assert eng.resolve_lang("es") == "es"
