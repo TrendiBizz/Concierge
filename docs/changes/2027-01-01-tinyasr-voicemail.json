@@ -1,0 +1,7 @@
+{
+  "change": "Integrated local Apache-2.0 TinyASR (api/app/tinyasr_engine.py) into voicemail transcription (api/app/voicemail_text.py) as the local-first engine with automatic fallback to the configured LLM audio provider.",
+  "customer_effect": "Voicemails are transcribed locally on-device with zero external audio transfer and zero per-minute transcription cost when TinyASR is installed, while preserving existing fallback behavior otherwise.",
+  "verification": "api/tests/test_tinyasr_voicemail.py passed (2/2): verified real WAV transcription via TinyASR with no LLM key and verified LLM fallback when TINYASR_DISABLED=1.",
+  "offer_decision": "Internal transcription engine upgrade. No new service or activation.",
+  "addon_ids": []
+}
