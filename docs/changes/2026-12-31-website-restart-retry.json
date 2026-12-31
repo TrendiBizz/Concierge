@@ -1,0 +1,7 @@
+{
+  "change": "The gateway retries the website container for up to 10 seconds instead of returning 502 while a deploy restarts it.",
+  "customer_effect": "Visitors and search crawlers no longer get a server error during site deploys.",
+  "verification": "Bing reported 7 server errors on 2026-12-30. A probe during a deploy got one 502 at 12:57:10, and the gateway log showed it. A new Caddyfile test fails without the retry. A probe during a deploy after the fix is recorded in QA/verification/2026-12-31-website-restart-502.md.",
+  "offer_decision": "Internal reliability fix.",
+  "addon_ids": []
+}

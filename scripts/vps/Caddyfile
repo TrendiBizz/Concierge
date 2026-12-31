@@ -84,7 +84,11 @@
     handle @website {
         @static path /brand/* /fonts/* /assets/* /images/*
         header @static Cache-Control "public, max-age=2592000, immutable"
-        reverse_proxy website:8080
+        # Deploys restart the website container; retry for up to 10s so crawlers see a slow answer, not a 502.
+        reverse_proxy website:8080 {
+            lb_try_duration 10s
+            lb_try_interval 250ms
+        }
     }
     @www host www.trendibizz.com
     handle @www {
